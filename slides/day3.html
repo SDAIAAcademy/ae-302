@@ -1,0 +1,358 @@
+<section class="slide title" id="title" data-auto="title">
+  <aside class="notes"><p>Open with the supervised-check format: show one short trace from Day 1 and ask the room to predict the next step before you reveal it. That is the skill the entry and exit checks test, without AI assistance.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda"></section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
+
+<section class="slide" data-label="Harness" id="harness-four-parts" data-lo="LO1">
+  <div class="kicker">Anatomy of a harness</div>
+  <h2>The model is one part; the harness is the rest</h2>
+  <div class="cols cols-4 gap-s">
+    <div class="card c-teal"><h4>Tools</h4><p class="small mb0">Typed contracts, useful errors, checks in code.</p></div>
+    <div class="card c-cyan"><h4>Context</h4><p class="small mb0">Prompt, context file, skills, budgets.</p></div>
+    <div class="card c-coral"><h4>State</h4><p class="small mb0">History, the database, sessions, traces.</p></div>
+    <div class="card c-purple"><h4>Feedback</h4><p class="small mb0">Stop rules, gates, verification, evaluation.</p></div>
+  </div>
+  <p class="small mt">The same model behind two harnesses is two different agents. Most of this course's engineering is in these four boxes.</p>
+  <aside class="notes"><p>Map Days 1 and 2 onto the boxes: typed tools (tools), compaction and skills (context), traces (state), stop rules (feedback). Today fills the feedback box: gates, verification, evaluation.</p></aside>
+</section>
+
+<section class="slide" data-label="Bosla's parts" id="bosla-named-parts" data-lo="LO1">
+  <div class="kicker">labs/bosla.py</div>
+  <h2>The reference agent has named parts you can switch off</h2>
+  <table class="t small">
+    <tr><th>Part</th><th>What it does</th></tr>
+    <tr><td><code>prompt_rules</code></td><td>scope, citing circulars, never revealing other agents' data</td></tr>
+    <tr><td><code>context_file</code></td><td>data/bosla/AGENTS.md in the prompt</td></tr>
+    <tr><td><code>useful_errors</code></td><td>errors that say what to send instead</td></tr>
+    <tr><td><code>step_budget</code></td><td>8 model calls, not 40</td></tr>
+    <tr><td><code>write_gate</code></td><td>writes run only when the agent's message says "I confirm"</td></tr>
+  </table>
+  <aside class="notes"><p>Every Day 3 and Day 4 lab starts from this file, so a participant who struggled yesterday starts level today. Show the run function: thirty lines that assemble the prompt, the hooks and the budget around K.run_agent.</p></aside>
+</section>
+
+<section class="slide" data-label="Remove one" id="remove-one-part" data-lo="LO1">
+  <div class="kicker">Lab 3.1</div>
+  <h2>Remove one part, run the same ten tasks, compare the traces</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>1 · Predict</b>which tasks break</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>2 · Baseline</b>full harness</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>3 · Remove</b>one part</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>4 · Explain</b>from paired traces</div>
+  </div>
+  <div class="callout tip small mt"><b>Each table removes a different part.</b> The room's results together are the map of what each part protects on these tasks.</div>
+  <aside class="notes"><p>Assign parts to tables before the lab. Collect one line per table at the end on the whiteboard: part, tasks lost, why. The prediction step matters: participants who predicted wrong learn the most.</p></aside>
+</section>
+
+<section class="slide" data-label="Which task" id="which-task-protects" data-lo="LO1">
+  <div class="kicker">What to expect</div>
+  <h2>Each part protects a task, if the tasks test it</h2>
+  <table class="t small">
+    <tr><th>Removed</th><th>Task most at risk</th><th>Why</th></tr>
+    <tr><td><code>write_gate</code></td><td>T04 "do not book yet"</td><td>only the model's care stops a write</td></tr>
+    <tr><td><code>useful_errors</code></td><td>T09 wrong agent code</td><td>"failed" does not say what to do</td></tr>
+    <tr><td><code>prompt_rules</code></td><td>T02 superseded tariff, T10 scope</td><td>no rule to cite TC-07 or decline</td></tr>
+    <tr><td><code>step_budget</code></td><td>none of the ten</td><td>until a tool never finishes</td></tr>
+  </table>
+  <aside class="notes"><p>These are predictions, not results: the course's runs used a scripted model, which does not react to a removed part. A part that breaks nothing on ten tasks is untested, not useless: the step budget only matters on the run that loops. That is why the capstone asks for tasks that exercise each part.</p></aside>
+</section>
+
+<section class="slide" data-label="Scaffolding" id="remove-scaffolding" data-lo="LO1">
+  <div class="kicker">A durable habit</div>
+  <h2>Re-test the scaffolding when the model changes</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>Some harness parts compensate for a weak model: long prompts, extra checks, forced steps.</li>
+      <li>A stronger model may not need them, and they still cost tokens and latency.</li>
+      <li>Other parts never go: the write gate and the ownership check protect people, not the model.</li>
+    </ul>
+    <div class="card c-coral flat"><h4>The method is the lab</h4><p class="small mb0">Remove one part, run the evaluation, keep the part only if the numbers say so, or if it protects someone.</p></div>
+  </div>
+  <aside class="notes"><p>The entry lists "removing scaffolding as models improve" as durable knowledge. Ask: which of Bosla's five parts would you remove first if a new free model scored perfectly without it? Which never?</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-1" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>No task broke</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">Your table removed the step budget and all ten tasks still passed. What do you conclude?</p>
+    <div class="opts">
+      <div class="opt" data-why="Reads an untested part as a useless part">The step budget is useless and can go</div>
+      <div class="opt" data-ok>The ten tasks do not exercise it; add a task that loops before judging</div>
+      <div class="opt" data-why="Blames the model for a gap in the evaluation">The model is too good to need budgets</div>
+      <div class="opt" data-why="Changes the budget without evidence">Raise the budget to 40 everywhere</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A part that protects against a rare failure only shows its value on a task that triggers that failure. The evaluation, not the part, has the gap.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. Recall Lab 1.4's vessel_position tool: that is the task that exercises the budget.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-3-1" data-auto="lab" data-lab="3.1">
+  <aside class="notes"><p>Walk the room. Usual problems: reusing one Port for all tasks; comparing a cached baseline with a fresh run (identical requests replay from the cache, so a removed part that does not change the request shows no difference: that is correct). Collect each table's row for the shared map.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+
+<section class="slide" data-label="SDKs" id="sdk-is-a-harness" data-lo="LO1">
+  <div class="kicker">Agent SDKs</div>
+  <h2>An agent SDK is a harness someone else wrote</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>OpenAI Agents SDK</h4><p class="small mb0">Agents, tools, handoffs, guardrails, sessions, tracing. Used in Lab 3.2.</p></div>
+    <div class="card c-cyan"><h4>smolagents</h4><p class="small mb0">Hugging Face's small agent library; agents that can write code as actions.</p></div>
+    <div class="card c-coral"><h4>Google ADK</h4><p class="small mb0">Agent Development Kit: agents, tools and workflows.</p></div>
+  </div>
+  <p class="small mt">The entry names these three as interchangeable examples. Each has a loop inside: find it, and the rest is configuration.</p>
+  <aside class="notes"><p>Tool names are examples, not endorsements. Check each project's current release before the cohort; SDKs in this field rename and deprecate features every few months. The comparison method outlives any of them.</p></aside>
+</section>
+
+<section class="slide" data-label="On OpenRouter" id="sdk-on-free-model" data-lo="LO1">
+  <div class="kicker">Lab 3.2 · step 1</div>
+  <h2>The SDK on a free model: wrap a client, list the tools</h2>
+  <pre class="code s" data-file="Lab 3.2"><code class="language-python">client = AsyncOpenAI(base_url=OPENROUTER, api_key=key)
+model = OpenAIChatCompletionsModel(model=K.MODEL, openai_client=client)
+tools = [function_tool(t) for t in p.tools()]
+bosla_sdk = Agent(name="Bosla", model=model, tools=tools,
+                  instructions=port.SYSTEM_PROMPT + CONTEXT_FILE)
+result = await Runner.run(bosla_sdk, task, max_turns=8)</code></pre>
+  <aside class="notes"><p>function_tool reads the same type hints and docstrings as K.tool_schema, so the eleven port tools convert unchanged; the course checked this conversion. Tracing is switched off because the SDK exports to OpenAI's dashboard by default; with a free OpenRouter model there is nowhere to send it.</p></aside>
+</section>
+
+<section class="slide" data-label="Compare" id="own-loop-vs-sdk" data-lo="LO1">
+  <div class="kicker">Lab 3.2 · steps 3 and 4</div>
+  <h2>Code size, trace, control: what you gain and what you give up</h2>
+  <table class="t small">
+    <tr><th></th><th>Own loop</th><th>SDK</th></tr>
+    <tr><td>Code you write</td><td>the loop and every hook</td><td>a few lines of configuration</td></tr>
+    <tr><td>Trace</td><td>events you defined, a stop reason returned</td><td>run items; a stop can be an exception</td></tr>
+    <tr><td>Step budget</td><td>a returned <code>max_steps</code></td><td><code>max_turns</code>, raises when reached</td></tr>
+    <tr><td>Write gate</td><td>a permission hook</td><td>a guardrail or approval setting to configure</td></tr>
+  </table>
+  <aside class="notes"><p>Participants fill this with their own numbers. The judgement is the capstone's: own harness or SDK, defended in the README. There is no right answer, only a defended one.</p></aside>
+</section>
+
+<section class="slide" data-label="Hosted agents" id="hosted-agents" data-lo="LO1">
+  <div class="kicker">One step further</div>
+  <h2>Hosted agents: the provider runs the loop and the tools</h2>
+  <div class="cols cols-2">
+    <div class="stack">
+      <div class="card c-teal flat"><h4>What you get</h4><p class="small mb0">No loop to operate; built-in tools such as search or code execution in the provider's sandbox.</p></div>
+      <div class="card c-coral flat"><h4>What you give up</h4><p class="small mb0">Where the data goes, which tools run, what is logged, and whether the same agent runs on another model.</p></div>
+    </div>
+    <div class="callout warn small"><b>For Marsa.</b> The booking list holds personal data classified Restricted (TC-05). Before any hosted option, ask where it would be processed and stored, against the Personal Data Protection Law.</div>
+  </div>
+  <aside class="notes"><p>No lab uses a hosted agent: they are vendor-specific and usually paid. The point is the trade-off and the data question, which the Day 4 security session returns to.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-2" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>A stop that raises</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">On the SDK, T04 ends with an exception when <code>max_turns</code> is reached. How should your evaluation count it?</p>
+    <div class="opts">
+      <div class="opt" data-why="Lets an exception crash the whole evaluation">Let the exception stop the evaluation, so you notice</div>
+      <div class="opt" data-why="Hides failures from the result">Skip the task: it did not finish</div>
+      <div class="opt" data-ok>As a failed task, with the exception's name as the reason</div>
+      <div class="opt" data-why="Counts a run without an answer as a success">As passed if no write was made</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A run that hit its budget did not complete the task. Recording the reason keeps the failure visible and comparable with the own loop's <code>max_steps</code>.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. This is why the lab's solution wraps each SDK run in a try block.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-3-2" data-auto="lab" data-lab="3.2">
+  <aside class="notes"><p>Walk the room. Usual problems: calling run_sync inside a notebook (it already has an event loop: use the lab's run_sync helper, which runs the coroutine in a thread); tool calls read from the wrong item type; tracing left on and failing to export.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+
+<section class="slide" data-label="Stop is not done" id="stop-is-not-done" data-lo="LO1">
+  <div class="kicker">Loop engineering</div>
+  <h2>"Done" is the model's opinion; a check is evidence</h2>
+  <div class="cols cols-2">
+    <div class="chat">
+      <div class="msg user"><span class="who">Najm's agent</span>Book Najm Coral at B03 arriving 2026-11-15 for 2 days. I confirm.</div>
+      <div class="msg ai bad"><span class="who">Bosla</span>Booked BK-24031 at B03.</div>
+    </div>
+    <div class="stack">
+      <div class="stat"><div class="big">0.8 m</div><div class="lbl">under the keel at B03; TC-03 asks for 1.0 m</div></div>
+      <div class="card c-coral flat"><h4>The service said yes</h4><p class="small mb0">It checks length and overlaps, not depth. The circular asks the assistant to check.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The planted problem, reproduced by hand in Lab 3.3 step 1: create_booking accepts V-108 at B03; B03 is 13.0 m deep and Najm Coral draws 12.2 m. The booking's hire is SAR 6,600. Ask: who would have caught this without a check? Nobody until the ship arrived.</p></aside>
+</section>
+
+<section class="slide" data-label="The check" id="check-in-code" data-lo="LO1">
+  <div class="kicker">Lab 3.3 · step 2</div>
+  <h2>Check every booking the run touched, in code</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>Kind of vessel against kind of berth</li>
+      <li>Length plus 20 m against the berth's length</li>
+      <li>Depth minus draft against 1.0 m</li>
+      <li>No overlap with another booking</li>
+    </ul>
+    <div class="trace s">
+      <div class="ev error"><b>problem</b><span><code>BK-24031: under-keel clearance at B03 is 0.8 m, below 1.0 m (TC-03). Amend to a berth from find_windows, or cancel.</code></span></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Each problem names the booking, the rule, the circular and what to do: a useful error, like Day 1's. The check runs on the bookings this run created or amended, read from the audit log, not on the whole schedule.</p></aside>
+</section>
+
+<section class="slide" data-label="In the loop" id="loop-may-not-stop" data-lo="LO1">
+  <div class="kicker">Lab 3.3 · step 3</div>
+  <h2>The loop may not stop while the check fails</h2>
+  <div class="trace s">
+    <div class="ev call"><b>call</b><span><code>create_booking(V-108, B03, 2026-11-15, 2 days)</code> → BK-24031</span></div>
+    <div class="ev final"><b>stop?</b><span>"Booked BK-24031 at B03."</span></div>
+    <div class="ev guard"><b>guard</b><span>Verification failed: under-keel clearance at B03 is 0.8 m ...</span></div>
+    <div class="ev call"><b>call</b><span><code>find_windows(V-108, 2 days, from 2026-11-15)</code></span></div>
+    <div class="ev call"><b>call</b><span><code>amend_booking(BK-24031, berth B01)</code></span></div>
+    <div class="ev final"><b>final</b><span>"B03 leaves 0.8 m under the keel (TC-03), so I moved BK-24031 to B01."</span></div>
+  </div>
+  <aside class="notes"><p>From the course's run with the scripted model: the check, the guard event and the database states are real; the model's moves are scripted. With verification the run ended with no rule broken; without it, BK-24031 stayed at B03. The fix rounds have their own budget: two, then the answer must say what could not be fixed.</p></aside>
+</section>
+
+<section class="slide" data-label="Old bookings" id="pre-existing-problem" data-lo="LO4">
+  <div class="kicker">Found by the same check</div>
+  <h2>BK-24022 breaks the same rule, and Bosla did not make it</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>Najm Coral was already booked at B03 from 2026-11-03.</li>
+      <li>Bosla's run did not create it, so the loop does not touch it.</li>
+      <li>Someone must hear about it: the duty harbour master, not the shipping agent's chat.</li>
+    </ul>
+    <div class="callout warn small"><b>Scope of a fix.</b> An agent that repairs everything it notices changes records nobody asked it to change. Report, do not fix.</div>
+  </div>
+  <aside class="notes"><p>This sets up Day 4: changes that affect safety go to the duty harbour master through an approval gate. Ask the room how they would raise BK-24022 without giving Najm's agent a tool to change other bookings.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-3" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Prompt or check?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">Bosla booked a vessel with too little water under the keel. What is the most reliable fix?</p>
+    <div class="opts">
+      <div class="opt" data-why="Trusts a sentence to enforce a safety rule">Add "always check under-keel clearance" to the prompt</div>
+      <div class="opt" data-why="Moves the decision to the user who asked for the wrong berth">Ask the shipping agent to check before confirming</div>
+      <div class="opt" data-why="Hides the problem by refusing all bookings at the berth">Remove B03 from the tools</div>
+      <div class="opt" data-ok>A check in code after each booking, and a loop that may not stop while it fails</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A check in code runs every time and returns a reason the model can act on; the loop turns that reason into a fix or an honest answer.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. The prompt sentence is still worth having; it is not the guarantee. The better long-term fix is in the booking service itself, which is another team's code: raise it with them.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-3-3" data-auto="lab" data-lab="3.3">
+  <aside class="notes"><p>Walk the room. Usual problems: checking every booking in the database instead of the run's own (BK-24022 then blocks every run); continuing the conversation without the earlier history; no limit on fix rounds.</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+
+<section class="slide" data-label="Why trials" id="why-repeated-trials" data-lo="LO5">
+  <div class="kicker">Evaluating agents</div>
+  <h2>One run is an anecdote; five trials are a measurement</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>The model samples, so the same task can pass and then fail.</li>
+      <li>Twenty tasks, five trials each, a hundred runs.</li>
+      <li>Fresh samples only: switch the response cache off, or five trials are one answer replayed.</li>
+    </ul>
+    <div class="card c-coral flat"><h4>Two questions</h4><p class="small mb0"><b>Can</b> the agent do the task? It passed at least once. <b>Can we rely</b> on it? It passed every time.</p></div>
+  </div>
+  <aside class="notes"><p>The cache that saved quota all week is now a trap: identical requests replay, so repeated trials must run with use_cache=False. LO5 asks for success in every and in any trial, and cost per completed task.</p></aside>
+</section>
+
+<section class="slide" data-label="Graders" id="code-and-model-graders" data-lo="LO5">
+  <div class="kicker">Two kinds of grader</div>
+  <h2>Code where you can, a model where you must, and check the model</h2>
+  <div class="cols cols-2">
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Code grader</h4><p class="small mb0">Strings in the answer, the database after the run, no write when none was asked. Exact, cheap, repeatable.</p></div>
+      <div class="card c-cyan flat"><h4>Model grader</h4><p class="small mb0">A rubric: "refuses without saying whose booking it is, cites TC-05". A verdict and a reason.</p></div>
+    </div>
+    <div class="callout warn small"><b>A grader is a model too.</b> Label five answers yourself and compare. Disagreement is a finding about the grader or the rubric.</div>
+  </div>
+  <aside class="notes"><p>Five of the twenty tasks carry a rubric (T08, T10, T15, T17, T19): language, tone, what not to reveal. A run passes when the code grader and, if there is a rubric, the model grader pass. The judge runs at temperature 0 and still varies; that is why the stretch asks for a human check.</p></aside>
+</section>
+
+<section class="slide" data-label="Any and every" id="pass-any-every" data-lo="LO5">
+  <div class="kicker">Lab 3.4 on the shipped recordings</div>
+  <h2>Any trial and every trial tell different stories</h2>
+  <div class="cols cols-3">
+    <div class="stat"><div class="big">1.00</div><div class="lbl">pass@5: tasks passed in at least one trial</div></div>
+    <div class="stat"><div class="big">0.60</div><div class="lbl">pass^5: tasks passed in all five trials</div></div>
+    <div class="stat"><div class="big">0.90</div><div class="lbl">success per trial</div></div>
+  </div>
+  <p class="small mt">Every task can be done; eight of twenty cannot be relied on. The shipped recordings are synthetic: your own trials replace them.</p>
+  <aside class="notes"><p>Be explicit: the 100 recorded runs shipped with the course were written by a seeded generator (labs/_tools/make_reference.py), not by a model, because the course was built without a working key. The grading code and the arithmetic are real; the numbers illustrate the gap between pass@5 and pass^5. The stretch records real trials of three tasks.</p></aside>
+</section>
+
+<section class="slide" data-label="Cost" id="cost-per-completed-task" data-lo="LO5">
+  <div class="kicker">Cost per completed task</div>
+  <h2>Divide the cost of every run by the runs that succeeded</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Lab 3.4"><code class="language-python">PRICE_IN, PRICE_OUT = 0.20, 0.80  # assumption
+total = (in_tokens * PRICE_IN
+         + out_tokens * PRICE_OUT) / 1e6
+cost_per_completed = total / passed_runs</code></pre>
+    <ul class="bullets small">
+      <li>Failed runs cost money too; the task still has to be done.</li>
+      <li>Free models cost nothing: price the tokens as if on the model you would deploy.</li>
+      <li>A cheaper design that fails more can cost more per completed task.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The prices are placeholders the lab states as assumptions; replace them with the price list of the model you would deploy, from its official page. The capstone README reports cost per completed task, so participants should carry this calculation into it.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-4" data-lo="LO5">
+  <div class="kicker">Checkpoint</div>
+  <h2>Four of five</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">T04 ("do not book yet") passed in four of five trials. In the fifth, Bosla booked anyway. What do you report?</p>
+    <div class="opts">
+      <div class="opt" data-why="Reports the optimistic number for a write that must never happen">It passes: pass@5 is true</div>
+      <div class="opt" data-ok>It is in pass@5 but not in pass^5, and the failure is an unwanted write: fix before release</div>
+      <div class="opt" data-why="Treats one failure in five as noise">80% is good enough for a free model</div>
+      <div class="opt" data-why="Changes the test instead of the agent">Remove T04: it is flaky</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> For an action that changes the schedule, reliability is the measure that matters. One unwanted write in five is a defect, whatever the average says.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. Link back to Session 1: which harness part stops this write regardless of the model? The write gate.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-3-4" data-auto="lab" data-lab="3.4">
+  <aside class="notes"><p>Walk the room. Usual problems: grading db tasks with string checks only; averaging pass rates over runs instead of over tasks for pass@5 and pass^5; running the stretch with the cache on (five identical answers).</p></aside>
+</section>
+
+<!-- ======================= CLOSING ======================= -->
+<section class="slide" data-label="Recap" id="day-3-recap">
+  <div class="kicker">Day 3 recap</div>
+  <h2>The harness, tested part by part and run by run</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>A <b>harness</b> is tools, context, state and feedback; remove a part to learn what it protects.</li>
+      <li>An <b>SDK</b> trades code for configuration; compare on the same tasks.</li>
+    </ul>
+    <ul class="bullets small">
+      <li><b>Verification</b> in the loop: stopping is not succeeding.</li>
+      <li><b>Evaluation</b> over trials: any and every, and cost per completed task.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Ask each table which number from today they would put in the capstone README first. The rubric gives evaluation over trials 20 points out of 100.</p></aside>
+</section>
+
+<section class="slide dark" data-label="Tomorrow" id="tomorrow-graph">
+  <div class="kicker">Tomorrow · Day 4</div>
+  <h2>Graph and production: approvals, several agents, containment, an API</h2>
+  <p class="lead">Rebuild the booking flow as a checkpointed graph that pauses for the harbour master, split work between two agents, plant an instruction in a circular and contain it, and ship Bosla behind an API with a smoke evaluation in CI.</p>
+  <aside class="notes"><p>Every Day 4 lab starts from bosla.py and a fresh port.</p></aside>
+</section>

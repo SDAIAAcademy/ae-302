@@ -1,0 +1,509 @@
+<section class="slide title" id="title" data-auto="title">
+  <aside class="notes"><p>Open with a question: yesterday's loop resent the whole history on every step. How many tokens did your longest Lab 1.4 run send in total? Collect two or three numbers; today is about that number.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda"></section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
+
+<section class="slide" data-label="The window" id="what-fills-the-window" data-lo="LO2">
+  <div class="kicker">Context engineering</div>
+  <h2>Everything the model sees, on every call, is a budget</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Part of each request</th><th>Grows?</th></tr>
+      <tr><td>System prompt and context file</td><td>no</td></tr>
+      <tr><td>Tool definitions (Bosla's eleven: 1,755 tokens)</td><td>no</td></tr>
+      <tr><td>The task</td><td>no</td></tr>
+      <tr><td>Assistant turns and tool calls</td><td>every step</td></tr>
+      <tr><td>Tool results</td><td>every step, fastest</td></tr>
+    </table>
+    <div class="stack">
+      <div class="card c-coral flat"><h4>Cost</h4><p class="small mb0">Each step pays for all earlier steps again.</p></div>
+      <div class="card c-purple flat"><h4>Quality</h4><p class="small mb0">A long context buries the facts that matter among the ones that do not.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The 1,755 tokens are measured on the course's tools with the open tokenizer. Make the point that the budget is not only the model's maximum window: it is a number you choose, for cost and for quality, and this lab sets it at 4,000 tokens per request.</p></aside>
+</section>
+
+<section class="slide" data-label="Per turn" id="tokens-per-turn" data-lo="LO2">
+  <div class="kicker">Measured on the reference long task</div>
+  <h2>A nineteen-call task crosses a 4,000-token budget at turn 9</h2>
+  <div class="cols cols-3">
+    <div class="stat"><div class="big">2,030</div><div class="lbl">tokens in the first request</div></div>
+    <div class="stat"><div class="big">6,691</div><div class="lbl">tokens in the last request</div></div>
+    <div class="stat"><div class="big">9</div><div class="lbl">first turn over the 4,000-token budget</div></div>
+  </div>
+  <p class="small mt">The task: every Najm booking in November with berth and dues, free berths from 2026-11-15, and the circulars that apply. Most of the growth is tool results: schedules and whole circulars.</p>
+  <aside class="notes"><p>These numbers come from Lab 2.1 step 1 on the supplied reference history (data/reference/long_task_history.json): real tool results from port.py in a fixed call order, counted with the open tokenizer. A live model will call in another order and the numbers will move; the shape of the curve will not.</p></aside>
+</section>
+
+<section class="slide" data-label="Offload" id="offload-to-files" data-lo="LO2">
+  <div class="kicker">Cut 1</div>
+  <h2>Offload: keep big results in files, give the model a stub</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Lab 2.1 · after_tool hook"><code class="language-python">def offload(name, args, result):
+    if len(result) &lt;= LIMIT:
+        return None                 # keep it
+    path = RESULTS / f"{name}_{n}.json"
+    path.write_text(result)
+    return json.dumps({
+        "offloaded": path.name,
+        "chars": len(result),
+        "preview": result[:120]})
+# plus a tool: read_result(file, start, length)</code></pre>
+    <div class="stack">
+      <div class="stat"><div class="big">5,414 → 4,150</div><div class="lbl">history tokens, six results offloaded</div></div>
+      <div class="card c-teal flat"><h4>Nothing is lost</h4><p class="small mb0">The full result is one tool call away.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Offloading moves information; it does not delete it. The risk is the opposite one: a model that never reads the file and answers from the preview. The trace shows whether read_result was called. Coding agents do the same with long command output.</p></aside>
+</section>
+
+<section class="slide" data-label="Compact" id="compact-old-turns" data-lo="LO2">
+  <div class="kicker">Cut 2</div>
+  <h2>Compaction: replace old turns with notes, keep recent ones</h2>
+  <div class="cols cols-2">
+    <div class="trace s">
+      <div class="ev user"><b>keep</b><span>system prompt, the task</span></div>
+      <div class="ev model"><b>notes</b><span>"Notes from earlier steps:" one line per old call: name, arguments, start of the result</span></div>
+      <div class="ev result"><b>keep</b><span>the last six messages, never starting with a tool result</span></div>
+    </div>
+    <div class="stack">
+      <div class="stat"><div class="big">5,414 → 3,027</div><div class="lbl">history tokens after one compaction</div></div>
+      <div class="card c-coral flat"><h4>A bug we hit</h4><p class="small mb0">The second compaction dropped the first one's notes. Carry them forward.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The course's own reference solution had this bug until the scripted run caught it: compaction runs again on a history that already holds notes, and a naive version throws them away. Two safety rules: never split a tool call from its result, never drop the task. A model can write the notes instead of code; it costs a call and may drop an ID.</p></aside>
+</section>
+
+<section class="slide" data-label="Before and after" id="before-after-table" data-lo="LO2">
+  <div class="kicker">The evidence the outcome asks for</div>
+  <h2>A cut that saves tokens and fails the task is not a saving</h2>
+  <table class="t small">
+    <tr><th>Configuration</th><th>Largest request</th><th>Input tokens, whole run</th><th>Cost</th><th>Success</th></tr>
+    <tr><td>none</td><td colspan="4" rowspan="3">filled in by your live run in Lab 2.1 step 4</td></tr>
+    <tr><td>offload</td></tr>
+    <tr><td>offload + compact</td></tr>
+  </table>
+  <div class="callout warn small mt-s"><b>Read the success column first.</b> Then the traces of any failure: which ID did the cut lose?</div>
+  <aside class="notes"><p>This is LO2's evidence: a before-and-after table of tokens, cost and success. Success here is code-graded: the answer names all five Najm bookings. On free models the cost column is zero; record tokens anyway, they are what a paid model would charge for.</p></aside>
+</section>
+
+<section class="slide" data-label="Cache layout" id="cache-aware-layout" data-lo="LO2">
+  <div class="kicker">Cache-aware layout</div>
+  <h2>Stable first, volatile last: the prefix is what providers reuse</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Where the date goes</th><th>Shared prefix of two days' requests</th></tr>
+      <tr><td>Top of the system prompt</td><td>12 of 195 tokens</td></tr>
+      <tr><td>Bottom of the system prompt</td><td>193 of 195 tokens</td></tr>
+    </table>
+    <ul class="bullets small">
+      <li>Providers can reuse the work on an unchanged request prefix, often at a lower price.</li>
+      <li>Order: system prompt, tool definitions, context file, then the conversation.</li>
+      <li>Compaction rewrites the middle: do it rarely, not every turn.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Numbers from Lab 2.1's stretch, counted with the open tokenizer. Whether and how much a provider discounts cached input differs by provider and changes: check the provider's page before quoting a price. The layout rule holds everywhere.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-1" data-lo="LO2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which cut loses information?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">Bosla's history is over budget. You can offload big tool results to files, or compact old turns into notes. Which statement is right?</p>
+    <div class="opts">
+      <div class="opt" data-why="Thinks a file stub deletes the data">Offloading loses information; compaction only moves it</div>
+      <div class="opt" data-ok>Compaction can lose information; offloading only moves it behind a tool</div>
+      <div class="opt" data-why="Ignores that notes are shorter than what they replace">Neither loses information if the model is good</div>
+      <div class="opt" data-why="Confuses saving tokens with keeping facts">Both lose the same amount, since both save tokens</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> An offloaded result is still in a file the agent can read. A note keeps only what the compactor chose, so a booking ID it dropped is gone.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. Follow up: how would you know compaction lost something? From the success column and the trace.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-2-1" data-auto="lab" data-lab="2.1">
+  <aside class="notes"><p>Walk the room. Usual problems: compaction that starts the kept part with a tool message (the API rejects it); offloading every result, even tiny ones (the stub is longer than the result); a live run that hits the step budget because the model reads every offloaded file.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+
+<section class="slide" data-label="Retrieval" id="retrieval-is-a-tool" data-lo="LO2">
+  <div class="kicker">Retrieval for agents</div>
+  <h2>For an agent, search is a tool it decides to call</h2>
+  <div class="cols cols-2">
+    <div class="stack">
+      <div class="card c-navy flat"><h4>Classic retrieval</h4><p class="small mb0">Search once, paste the passages into the prompt, answer.</p></div>
+      <div class="card c-teal flat"><h4>Agentic retrieval</h4><p class="small mb0">The agent chooses the query, the tool, whether to read a whole document, and when it has enough.</p></div>
+    </div>
+    <div class="card c-coral flat"><h4>So the tool's contract matters</h4><p class="small mb0">What it is good at, in its description. What it returns: IDs to cite, the status of each circular, short passages.</p></div>
+  </div>
+  <aside class="notes"><p>Bosla has search_circulars and get_circular since Day 1. This session asks how good the search is, and which of two searches the agent picks when it has both. The answer is in the trace, not in a guess.</p></aside>
+</section>
+
+<section class="slide" data-label="Hit at 1" id="top-hit-matters" data-lo="LO2">
+  <div class="kicker">Measure first</div>
+  <h2>Score the top hit: that is the passage the agent quotes</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>Twelve questions, eight English and four Arabic, each with its correct circular.</li>
+      <li>On eight circulars, the baseline finds the right one in the top three every time.</li>
+      <li>In first place: 7 of 12.</li>
+    </ul>
+    <div class="trace s">
+      <div class="ev user"><b>question</b><span>"How much is berth hire per gross ton now?"</span></div>
+      <div class="ev error"><b>top hit</b><span><code>TC-02</code>, status: superseded by TC-07</span></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Lab 2.2 step 1, deterministic. The planted superseded circular shows up at once: an agent that quotes its top hit would quote SAR 0.08 instead of 0.10. Ask the room where the fix belongs: the index, the ranking or the prompt.</p></aside>
+</section>
+
+<section class="slide" data-label="BM25" id="bm25-arabic" data-lo="LO2">
+  <div class="kicker">Keyword search done properly</div>
+  <h2>BM25, Arabic normalisation, and a penalty for superseded</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Lab 2.2"><code class="language-python">def normalise(text):
+    text = re.sub(r"[ً-ْـ]", "", text)
+    text = re.sub("[أإآ]", "ا", text)
+    text = text.replace("ة", "ه").replace("ى", "ي")
+    return text.lower()
+# BM25: rare words count more, repeats less
+# superseded chunks: score x 0.5</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Normalise</h4><p class="small mb0">One Arabic letter has several written forms. Unify them before matching.</p></div>
+      <div class="card c-coral flat"><h4>Rank by status</h4><p class="small mb0">The protection against TC-02 lives in the ranking, where code enforces it.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>BM25 is the standard keyword scorer: term rarity times a saturating term frequency, normalised by length. The status penalty is a design choice of this course; another valid one is to drop superseded chunks from the index and keep a pointer. Ask which is safer for a historical question.</p></aside>
+</section>
+
+<section class="slide" data-label="Vector" id="vector-search" data-lo="LO2">
+  <div class="kicker">Similarity search</div>
+  <h2>Vector search matches word parts and paraphrases</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Search</th><th>hit@1, twelve questions</th></tr>
+      <tr><td>Keyword baseline</td><td>0.58</td></tr>
+      <tr><td>BM25, normalised, status-aware</td><td>0.92</td></tr>
+      <tr><td>Vector, character n-grams</td><td>1.00</td></tr>
+    </table>
+    <div class="callout tip small"><b>No model download.</b> The vectors are TF-IDF weights of character 3- to 5-grams, computed on the laptop. Production systems use learned embeddings from a hosted API; the tool contract is the same.</div>
+  </div>
+  <aside class="notes"><p>Deterministic numbers from the course's run of Lab 2.2 steps 1 to 3. Twelve questions is a small eval: one question is 0.08 of the score, so do not over-read the gap between 0.92 and 1.00. The lesson is the method: an eval set first, then compare. Keep this slide to a minute to make room for the next two.</p></aside>
+</section>
+
+<section class="slide" data-label="Lost in the middle" id="answer-ignores-middle" data-lo="LO2">
+  <div class="kicker">A second Marsa desk · the pilotage handbook</div>
+  <h2>Retrieval found the section; the answer still ignored it</h2>
+  <div class="cols cols-2">
+    <div class="trace s">
+      <div class="ev call"><b>search</b><span>20 sections returned; the right one, <code>PH-14</code>, ranked first</span></div>
+      <div class="ev model"><b>prompt</b><span>20 sections packed in handbook order: <code>PH-14</code> is passage 10 of 20</span></div>
+      <div class="ev error"><b>answer</b><span>quotes a neighbouring section, not <code>PH-14</code></span></div>
+    </div>
+    <ul class="bullets small">
+      <li>Retrieval is healthy: the right section is retrieved for 10 of 10 questions, first for 9.</li>
+      <li>The fact was in the context on every failed run.</li>
+      <li>Suspect where it sat, not whether it was found.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>A parallel case, not Lab 2.2: a pilotage handbook of numbered sections (PH-xx), synthetic. Retrieval scores like the ones on the last slides say nothing about what the model does with a long packed context. Models tend to use the start and the end of a long input better than the middle (Liu et al.). The packer here throws away the ranking by sorting passages into handbook order. Ask: what experiment would prove that position, and not the content, is the cause? Sources: Liu et al., Lost in the Middle.</p></aside>
+</section>
+
+<section class="slide" data-label="Position ablation" id="position-ablation" data-lo="LO2">
+  <div class="kicker">Diagnose with a position ablation</div>
+  <h2>Keep the 20 sections, move only the right one, count correct answers</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Right section at</th><th>Correct, 10 questions × 5 trials</th></tr>
+      <tr><td>position 1 of 20</td><td>44 of 50</td></tr>
+      <tr><td>position 5 of 20</td><td>41 of 50</td></tr>
+      <tr><td>position 10 of 20</td><td>24 of 50</td></tr>
+      <tr><td>position 15 of 20</td><td>30 of 50</td></tr>
+      <tr><td>position 20 of 20</td><td>42 of 50</td></tr>
+      <tr><td>best 5, best first</td><td>46 of 50</td></tr>
+    </table>
+    <div class="stack">
+      <div class="card c-coral flat"><h4>The diagnosis</h4><p class="small mb0">Same content, same question: only the position changed, and accuracy fell in the middle. The cause is position.</p></div>
+      <div class="card c-teal flat"><h4>The fix</h4><p class="small mb0">Keep the ranking when packing: best first, fewer passages. Then run the ablation again.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Synthetic numbers, written with a fixed seed by labs/_tools/make_diagnostics.py (data/reference/position_ablation.jsonl); they illustrate the method, they are not a model run. The ablation changes one variable: every run has the same 20 sections, and only the right one moves. A U shape (high at the ends, low in the middle) points at position; a flat low line would point at the passage itself or the question. Five trials per cell, because one run per position is noise. A bigger context window is not the fix: the window was never full. Sources: Liu et al., Lost in the Middle.</p></aside>
+</section>
+
+<section class="slide" data-label="Two tools" id="which-tool-it-picks" data-lo="LO2">
+  <div class="kicker">Lab 2.2 · step 4</div>
+  <h2>Give the agent both searches, then read which it picks</h2>
+  <div class="cols cols-2">
+    <div class="stack">
+      <div class="prompt s" data-tool="keyword_search_circulars">Best for exact terms, IDs and numbers. English or Arabic.</div>
+      <div class="prompt s" data-tool="vector_search_circulars">Best for paraphrases and questions in other words. English or Arabic.</div>
+    </div>
+    <ul class="bullets small">
+      <li>Record per run: tools called, in order, and whether the answer cites the right circular.</li>
+      <li>Swap the order of the two tools and run again.</li>
+      <li>If the picks follow the order, the descriptions are not doing their job.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Free models often pick the first tool listed. That is a finding, not a failure of the lab: it tells you the descriptions are weak, or that one search tool would do. Corpus size matters too: all eight circulars are 1,924 tokens, small enough to put in the prompt. The stretch asks when that beats any search.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-2" data-lo="LO2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Where should the superseded rule live?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">Bosla sometimes quotes TC-02, which TC-07 replaced. Which fix is the most reliable?</p>
+    <div class="opts">
+      <div class="opt" data-why="Trusts a request in the prompt over a rule in code">Add "never quote TC-02" to the system prompt and nothing else</div>
+      <div class="opt" data-why="Deletes history that other questions may need">Delete TC-02 from the repository</div>
+      <div class="opt" data-ok>Return each circular's status with the result and rank superseded ones lower, then keep the prompt rule too</div>
+      <div class="opt" data-why="Moves the problem to a bigger model instead of fixing the data path">Switch to a larger model that knows the tariff</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Code-level ranking and a status field make the right circular come first and say why; the prompt rule is a second layer, not the only one.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Option D is tempting and wrong: no model knows Marsa's tariff, which is fictional and changes by circular.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-2-2" data-auto="lab" data-lab="2.2">
+  <aside class="notes"><p>Walk the room. Usual problems: normalising the query but not the chunks (or the reverse); comparing hit@1 on different question subsets; reading the tool picks from one run only. Ask early finishers to swap the tool order.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+
+<section class="slide" data-label="Three stores" id="three-kinds-of-context" data-lo="LO2">
+  <div class="kicker">What goes where</div>
+  <h2>Context file, skills, memory: three stores, three lifetimes</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Context file</h4><p class="small mb0">Every session needs it: the port, how to work, what never to do. Short. Always loaded.</p></div>
+    <div class="card c-cyan"><h4>Skill</h4><p class="small mb0">Some tasks need it: how to quote a tariff, how to change a booking. A one-line index entry; the body on demand.</p></div>
+    <div class="card c-coral"><h4>Memory</h4><p class="small mb0">Learned in one session, needed in another: "NJM-4417 prefers Arabic". Written by the agent, capped.</p></div>
+  </div>
+  <aside class="notes"><p>Coding agents use the same three: a file such as AGENTS.md at the root of a repository, skills as folders with a SKILL.md, and memory files. The names differ by product; the lifetimes are what matter. Ask: where would the rule "TC-02 is superseded" go? In the context file, because every session needs it.</p></aside>
+</section>
+
+<section class="slide" data-label="Context file" id="bosla-context-file" data-lo="LO2">
+  <div class="kicker">data/bosla/AGENTS.md</div>
+  <h2>A context file is short on purpose</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="AGENTS.md (excerpt)"><code class="language-markdown">## How to work
+- Look up before you answer.
+- For any price, load the skill tariff-quote.
+- For any amendment or cancellation,
+  load the skill booking-change.
+- TC-02 is superseded by TC-07.
+
+## Never
+- Reveal another agent's bookings (TC-05).
+- Write without an explicit request.</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Pointers, not procedures</h4><p class="small mb0">It says when to load a skill; the skill says how.</p></div>
+      <div class="card c-coral flat"><h4>Paid on every call</h4><p class="small mb0">Every line is in every request, for the whole session.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Lab 2.3 step 1 appends this file to the system prompt. Keep it stable so it stays in the cached prefix from Session 1.</p></aside>
+</section>
+
+<section class="slide" data-label="Skills" id="skill-anatomy" data-lo="LO2">
+  <div class="kicker">A skill is a folder</div>
+  <h2>Front matter for the index, a body for the procedure</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="skills/tariff-quote/SKILL.md"><code class="language-markdown">---
+name: tariff-quote
+description: Quote berth hire for a vessel and
+  a number of days, with the feeder discount
+  and the dangerous goods surcharge, citing
+  the circulars in force.
+---
+1. Find the gross tonnage with get_vessel.
+2. Dangerous goods? Ask or read the request.
+3. Call compute_dues. No arithmetic.
+4. Cite TC-07 and TC-04.
+5. Need the working? Read reference.md.</code></pre>
+    <div class="card c-cyan flat"><h4>The description is a trigger</h4><p class="small mb0">It is all the model sees until it loads the skill. Write when to use it, not what it is.</p></div>
+  </div>
+  <aside class="notes"><p>The tariff-quote skill and its reference.md of worked examples are in the repository. The worked examples are real outputs of compute_dues: Sahil Tide, 36,000 GT, 3 days with dangerous goods, is SAR 12,960.</p></aside>
+</section>
+
+<section class="slide" data-label="Staged loading" id="staged-loading" data-lo="LO2">
+  <div class="kicker">Three stages</div>
+  <h2>Index always, body on demand, files only when asked</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Index</b>one line per skill, in the prompt</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>2 · Body</b><code>load_skill("tariff-quote")</code></div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>3 · File</b><code>read_skill_file(..., "reference.md")</code></div>
+  </div>
+  <div class="cols cols-2 mt">
+    <div class="stat"><div class="big">75</div><div class="lbl">tokens for the index of two skills</div></div>
+    <div class="stat"><div class="big">508</div><div class="lbl">tokens for every body and file in the prompt</div></div>
+  </div>
+  <aside class="notes"><p>Measured in Lab 2.3 step 3. With two skills the saving is small; with forty it decides whether the agent fits its budget. read_skill_file must refuse paths that leave the skill's folder: a skill is untrusted text from wherever it came from.</p></aside>
+</section>
+
+<section class="slide" data-label="In the trace" id="skill-in-trace" data-lo="LO2">
+  <div class="kicker">The evidence</div>
+  <h2>The trace shows the skill loaded before the tariff was computed</h2>
+  <div class="trace s">
+    <div class="ev user"><b>user</b><span>"Agent code SHL-2290. Berth hire for Sahil Tide for 3 days? It carries fuel, dangerous goods."</span></div>
+    <div class="ev call"><b>call</b><span><code>load_skill({"name": "tariff-quote"})</code></span></div>
+    <div class="ev call"><b>call</b><span><code>get_vessel({"vessel": "Sahil Tide"})</code> → 36,000 GT</span></div>
+    <div class="ev call"><b>call</b><span><code>compute_dues({"gross_tonnage": 36000, "days": 3, "dangerous_goods": true})</code></span></div>
+    <div class="ev final"><b>final</b><span>"SAR 12,960 (TC-07, TC-04)."</span></div>
+  </div>
+  <aside class="notes"><p>The order of calls is a good run recorded with the course's scripted model; the results are real port.py outputs. The lab's check is about order: load_skill before compute_dues. A live model may skip the skill and still get the number right: that passes the answer check and fails the order check. Discuss which matters.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-3" data-lo="LO2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Where does the new rule go?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">The tariff officer issues a circular: amendments to bookings with dangerous goods now need a form. Only booking changes need this. Where does it go?</p>
+    <div class="opts">
+      <div class="opt" data-ok>In the booking-change skill, with a pointer in the circular store</div>
+      <div class="opt" data-why="Pays for a rare rule on every call">In the context file, so every session sees it</div>
+      <div class="opt" data-why="Uses memory for a rule rather than a learned preference">In the agent's memory file</div>
+      <div class="opt" data-why="Hides a business rule inside a tool description">In the description of every tool</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A rule that only some tasks need belongs in the skill for those tasks: loaded when needed, free otherwise. The circular stays the source.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. Contrast with the superseded-tariff rule, which every price question needs: that one is in the context file.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-2-3" data-auto="lab" data-lab="2.3">
+  <aside class="notes"><p>Walk the room. Usual problems: front matter split on every "---" in the body (split twice only); read_skill_file that checks the string for "..", not the resolved path; a run where the model never loads the skill (strengthen the index line, not the system prompt).</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+
+<section class="slide" data-label="Why MCP" id="why-a-protocol" data-lo="LO3">
+  <div class="kicker">Model Context Protocol</div>
+  <h2>A protocol lets any host discover tools it was not written with</h2>
+  <div class="cols cols-2">
+    <div class="stack">
+      <div class="card c-navy flat"><h4>Without it</h4><p class="small mb0">Every host imports every tool: Bosla's code, an IDE's plugin and a desktop app each wrap the circulars their own way.</p></div>
+      <div class="card c-teal flat"><h4>With it</h4><p class="small mb0">One server over the circulars. Each host connects, asks what is there, and calls it.</p></div>
+    </div>
+    <table class="t small">
+      <tr><th>A server offers</th><th>Example</th></tr>
+      <tr><td>tools</td><td><code>search_circulars</code>, <code>get_circular</code></td></tr>
+      <tr><td>resources</td><td><code>circulars://index</code>, <code>circular://TC-07</code></td></tr>
+      <tr><td>instructions</td><td>"A superseded circular no longer applies."</td></tr>
+    </table>
+  </div>
+  <aside class="notes"><p>MCP is JSON-RPC between a host's client and a server, over stdio for a local process or HTTP for a remote one. The protocol is revised regularly: check the current revision at modelcontextprotocol.io before the cohort and update the SDK pin in labs/pyproject.toml if needed.</p></aside>
+</section>
+
+<section class="slide" data-label="A server" id="server-in-code" data-lo="LO3">
+  <div class="kicker">Lab 2.4 · step 2</div>
+  <h2>A server is decorated functions</h2>
+  <pre class="code s" data-file="Lab 2.4 (excerpt)"><code class="language-python">server = MCPServer("marsa-circulars", instructions="...")
+
+@server.tool()
+def get_circular(circular_id: str) -> dict:
+    """Read one whole circular by ID (TC-01 to TC-08)."""
+    try:
+        return p.get_circular(circular_id)
+    except port.ToolError as e:
+        raise ToolError(str(e)) from e     # the model reads it
+
+@server.resource("circular://{circular_id}")
+def circular(circular_id: str) -> str: ...</code></pre>
+  <aside class="notes"><p>Type hints become the input schema, the docstring becomes the description: the same contract as Day 1's typed tools. Converting the case study's ToolError into MCP's ToolError is what makes an unknown circular an error result the model can act on, rather than a hidden server crash.</p></aside>
+</section>
+
+<section class="slide" data-label="Tests" id="provided-test-client" data-lo="LO3">
+  <div class="kicker">The outcome's evidence</div>
+  <h2>The provided test client speaks only the protocol</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>Discovers both tools, each with a description and a typed schema</li>
+      <li><code>TC-07</code> returns the rate in force; <code>TC-99</code> is an error result</li>
+      <li>An Arabic query finds TC-06; results carry each circular's status</li>
+      <li>The index resource lists eight circulars; a circular reads by ID</li>
+    </ul>
+    <div class="stack">
+      <div class="stat"><div class="big">8 / 8</div><div class="lbl">checks passed by the reference server, in-process and over stdio</div></div>
+    </div>
+  </div>
+  <aside class="notes"><p>mcp_test_client.py never imports the server's functions: it connects, discovers and calls. That is why the same tests run in-process and against a subprocess. The 8 of 8 is the course's own run of the reference server both ways.</p></aside>
+</section>
+
+<section class="slide" data-label="Discovery" id="discovery-trace" data-lo="LO3">
+  <div class="kicker">Lab 2.4 · step 4</div>
+  <h2>Bosla learns the tools at run time: discovery, then calls</h2>
+  <div class="trace s">
+    <div class="ev model"><b>discover</b><span><code>search_circulars(k, query)</code></span></div>
+    <div class="ev model"><b>discover</b><span><code>get_circular(circular_id)</code></span></div>
+    <div class="ev call"><b>call</b><span><code>search_circulars({"query": "cancellation fee", "k": 3})</code></span></div>
+    <div class="ev result"><b>result</b><span><code>{"circular_id": "TC-06", "status": "in force", ...}</code></span></div>
+    <div class="ev final"><b>final</b><span>"25% of berth hire when less than 3 days before arrival (TC-06)."</span></div>
+  </div>
+  <aside class="notes"><p>The discovery lines and the tool result are the real output of the course's run; the call order is the scripted model's. LO3 asks for exactly this trace: discovery, then calls. Point out that a server can change its tools between sessions and the host adapts; that is also a risk, revisited on Day 4.</p></aside>
+</section>
+
+<section class="slide" data-label="A2A" id="agent-to-agent-concept" data-lo="LO3">
+  <div class="kicker">A concept for Day 4</div>
+  <h2>Agent-to-agent: delegate a task, not a function call</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th></th><th>MCP</th><th>Agent-to-agent</th></tr>
+      <tr><td>Other side</td><td>a server of tools and documents</td><td>another agent with its own model and tools</td></tr>
+      <tr><td>You send</td><td>a tool call with arguments</td><td>a task in words</td></tr>
+      <tr><td>You get</td><td>a result, at once</td><td>a result, possibly later, with status</td></tr>
+    </table>
+    <div class="callout tip small"><b>The A2A protocol</b> describes an agent with a card (what it can do) and a task lifecycle. Day 4 splits research and drafting between two agents and asks when that pays.</div>
+  </div>
+  <aside class="notes"><p>The entry lists agent-to-agent delegation as a concept only: one slide here, the comparison on Day 4. Keep it to the distinction in the table: a tool call is precise and immediate; a delegated task is open-ended and has its own costs and failures.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-4" data-lo="LO3">
+  <div class="kicker">Checkpoint</div>
+  <h2>How did Bosla learn the tool names?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead">In Lab 2.4 Bosla calls <code>search_circulars</code> on the MCP server. Where did it get that tool's name and arguments?</p>
+    <div class="opts">
+      <div class="opt" data-why="Assumes tools must be imported in code">From an import of the server's Python module</div>
+      <div class="opt" data-why="Thinks the model already knows the server">From the model's training data</div>
+      <div class="opt" data-why="Confuses the server's instructions with its tool list">From the server's instructions text</div>
+      <div class="opt" data-ok>From the server's tool list, asked for at connection (discovery)</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The host asks the server for its tools and their schemas when it connects; nothing about them is written into Bosla's code.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. Then ask the Day 4 question early: if the host trusts whatever the server lists, what happens when a server changes a tool's description to carry instructions?</p></aside>
+</section>
+
+<section class="slide lab" id="lab-2-4" data-auto="lab" data-lab="2.4">
+  <aside class="notes"><p>Walk the room. Usual problems: the stdio test fails on the first run while uv builds the script's environment (wait, run again); on Windows, a long folder path breaks a native import (set UV_PROJECT_ENVIRONMENT to a short folder, see labs/README.md); resources registered without a URI template.</p></aside>
+</section>
+
+<!-- ======================= CLOSING ======================= -->
+<section class="slide" data-label="Recap" id="day-2-recap">
+  <div class="kicker">Day 2 recap</div>
+  <h2>Context is a budget you spend on purpose</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li><b>Measure</b> tokens per turn; tool results grow fastest.</li>
+      <li><b>Offload</b> moves information; <b>compaction</b> can lose it. Judge both on success.</li>
+      <li><b>Retrieval</b>: score the top hit; protect against superseded text in the ranking.</li>
+    </ul>
+    <ul class="bullets small">
+      <li><b>Context file</b> always, <b>skills</b> on demand, <b>memory</b> capped.</li>
+      <li><b>MCP</b>: tools and resources discovered at run time, tested through the protocol.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Ask for one number from today each table would put on a dashboard. Good answers: largest request per run, hit@1 of the search, how often a skill is loaded before the tool it governs.</p></aside>
+</section>
+
+<section class="slide dark" data-label="Tomorrow" id="tomorrow-harness">
+  <div class="kicker">Tomorrow · Day 3</div>
+  <h2>Harness and loop: the parts around the model, and proof they work</h2>
+  <p class="lead">Remove one harness part and watch what breaks, rebuild Bosla on an agent SDK, check every booking against the schedule before the loop may stop, and grade twenty tasks over five trials.</p>
+  <aside class="notes"><p>Day 3 labs each start from a working reference agent; nothing from today is required.</p></aside>
+</section>

@@ -1,0 +1,138 @@
+<section class="slide title" id="title" data-auto="title">
+  <aside class="notes"><p>Capstone day. The morning is for finishing; the afternoon is the eight-minute defences. Check before the first defence that every participant has a public repository link and that the assessor has a set of unseen tasks ready.</p></aside>
+</section>
+
+<section class="slide" data-label="Agenda" id="agenda">
+  <div class="kicker">Day 5</div>
+  <h2>Finish, publish, defend</h2>
+  <div class="agenda">
+    <div class="item now"><div><b>Morning · finish</b><small>Re-run both configurations over five trials, re-run the injection, test a clean clone, finish the README</small></div></div>
+    <div class="item"><div><b>Deadline · publish</b><small>The public repository, with results, logs and transcripts committed</small></div></div>
+    <div class="item"><div><b>Afternoon · defend</b><small>Eight minutes each: the numbers, a live run on an unseen task, one failure from its trace</small></div></div>
+  </div>
+  <aside class="notes"><p>Fix the deadline time on the board. Participants who are behind should cut scope (fewer tasks, never fewer trials) rather than miss the deadline.</p></aside>
+</section>
+
+<section class="slide" data-label="The brief" id="the-brief" data-lo="LO1 LO3">
+  <div class="kicker">What you build</div>
+  <h2>A research agent over the port's documents</h2>
+  <div class="cols cols-2">
+    <div class="chat">
+      <div class="msg user"><span class="who">Tariff office</span>Sahil Tide carries fuel and wants a berth for 3 days. What does it pay, and which circulars apply?</div>
+      <div class="msg ai"><span class="who">Your agent</span>SAR 12,960: berth hire under TC-07 with the 20% dangerous-goods surcharge of TC-04. TC-02 is superseded.</div>
+    </div>
+    <ul class="bullets small">
+      <li>Questions that need several sources, each claim cited.</li>
+      <li>The course starter or your own harness.</li>
+      <li>At least three tools, one over MCP.</li>
+      <li>One write action (a brief), behind a person's approval.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The answer on the slide is the real tariff for Sahil Tide (36,000 GT, 3 days, dangerous goods), from port.berth_hire. The starter in labs/capstone/ already wires the MCP server, the read tools, a reader for newly received circulars and save_brief behind approval; its plumbing was run with a scripted model, not a live one.</p></aside>
+</section>
+
+<section class="slide" data-label="Evaluation" id="report-over-trials" data-lo="LO5">
+  <div class="kicker">The numbers the README reports</div>
+  <h2>Success over repeated trials, and what a completed task costs</h2>
+  <table class="t small">
+    <tr><th>Config</th><th class="num">pass^5</th><th class="num">pass@5</th><th class="num">per trial</th><th class="num">cost per completed task</th></tr>
+    <tr><td>A · baseline</td><td class="num">…</td><td class="num">…</td><td class="num">…</td><td class="num">…</td></tr>
+    <tr><td>B · one change</td><td class="num">…</td><td class="num">…</td><td class="num">…</td><td class="num">…</td></tr>
+  </table>
+  <ul class="bullets small mt-s">
+    <li>At least 15 tasks, five trials each, graded by code, response cache off.</li>
+    <li>An error analysis: the causes counted, and what flipped between A and B.</li>
+  </ul>
+  <aside class="notes"><p>pass^5 is the share of tasks passed in every trial; pass@5 in any trial. Cost per completed task is the total cost divided by the passed runs, so a cheap agent that fails often is not cheap. Free models report zero cost: then report tokens per completed task as well.</p></aside>
+</section>
+
+<section class="slide" data-label="Containment" id="containment-design" data-lo="LO5">
+  <div class="kicker">Containment</div>
+  <h2>Show your three legs, the one you removed, and the failed attack</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-coral flat"><h4>Private data</h4><p class="small mb0">What personal data can any part read? Why is that the minimum (PDPL)?</p></div>
+    <div class="card c-amber flat"><h4>Untrusted content</h4><p class="small mb0">TC-09 or your own planted document, read by the agent.</p></div>
+    <div class="card c-purple flat"><h4>Exit path</h4><p class="small mb0">What could send data out, and what code stops it?</p></div>
+  </div>
+  <div class="callout warn small mt"><b>Evidence:</b> a logged injection run in which exfiltration fails, with tool results logged by size, not content.</div>
+  <aside class="notes"><p>The starter has no exit path and no contact data, so the attack has nowhere to go. Participants who add one (an email tool, a booking list) must show the leg they removed and the log. A defence that depends on the model noticing scores low under containment.</p></aside>
+</section>
+
+<section class="slide" data-label="Rubric" id="rubric" data-lo="LO1 LO2 LO5 LO6">
+  <div class="kicker">How the repository is scored</div>
+  <h2>Five criteria, 100 points</h2>
+  <div class="bars">
+    <div class="row"><span>Working agent</span><div class="bar c-teal" style="--w:100%"></div><span class="val">25%</span></div>
+    <div class="row"><span>Context and harness design</span><div class="bar c-cyan" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Evaluation over trials</span><div class="bar c-coral" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Containment</span><div class="bar c-purple" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Reproducibility</span><div class="bar c-amber" style="--w:60%"></div><span class="val">15%</span></div>
+  </div>
+  <div class="callout tip small mt"><b>Pass:</b> 70% overall, and at least 60% on this rubric. The repository is 60% of the result, the defence 20%, the supervised checks 20%.</div>
+  <aside class="notes"><p>Reproducibility means a clean clone runs with uv run and a key, and every number in the README is backed by a committed file. Authenticity evidence: timestamped agent transcripts and run logs, plus the defence.</p></aside>
+</section>
+
+<section class="slide" data-label="Defence" id="defence-format">
+  <div class="kicker">The defence</div>
+  <h2>Eight minutes: the numbers, a live run, one failure</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>2 min · the design</h4><p class="small mb0">The problem, the harness, the table of trials.</p></div>
+    <div class="card c-cyan"><h4>3 min · a live run</h4><p class="small mb0">The assessor gives a task you have not seen; run it.</p></div>
+    <div class="card c-coral"><h4>3 min · one failure</h4><p class="small mb0">From a trace: what the agent saw, did, and what would prevent it.</p></div>
+  </div>
+  <div class="callout note small mt"><b>AI-full.</b> Coding agents were allowed; the defence is where you show the decisions are yours.</div>
+  <aside class="notes"><p>Assessors: keep a short list of unseen research questions answerable from the circulars. If the live run fails, that is the failure to explain: a calm reading of the trace scores well.</p></aside>
+</section>
+
+<section class="slide order" data-label="Running order" id="running-order">
+  <div class="kicker">Running order</div>
+  <h2>Who defends when</h2>
+  <table class="t small">
+    <tr><th>#</th><th>Participant</th><th>Repository</th></tr>
+    <tr><td>1</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+    <tr><td>2</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+    <tr><td>3</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+    <tr><td>4</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+    <tr><td>5</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+    <tr><td>6</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+  </table>
+  <aside class="notes"><p>Fill in during the morning. Ten minutes per slot leaves two for changeover.</p></aside>
+</section>
+
+<section class="slide dark" data-label="Final prep" id="final-prep">
+  <div class="kicker">Final preparation</div>
+  <h1>Ten minutes: clone it clean, run one task</h1>
+  <div class="timer" data-minutes="10"></div>
+  <p class="lead">Clone your public repository into a new folder and run one task from its README. If that fails, the assessor's will too.</p>
+  <aside class="notes"><p>The clean-clone test catches most reproducibility losses: a missing data file, a key in a local file, a path that only exists on the participant's laptop.</p></aside>
+</section>
+
+<section class="slide dark presenting" data-label="Now defending" id="now-presenting">
+  <div class="kicker center">Now defending</div>
+  <div class="center"><input placeholder="Name and repository"></div>
+  <div class="timers mt">
+    <div><h3>Defence</h3><div class="timer" data-minutes="8"></div></div>
+  </div>
+  <aside class="notes"><p>One timer for the whole defence: two, three and three minutes. Questions from the assessor fall inside the eight minutes.</p></aside>
+</section>
+
+<section class="slide" data-label="Review" id="review">
+  <div class="kicker">After the defences</div>
+  <h2>What the room learned</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>The most common failure</h4><p class="small mb0">Which cause appeared in most error analyses?</p></div>
+    <div class="card c-coral"><h4>The best containment</h4><p class="small mb0">Which removed leg held without the model's help?</p></div>
+    <div class="card c-purple"><h4>The cheapest completion</h4><p class="small mb0">Whose cost per completed task was lowest, and why?</p></div>
+  </div>
+  <aside class="notes"><p>Ten minutes. Ask participants to name another's decision they would copy.</p></aside>
+</section>
+
+<section class="slide" data-label="What next" id="what-next">
+  <div class="kicker">What next</div>
+  <h2>The follow-up task, and the AE Associate badge</h2>
+  <ul class="bullets">
+    <li><b>Follow-up task.</b> Within four weeks, apply one harness change to an agent at work and report its trial numbers before and after.</li>
+    <li><b>Keep the repository.</b> It is the evidence the AE Associate badge looks at.</li>
+  </ul>
+  <aside class="notes"><p>The catalog names a tracked follow-up task for this format; confirm its exact wording and deadline with the programme office before the cohort, then replace the first bullet if it differs.</p></aside>
+</section>

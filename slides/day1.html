@@ -1,0 +1,730 @@
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title">
+  <aside class="notes"><p>Welcome the room and introduce the assistant trainer. Quick poll: who has called a model from code? Who has used a coding agent? This is a 300-level course: participants already call web APIs and write typed Python (AE-203 is the prerequisite), so Day 1 moves fast through the model and spends its time on tools and the loop.</p></aside>
+</section>
+
+<section class="slide" data-label="The week" id="four-days-one-agent">
+  <div class="kicker">The course at a glance</div>
+  <h2>Four days, one agent that grows every day, and a capstone</h2>
+  <div class="cols cols-4 gap-s">
+    <div class="card c-teal"><h4>Day 1 · Model to agent</h4><p class="small mb0">Three API shapes, structured outputs, typed tools, the loop from scratch.</p></div>
+    <div class="card c-cyan"><h4>Day 2 · Context</h4><p class="small mb0">Context as a budget, retrieval, memory and skills, the Model Context Protocol.</p></div>
+    <div class="card c-coral"><h4>Day 3 · Harness and loop</h4><p class="small mb0">Harness parts, an SDK against your own loop, verification, evaluation over trials.</p></div>
+    <div class="card c-purple"><h4>Day 4 · Graph and production</h4><p class="small mb0">Checkpoints and approvals, several agents, containment, an API in CI.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Day 5 · Capstone.</b> A research agent over synthetic port documents, in a public repository, defended live for eight minutes.</div>
+  <aside class="notes"><p>One sentence per day; do not teach yet. Point out that the capstone is graded on five criteria (working agent, context and harness design, evaluation over trials, containment, reproducibility) and that each day builds one of them.</p></aside>
+</section>
+
+<section class="slide" data-label="How we work" id="build-by-hand-first">
+  <div class="kicker">How this course works</div>
+  <h2>Build it by hand first, then compare with the frameworks</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-navy"><h4>First principles</h4><p class="small mb0">You write the calls, the tools and the loop. Every SDK this week is the same loop written by someone else.</p></div>
+    <div class="card c-teal"><h4>Measure, do not guess</h4><p class="small mb0">Every change is judged on traces and repeated trials, not on one good run.</p></div>
+    <div class="card c-coral"><h4>Free hosted models</h4><p class="small mb0">Open-weight models served for free over an API. Nothing runs a model on your laptop.</p></div>
+  </div>
+  <div class="callout warn small mt"><b>AI policy.</b> AI off for the entry check and for writing the first loop (Lab 1.4). In the other labs an assistant may hint but not write harness code. In the capstone, anything goes, with transcripts kept.</div>
+  <aside class="notes"><p>Say the AI policy out loud and say why: the loop of Lab 1.4 is the reference every later harness is read against, and the supervised checks ask participants to read a trace and predict the next step without help. The policy comes from the catalog entry; it is not the trainer's choice.</p></aside>
+</section>
+
+<section class="slide" data-label="Case study" id="marsa-ports-authority">
+  <div class="kicker">One case study all week</div>
+  <h2>Marsa Ports Authority and its booking assistant, Bosla</h2>
+  <p class="lead">A fictional Red Sea port with eight berths. Shipping agents book berth windows by the day. You build <b>Bosla</b> (<span class="ar">بوصلة</span>).</p>
+  <div class="cols cols-3 gap-s mt-s">
+    <div class="card c-teal flat"><h4>Berth schedule</h4><p class="small mb0">Eight berths by kind, length and depth; fourteen vessels; who is alongside on which days.</p></div>
+    <div class="card c-cyan flat"><h4>Tariff circulars</h4><p class="small mb0">Eight bilingual circulars, TC-01 to TC-08. One supersedes another.</p></div>
+    <div class="card c-coral flat"><h4>Booking service</h4><p class="small mb0">Read, create, amend, cancel. Three of these write, and fees follow.</p></div>
+  </div>
+  <aside class="notes"><p>Name the roles, not people: the shipping agent of Najm Lines asks most of the questions; the tariff officer writes the circulars; the duty harbour master approves risky changes from Day 4. All data is synthetic and generated with a fixed seed by labs/port_data.py; today in the labs is 1 November 2026. Planted problems wait in the data: a superseded tariff, a vessel that fits a berth by length but not by depth, an agent code that does not own a booking. Do not reveal them yet.</p></aside>
+</section>
+
+<section class="slide" data-label="Setup" id="key-and-setup-check">
+  <div class="kicker">Lab environment</div>
+  <h2>Get a free key and run the setup check</h2>
+  <div class="cols cols-2">
+    <ol class="bullets">
+      <li>Create a free key at <b>openrouter.ai/keys</b>. Put it in <code>labs/.env</code>, or in Colab's Secrets as <code>OPENROUTER_API_KEY</code>.</li>
+      <li>Run <code>00_setup_check.ipynb</code>.</li>
+      <li>Each lab starts from a <b>supplied reference state</b>: a fresh copy of the port database and the files it needs. No lab depends on an earlier one.</li>
+    </ol>
+    <pre class="code s" data-file="terminal (local option)"><code class="language-bash">git clone https://github.com/SDAIAAcademy/ae-302
+cd agentic-ai/labs
+cp .env.example .env    # paste your key
+uv sync
+uv run python port_data.py
+uv run jupyter lab</code></pre>
+  </div>
+  <aside class="notes"><p>Make everyone run the setup check now, before Session 1 reaches its lab. Common failures: a key pasted with quotes or spaces (401), a busy free model (429: the fallback list takes over), a proxy that blocks openrouter.ai (use Colab). Identical requests are replayed from labs/cache, so re-running a cell costs nothing.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda"></section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
+
+<section class="slide" data-label="Next token" id="next-token-probabilities" data-lo="LO1">
+  <div class="kicker">The one thing a language model computes</div>
+  <h2>Text in, a probability for every possible next token</h2>
+  <div class="cols cols-2">
+    <div>
+      <div class="prompt s" data-tool="Input">Berth hire at Marsa is charged per</div>
+      <div class="bars mt-s">
+        <div class="row"><span>" day"</span><div class="bar" style="--w:58%"></div><span class="val">0.58</span></div>
+        <div class="row"><span>" gross"</span><div class="bar" style="--w:21%;--c:var(--cyan)"></div><span class="val">0.21</span></div>
+        <div class="row"><span>" hour"</span><div class="bar" style="--w:11%;--c:var(--coral)"></div><span class="val">0.11</span></div>
+      </div>
+      <p class="xsmall muted mt-s">Illustrative numbers.</p>
+    </div>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>A function</h4><p class="small mb0"><code>model(tokens) → next-token probabilities</code>. No database, no memory.</p></div>
+      <div class="card c-coral flat"><h4>Everything builds on it</h4><p class="small mb0">Answers, JSON, tool calls: all text, one token at a time.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The single most useful mental model of the week. Hallucination, structured outputs, prompt caching and why the model forgets all follow from it. Ask: if this is all it does, how does a chat product remember what you said before? Hold the answer for two slides.</p></aside>
+</section>
+
+<section class="slide" data-label="Generation" id="generation-is-a-loop" data-lo="LO1">
+  <div class="kicker">How a reply gets written</div>
+  <h2>Generation is a loop: predict, pick, append, repeat</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>1 · Predict</b>next-token probabilities</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>2 · Pick</b>one token</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>3 · Append</b>it to the input</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>4 · Stop</b>on a stop token or a length limit</div>
+  </div>
+  <div class="cols cols-3 gap-s mt">
+    <div class="card c-teal flat frag"><h4>Sampling</h4><p class="small mb0">The pick is random within limits: the same task can end differently. Day 3 grades over five trials.</p></div>
+    <div class="card c-cyan flat frag"><h4>Output costs more</h4><p class="small mb0">Input is read in one pass; each output token is another pass.</p></div>
+    <div class="card c-coral flat frag"><h4>Length limits cut</h4><p class="small mb0">Hit the cap and the reply stops mid-sentence, or mid-tool-call.</p></div>
+  </div>
+  <aside class="notes"><p>Reveal the three cards one by one. Sampling is why two participants get different wording in the same cell, and why the course grades agents over repeated trials. The last card sets up the Session 3 checkpoint: a tool call cut by the length limit must not be run.</p></aside>
+</section>
+
+<section class="slide" data-label="Stateless" id="model-remembers-nothing" data-lo="LO1">
+  <div class="kicker">The answer to "how does it remember?"</div>
+  <h2>The model remembers nothing between calls</h2>
+  <div class="cols cols-2">
+    <div class="trace s">
+      <div class="ev user"><b>call 1</b><span>system · <b>user</b>: "My booking is BK-24017."</span></div>
+      <div class="ev final"><b>reply</b><span>"Thanks. What would you like to know?"</span></div>
+      <div class="ev user"><b>call 2</b><span>system · user · assistant · <b>user</b>: "Which berth?"</span></div>
+    </div>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Stateless</h4><p class="small mb0">Each call is independent: your code <b>resends the history</b>.</p></div>
+      <div class="card c-coral flat"><h4>Context window</h4><p class="small mb0">The most tokens one call can hold, input plus output. All the model knows about the task must fit.</p></div>
+      <div class="card c-purple flat"><h4>History costs money</h4><p class="small mb0">Every call pays for the whole conversation again. Day 2 budgets it.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>This answers the question from two slides ago: the product keeps the history and resends it. Through an API, that job is yours, and in an agent the history grows with every tool result. That growth is Day 2's whole subject.</p></aside>
+</section>
+
+<section class="slide" data-label="Limits" id="fluent-is-not-correct" data-lo="LO1">
+  <div class="kicker">What a model cannot know</div>
+  <h2>Fluent is not the same as correct</h2>
+  <div class="cols cols-2">
+    <div class="chat">
+      <div class="msg user"><span class="who">Najm's agent</span>Is berth B02 free for Najm Falcon on 2026-11-05?</div>
+      <div class="msg ai bad"><span class="who">Model alone</span>Yes, B02 is available from 5 November. I have reserved it for you.</div>
+    </div>
+    <div class="stack">
+      <div class="card c-coral flat"><h4>Invented</h4><p class="small mb0">B02 is taken until 2026-11-06, and nothing was reserved. The model has never seen the schedule.</p></div>
+      <div class="card c-teal flat"><h4>Two remedies</h4><p class="small mb0"><b>Put the facts in the context</b> (Day 2), or <b>let it fetch them</b> with tools (Session 3).</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The reply is invented for the slide, but the schedule fact is real: in the generated data, BK-24019 holds B02 from 2026-11-03 for 4 days. Every technique of the week answers this slide: make sure the facts are in the context when the model writes, and never let prose claim an action that no tool performed.</p></aside>
+</section>
+
+<section class="slide" data-label="An API call" id="model-call-is-a-request" data-lo="LO1">
+  <div class="kicker">Calling a model from code</div>
+  <h2>A model call is one HTTPS request</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="python"><code class="language-python">from openai import OpenAI
+
+client = OpenAI(base_url="https://openrouter.ai/api/v1",
+                api_key=os.environ["OPENROUTER_API_KEY"])
+resp = client.chat.completions.create(
+    model=K.MODEL,          # a free open-weight model
+    messages=[{"role": "user", "content": question}])</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>One client, many servers</h4><p class="small mb0">Change <code>base_url</code> and the same code talks to a gateway, a cloud host or your own server.</p></div>
+      <div class="card c-coral flat"><h4>Free means shared</h4><p class="small mb0">Free models are rate-limited. A busy one answers HTTP 429: retry, then fall back to the next model.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Nothing magic: a key, a JSON body with the model and the messages, JSON back. Every SDK this week wraps a request like this. agentkit adds retries, a fallback list of free models and a response cache; the free model names in agentkit.py change every few weeks, so check them the week before the cohort.</p></aside>
+</section>
+
+<section class="slide" data-label="Three shapes" id="three-api-shapes" data-lo="LO1">
+  <div class="kicker">Why there is more than one API</div>
+  <h2>Three API shapes carry almost every model call</h2>
+  <table class="t small">
+    <tr><th></th><th>Chat Completions</th><th>Responses</th><th>Messages</th></tr>
+    <tr><td><b>From</b></td><td>OpenAI</td><td>OpenAI</td><td>Anthropic</td></tr>
+    <tr><td><b>Unit</b></td><td>messages with roles</td><td>typed <b>items</b></td><td>messages of typed <b>content blocks</b></td></tr>
+    <tr><td><b>System prompt</b></td><td>a <code>system</code> message</td><td><code>instructions</code></td><td><code>system</code> field</td></tr>
+    <tr><td><b>Stop signal</b></td><td><code>finish_reason</code></td><td><code>status</code>, items</td><td><code>stop_reason</code></td></tr>
+  </table>
+  <p class="small mt-s">The envelopes differ; the idea does not: a list of turns in, a reply out. OpenRouter serves all three for the same free model, so Lab 1.1 can compare them like for like.</p>
+  <aside class="notes"><p>Chat Completions is the common denominator nearly every server accepts. Responses and Messages split a reply into typed parts because a reply can now hold reasoning, text and tool calls, each handled differently. Session 4's loop runs over all three; only an adapter changes.</p></aside>
+</section>
+
+<section class="slide" data-label="Items and blocks" id="items-and-blocks" data-lo="LO1">
+  <div class="kicker">The same question, three replies</div>
+  <h2>Where the text is, and why the model stopped</h2>
+  <div class="cols cols-3 gap-s">
+    <pre class="code s" data-file="Chat Completions"><code class="language-python">r.choices[0].message.content
+r.choices[0].finish_reason
+# stop | length | tool_calls
+r.usage.prompt_tokens</code></pre>
+    <pre class="code s" data-file="Responses"><code class="language-python">r.output_text
+[i.type for i in r.output]
+# message | reasoning | function_call
+r.usage.input_tokens</code></pre>
+    <pre class="code s" data-file="Messages"><code class="language-python">[b.type for b in m.content]
+# text | thinking | tool_use
+m.stop_reason
+# end_turn | max_tokens | tool_use
+m.usage.input_tokens</code></pre>
+  </div>
+  <div class="callout tip small mt"><b>Check the stop signal first.</b> A reply cut by the length limit looks like a normal one until you do.</div>
+  <aside class="notes"><p>This is the field map participants fill in Lab 1.1. Point at the stop field in each shape. On a gateway, send store=False to Responses and replay the history yourself: most servers do not keep Responses state.</p></aside>
+</section>
+
+<section class="slide" data-label="Token tax" id="arabic-token-tax" data-lo="LO1">
+  <div class="kicker">Measured on circular TC-03</div>
+  <h2>The same three rules cost more tokens in Arabic</h2>
+  <div class="cols cols-3">
+    <div class="stat"><div class="big">142</div><div class="lbl">tokens, English half of TC-03</div></div>
+    <div class="stat"><div class="big">183</div><div class="lbl">tokens, Arabic half of TC-03</div></div>
+    <div class="stat"><div class="big">1.29</div><div class="lbl">Arabic to English ratio</div></div>
+  </div>
+  <p class="small mt">Counted with the open tokenizer in <code>agentkit.count_tokens</code>. Prices, limits and context windows are all counted in tokens, so a bilingual agent budgets for the larger half.</p>
+  <aside class="notes"><p>These numbers come from the course's own run of Lab 1.1 step 5 on the generated circular. TC-03's two halves say the same three rules. Ratios differ by tokenizer: participants may see another number with another model, which is the point of measuring. Keep the ratio for Day 2's budget.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-1" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Where does the conversation live?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">Najm's agent names a booking in one call and asks "which berth?" in the next. Where was the booking ID kept?</p>
+    <div class="opts">
+      <div class="opt" data-why="Believes the weights change while you chat">In the model's weights, updated after the first call</div>
+      <div class="opt" data-ok>In the history your code resent with the second call</div>
+      <div class="opt" data-why="Believes the server keeps a session for every model call">In a session the model server keeps for each key</div>
+      <div class="opt" data-why="Mistakes a lucky guess for memory">Nowhere: the model guessed it from the question</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Models are stateless and their weights do not change while you chat. The application keeps the conversation and resends it on every call.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. Let the room vote, then reveal. If many pick C, show the store=False line from the Responses code: most servers keep nothing, and the course replays the history on purpose.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-1" data-auto="lab" data-lab="1.1">
+  <aside class="notes"><p>Walk the room. Usual problems: a 401 from a badly pasted key; a 429 from a busy free model (wait, or set AGENT_MODEL to another free model); the Messages call failing because max_tokens is missing. Ask early finishers which stop field their loop would have to check in each shape.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+
+<section class="slide" data-label="Data, not prose" id="code-needs-data" data-lo="LO1">
+  <div class="kicker">The problem</div>
+  <h2>The booking service needs data, not prose</h2>
+  <div class="cols cols-2">
+    <div class="chat">
+      <div class="msg user"><span class="who">Agent's email</span>Najm Lines (NJM-4417) requests a berth for Najm Falcon, arriving 7 November 2026, for two days. Containers only.</div>
+      <div class="msg ai bad"><span class="who">Free text</span>This seems to be a request for about two days, probably early November…</div>
+      <div class="msg ai good"><span class="who">Structured</span><code>{"vessel_name": "Najm Falcon", "arrival": "2026-11-07", "days": 2, "kind": "container", "dangerous_goods": false, "agent_code": "NJM-4417"}</code></div>
+    </div>
+    <div class="card c-coral flat"><h4>Prose breaks programs</h4><p class="small mb0">You cannot pass "probably early November" to <code>create_booking</code>. A regular expression fails on the next phrasing, and the next language.</p></div>
+  </div>
+  <aside class="notes"><p>This is request R1 of data/berth_requests.jsonl, with its correct answer. Six requests in the file, two of them in Arabic, each phrasing the date differently: 7 November 2026, 15/11/2026, the 9th of November. Ask the room how they would parse those three with one regular expression.</p></aside>
+</section>
+
+<section class="slide" data-label="Schema" id="schema-from-pydantic" data-lo="LO1">
+  <div class="kicker">Describing the shape of the data</div>
+  <h2>A schema is a contract the model cannot break silently</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Lab 1.2"><code class="language-python">class BerthRequest(BaseModel):
+    vessel_name: str
+    arrival: date
+    days: int = Field(ge=1, le=14)
+    kind: Literal["container", "general",
+                  "dry_bulk", "ro_ro", "tanker"]
+    dangerous_goods: bool
+    agent_code: str = Field(
+        pattern=r"^[A-Z]{3}-\d{4}$")</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Types and enums</h4><p class="small mb0">A date is a date; a kind is one of five.</p></div>
+      <div class="card c-cyan flat"><h4>Constraints</h4><p class="small mb0">Days from 1 to 14 is circular TC-08 written as code.</p></div>
+      <div class="card c-coral flat"><h4>One source</h4><p class="small mb0">Pydantic writes the JSON Schema from this class and validates replies against it.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Every constraint here is one fewer silent error. Ask: which business rule of the port became which line? days: TC-08's 1 to 14. kind: TC-03's berth kinds. agent_code: the booking service's format. The same JSON Schema will describe every tool argument in Session 3.</p></aside>
+</section>
+
+<section class="slide" data-label="Ask, then validate" id="ask-then-validate" data-lo="LO1">
+  <div class="kicker">Structured outputs</div>
+  <h2>Ask for the schema; validate anyway</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Chat Completions"><code class="language-python">schema = BerthRequest.model_json_schema()
+fmt = {"type": "json_schema",
+       "json_schema": {"name": "BerthRequest",
+                       "schema": schema}}
+r = K.chat(messages, response_format=fmt)
+req = BerthRequest.model_validate_json(text)</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Constrained generation</h4><p class="small mb0">Where the server enforces the schema, only tokens that keep the JSON valid can be picked.</p></div>
+      <div class="card c-coral flat"><h4>Not every server enforces it</h4><p class="small mb0">Some free models treat it as a hint. So the schema also goes in the prompt, and every reply is validated.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Tie back to the generation loop: enforced structured output restricts the pick step. Responses puts the same schema under text.format; Messages has its own field. The rule for the week: request the schema where supported, validate always, repair, then fail loudly.</p></aside>
+</section>
+
+<section class="slide" data-label="Three failures" id="three-malformed-replies" data-lo="LO1">
+  <div class="kicker">What comes back in practice</div>
+  <h2>Three malformed replies, three different failures</h2>
+  <table class="t small">
+    <tr><th>Reply</th><th>What is wrong</th><th>Fix</th></tr>
+    <tr><td>(a) JSON inside prose and a code fence</td><td>the JSON is fine, the wrapping is not</td><td>cut from the first <code>{</code> to the last <code>}</code>: no model call</td></tr>
+    <tr><td>(b) <code>"arrival": "7 November 2026", "days": "two"</code></td><td>a date and a number in words</td><td>one repair round trip</td></tr>
+    <tr><td>(c) no <code>agent_code</code></td><td>a required field is missing</td><td>one repair round trip, or ask the agent</td></tr>
+  </table>
+  <aside class="notes"><p>These are the three replies of Lab 1.2 step 3. Ask the room to sort them by cost before revealing the last column. Case (c) has a trap: if the request itself has no agent code, a repair invites the model to invent one. The stretch exercise adds a missing list instead.</p></aside>
+</section>
+
+<section class="slide" data-label="Repair" id="repair-loop" data-lo="LO1">
+  <div class="kicker">Recovery</div>
+  <h2>The validation error is the whole repair prompt</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="parse_or_repair (core)"><code class="language-python">for attempt in range(repairs + 1):
+    try:
+        return BerthRequest.model_validate_json(
+            cut(reply)), attempt
+    except ValidationError as e:
+        if attempt == repairs:
+            raise
+        messages += [
+          {"role": "assistant", "content": reply},
+          {"role": "user", "content":
+           f"That JSON is invalid: {e}\n"
+           "Reply with the corrected JSON only."}]
+        reply = K.chat(messages).choices[0]...</code></pre>
+    <div class="trace s">
+      <div class="ev error"><b>error</b><span><code>days: Input should be a valid integer, unable to parse string as an integer</code></span></div>
+      <div class="ev final"><b>repair</b><span><code>"days": 2</code></span></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Pydantic's message names the field and the problem; the model needs nothing else. Two rules: a bounded number of repairs, and a loud failure after the last one. This is the same pattern as a useful tool error in Session 3 and an error result in the loop in Session 4: an error becomes an observation the model can act on.</p></aside>
+</section>
+
+<section class="slide" data-label="Accuracy" id="field-accuracy" data-lo="LO1">
+  <div class="kicker">Valid is not the same as right</div>
+  <h2>Validation proves the shape; a gold set proves the values</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>A valid object can still carry the wrong date or the wrong kind.</li>
+      <li>Six requests with correct answers: count right fields out of 36.</li>
+      <li>Look at <b>which field</b> fails most, not only the total.</li>
+    </ul>
+    <div class="card c-coral flat"><h4>The Arabic tanker</h4><p class="small mb0">Request R2 says <span class="ar">الناقلة</span> and <span class="ar">وقود</span>. Both <code>kind</code> and <code>dangerous_goods</code> depend on reading them right.</p></div>
+  </div>
+  <aside class="notes"><p>This is Lab 1.2 step 4. The checker asks for at least 30 of 36 fields. Discuss what to do with the fields that fail: a better description in the schema, an example in the prompt, or a human check for dangerous goods. The last is where Day 4's approval threshold comes from.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-2" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Is a response format enough?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">Your extractor sends a JSON Schema response format, and the server accepts it. What else must your code do?</p>
+    <div class="opts">
+      <div class="opt" data-why="Trusts that every server enforces the schema">Nothing: the reply is guaranteed to match the schema</div>
+      <div class="opt" data-why="Retries without telling the model what was wrong">Retry the same request until a reply parses</div>
+      <div class="opt" data-why="Treats repair as unlimited and failure as impossible">Repair until valid, with no limit on attempts</div>
+      <div class="opt" data-ok>Validate every reply, repair a bounded number of times with the error, then fail loudly</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Some servers treat the format as a hint. Validation catches what slips through, the error text makes the repair cheap, and a bound keeps a bad input from looping.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. If the room picks A, recall that the course's free models do not all enforce the format, which is why agentkit's structured() also puts the schema in the prompt.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2">
+  <aside class="notes"><p>Walk the room. Usual problems: arrival compared as a date object against a string in the gold set (use model_dump(mode="json")); the repair loop never sending the model's own reply back as an assistant turn. Early finishers do the stretch: a schema with a missing list.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+
+<section class="slide" data-label="Tool call" id="model-asks-code-runs" data-lo="LO1">
+  <div class="kicker">Back to "fluent is not correct"</div>
+  <h2>A tool call: the model asks, your code runs</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>1 · Send</b>the question and tool descriptions</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>2 · Model</b>"call <code>find_windows</code> with these arguments"</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>3 · Your code</b>runs it</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>4 · Send</b>the result back</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>5 · Model</b>answers from real data</div>
+  </div>
+  <div class="cols cols-2 gap-s mt">
+    <div class="card c-teal flat"><h4>The model never executes</h4><p class="small mb0">It writes a name and JSON arguments. Running them is your decision.</p></div>
+    <div class="card c-coral flat"><h4>Arguments are text</h4><p class="small mb0">Written by a model: parse and validate before you act.</p></div>
+  </div>
+  <aside class="notes"><p>This is the fix for the invented reply about B02: the model asks find_windows, the schedule answers B02 from 2026-11-07, and the reply is built on that. Stress the second card: the arguments are just more model output, which is why this session is about typed schemas.</p></aside>
+</section>
+
+<section class="slide" data-label="Three services" id="bosla-three-services" data-lo="LO1">
+  <div class="kicker">The case study in code</div>
+  <h2>Bosla's tools: three services, eleven functions</h2>
+  <table class="t small">
+    <tr><th>Schedule</th><th>Tariff</th><th>Booking</th></tr>
+    <tr><td><code>list_berths</code></td><td><code>search_circulars</code></td><td><code>get_booking</code></td></tr>
+    <tr><td><code>get_vessel</code></td><td><code>get_circular</code></td><td><code>create_booking</code> <span class="badge">writes</span></td></tr>
+    <tr><td><code>berth_schedule</code></td><td><code>compute_dues</code></td><td><code>amend_booking</code> <span class="badge">writes</span></td></tr>
+    <tr><td><code>find_windows</code></td><td></td><td><code>cancel_booking</code> <span class="badge">writes</span></td></tr>
+  </table>
+  <div class="callout tip small mt-s"><b>Rules live in the tools.</b> Ownership of a booking, overlaps and lead times are checked in code; a violation raises <code>ToolError</code> with what to do next.</div>
+  <aside class="notes"><p>Read tools look things up; write tools change the schedule and trigger fees. That split matters all week: on Day 3 write tools pass through permissions, on Day 4 risky ones wait for the harbour master. Planted problem for later: create_booking does not check under-keel clearance; circular TC-03 asks the assistant to. Lab 3.3 catches it.</p></aside>
+</section>
+
+<section class="slide" data-label="Schema from code" id="schema-from-function" data-lo="LO1">
+  <div class="kicker">What the model sees</div>
+  <h2>The model sees a name, a description and a JSON Schema</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="labs/port.py (excerpt)"><code class="language-python">def create_booking(self, vessel_id: str,
+        berth_id: str, arrival: str, days: int,
+        agent_code: str,
+        dangerous_goods: bool = False) -> dict:
+    """Create a berth booking. Writes to the
+    schedule: confirm with the agent first.
+
+    Args:
+        berth_id: B01 to B08.
+        arrival: arrival date, YYYY-MM-DD.
+        ..."""</code></pre>
+    <div class="stack">
+      <p class="small mb0"><code>K.tool_schema(fn)</code> turns hints into JSON Schema and the docstring into descriptions.</p>
+      <div class="card c-coral flat"><h4>Loose types</h4><p class="small mb0"><code>berth_id</code> is any string, <code>arrival</code> any text, <code>days</code> any integer. The service will refuse many of them.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Lab 1.3 step 1 prints this schema. The definition is sent, and paid for, on every call. Ask: which arguments can the model fill with values the service refuses? berth_id, arrival and days. The next slide tightens them.</p></aside>
+</section>
+
+<section class="slide" data-label="Typed arguments" id="typed-arguments" data-lo="LO1">
+  <div class="kicker">Tightening the contract</div>
+  <h2>Typed arguments turn guesses into enums and ranges</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Lab 1.3"><code class="language-python">class BookingArgs(BaseModel):
+    vessel_id: str = Field(pattern=r"^V-\d{3}$")
+    berth_id: Literal["B01", "B02", ..., "B08"]
+    arrival: date
+    days: int = Field(ge=1, le=14)
+    agent_code: str = Field(
+        pattern=r"^[A-Z]{3}-\d{4}$")
+    dangerous_goods: bool = False</code></pre>
+    <ul class="bullets small">
+      <li><b>Enums for closed sets</b>: the model reads the eight berths in the schema itself.</li>
+      <li><b>Formats and ranges</b>: dates as dates, days 1 to 14.</li>
+      <li><b>An example in each description</b>: <code>"V-110"</code>, <code>"NJM-4417"</code>.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The schema of BookingArgs replaces the generated one through a __tool_schema__ attribute. Fewer, well-typed tools beat many thin wrappers: every definition costs tokens on every call. A type is checked before the service is touched; a description is only a request. The next two slides are about that request: which tool the model picks.</p></aside>
+</section>
+
+<section class="slide" data-label="Overlap" id="overlapping-tool-descriptions" data-lo="LO1">
+  <div class="kicker">A second Marsa desk · pilotage</div>
+  <h2>Two descriptions that say the same thing send calls to the wrong tool</h2>
+  <div class="cols cols-2">
+    <div class="stack">
+      <div class="prompt s" data-tool="find_pilot_slots">Find pilot availability for a vessel.</div>
+      <div class="prompt s" data-tool="pilot_roster">Show the pilots and when they are available.</div>
+    </div>
+    <table class="t small">
+      <tr><th>Request needs</th><th>First call: slots</th><th>First call: roster</th></tr>
+      <tr><td><code>find_pilot_slots</code> (20)</td><td>14</td><td>6</td></tr>
+      <tr><td><code>pilot_roster</code> (20)</td><td>8</td><td>12</td></tr>
+    </table>
+  </div>
+  <div class="callout warn small mt-s"><b>Read the off-diagonal cells.</b> 14 of 40 requests went to the other tool, in both directions. "Availability" and "available" are all that tells the two apart.</div>
+  <aside class="notes"><p>A synthetic routing log, written with a fixed seed by labs/_tools/make_diagnostics.py (data/reference/routing_log.jsonl): 40 requests, each labelled with the tool it needs, and the first tool the agent called. It is not a model run; it is a log to read. Ask the room: which request would you send to which tool after reading only these two lines? Most cannot tell either. A wrong read tool raises no error: it returns a plausible answer to another question, so this failure is invisible unless you label requests and count. Keep this pair of slides to about four minutes; Lab 1.3 step 4 does the round trip by hand, so the round-trip slide can go quickly. Sources: Anthropic, Writing effective tools for agents.</p></aside>
+</section>
+
+<section class="slide" data-label="Routing errors" id="measure-tool-routing" data-lo="LO1">
+  <div class="kicker">Disambiguate, then measure</div>
+  <h2>Say when to use each tool and when to use the other, then count again</h2>
+  <div class="cols cols-2">
+    <div class="stack">
+      <div class="prompt s" data-tool="find_pilot_slots">Free pilotage slots for one vessel movement, by vessel ID and date. Use it to plan an arrival or departure. Not for questions about named pilots: use pilot_roster.</div>
+      <div class="prompt s" data-tool="pilot_roster">Named pilots, their licence class and duty days. Use it for questions about a person. Not for slot planning: use find_pilot_slots.</div>
+    </div>
+    <div class="stack">
+      <div class="stat"><div class="big">14 → 2</div><div class="lbl">routing errors on the same 40 labelled requests</div></div>
+      <ul class="bullets small">
+        <li>Label each request with the tool it needs.</li>
+        <li>Grade the first tool call in each trace against the label.</li>
+        <li>Rerun the same set after every change to a description.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><p>Same synthetic log, second configuration. The rewrite gives each tool a distinct object (a movement against a person), its key argument, and a pointer to the other tool. The routing error rate is wrong first calls divided by labelled requests: 35% before, 5% after. The two remaining errors are worth reading in the log (R21, R33): both are roster questions that mention a vessel ID. When two tools still overlap after the rewrite, merging them into one tool with a parameter is the other fix. Swapping the order of tools in the list is not a fix: it moves the errors.</p></aside>
+</section>
+
+<section class="slide" data-label="Useful errors" id="useful-errors" data-lo="LO1">
+  <div class="kicker">Errors the model can act on</div>
+  <h2>A useful error says what was sent and what to send instead</h2>
+  <div class="trace s">
+    <div class="ev call"><b>call</b><span><code>create_booking({"berth_id": "berth 2", "arrival": "7 Nov 2026", ...})</code></span></div>
+    <div class="ev error"><b>raw</b><span><code>No berth 'berth 2'. Berths are B01 to B08.</code> (and the date is never reached)</span></div>
+    <div class="ev error"><b>typed</b><span><code>berth_id: Input should be 'B01', 'B02', ... or 'B08' (you sent 'berth 2')</code><br><code>arrival: Input should be a valid date ...</code></span></div>
+    <div class="ev final"><b>retry</b><span><code>create_booking({"berth_id": "B02", "arrival": "2026-11-07", ...})</code> → <code>BK-24031</code></span></div>
+  </div>
+  <aside class="notes"><p>From the course's run of Lab 1.3 with a scripted model: the typed wrapper reports both problems at once, the raw service stops at the first. In the same lab, one raw call does not fail at all (find_windows accepts a vessel name) and one fails for a misleading reason (agent code "najm" is told it does not act for the vessel). Ask participants to find both.</p></aside>
+</section>
+
+<section class="slide" data-label="Round trip" id="round-trip-by-id" data-lo="LO1">
+  <div class="kicker">One round trip</div>
+  <h2>Call out, result back, matched by ID</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Chat Completions"><code class="language-python">msg = K.chat(messages, tools=tools)...message
+messages.append(msg.model_dump(exclude_none=True))
+for c in msg.tool_calls:
+    out = K.call_tool(by_name, c.function.name,
+                      c.function.arguments)
+    messages.append({"role": "tool",
+                     "tool_call_id": c.id,
+                     "content": out})
+# then call the model again</code></pre>
+    <table class="t small">
+      <tr><th>Shape</th><th>Calls in</th><th>Results as</th></tr>
+      <tr><td>Chat</td><td><code>tool_calls</code></td><td>one <code>tool</code> message each</td></tr>
+      <tr><td>Responses</td><td><code>function_call</code> items</td><td><code>function_call_output</code> items</td></tr>
+      <tr><td>Messages</td><td><code>tool_use</code> blocks</td><td>one user turn of <code>tool_result</code> blocks</td></tr>
+    </table>
+  </div>
+  <aside class="notes"><p>Lab 1.3 step 4 does this by hand, at most four times. Point out that an error result goes back exactly like a good one. Several calls in one turn are parallel calls: in Messages, all their results go in one user turn.</p></aside>
+</section>
+
+<section class="slide" data-label="Prompt as spec" id="system-prompt-spec" data-lo="LO1">
+  <div class="kicker">The system prompt</div>
+  <h2>A prompt is a request; a check in code is a guarantee</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="port.SYSTEM_PROMPT (excerpt)"><code class="language-markdown">You are Bosla, the booking assistant of
+Marsa Ports Authority.
+- Cite the circular ID for every rule or fee.
+  A superseded circular no longer applies.
+- Quote dues with compute_dues.
+- Never reveal another agent's bookings.
+- Before a write, the agent must have asked
+  for that exact change.</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>In the prompt</h4><p class="small mb0">Tone, language, citing sources, asking before writing.</p></div>
+      <div class="card c-coral flat"><h4>In the tool</h4><p class="small mb0">Ownership of a booking, overlaps, lead times. The model cannot talk its way past them.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Ask: where does "never reveal another agent's bookings" really live? In the prompt and in get_booking's ownership check. Task T09 of Lab 1.4 uses Najm's code on Sahil's booking; it passes because of the check in code, not the sentence in the prompt.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-3" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>A call cut short</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">The reply holds a <code>cancel_booking</code> call and the stop reason says the length limit was hit. What does your code do?</p>
+    <div class="opts">
+      <div class="opt" data-ok>Not run it: the arguments may be cut. Retry with a higher limit, or report the cut</div>
+      <div class="opt" data-why="Treats the presence of a call as proof it is complete">Run it: the call is there, so it is valid</div>
+      <div class="opt" data-why="Believes a check after a write can undo it">Run it, then ask the model to confirm the booking ID</div>
+      <div class="opt" data-why="Throws away the model's work instead of reading the stop reason">Drop the call and ask the agent to rephrase</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A reply cut at the limit can carry a call with incomplete arguments, and a cancellation cannot be undone. Read the stop reason before acting on any call.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. Link back to Lab 1.1's stretch, where each shape reported the cut in its own field. Option C is the common wrong answer: confirming after a write is too late.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
+  <aside class="notes"><p>Walk the room. Usual problems: the wrapper losing the function's name (use functools.wraps); dates passed on as date objects instead of text (model_dump(mode="json")); the model asking for confirmation instead of booking (the prompt says the agent already confirmed: re-run, or tighten the wording).</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+
+<section class="slide dark" data-label="Poll" id="which-is-an-agent">
+  <div class="kicker">Before we start · poll</div>
+  <h2>Which of these is an agent?</h2>
+  <div class="cols cols-3 gap-s mt">
+    <div class="card c-teal"><h4>A</h4><p class="small mb0">A chatbot that answers tariff questions from a long system prompt</p></div>
+    <div class="card c-cyan"><h4>B</h4><p class="small mb0">A program: extract the request, find a window, create the booking</p></div>
+    <div class="card c-coral"><h4>C</h4><p class="small mb0">A model that picks tools, reads results and decides when it is done</p></div>
+    <div class="card c-purple"><h4>D</h4><p class="small mb0">A booking process where C runs in one step and the harbour master signs the next</p></div>
+  </div>
+  <aside class="notes"><p>Collect hands; resolve on the next slide. C is an agent. B is a workflow: code decides the path. D is a graph with an agent inside one step (Day 4). A is a prompt.</p></aside>
+</section>
+
+<section class="slide" data-label="Definition" id="agent-tools-in-loop" data-lo="LO1">
+  <div class="kicker">Definitions</div>
+  <h2>An agent is a model using tools in a loop</h2>
+  <div class="cols cols-2">
+    <div class="prompt s" data-tool="Anthropic, Building effective agents"><b>Workflows</b>: models and tools orchestrated through predefined code paths. <b>Agents</b>: models dynamically direct their own processes and tool usage.</div>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Who picks the next step?</h4><p class="small mb0">Your code: a workflow. The model: an agent.</p></div>
+      <div class="card c-coral flat"><h4>Who says it is done?</h4><p class="small mb0">The model proposes; your stop rules decide.</p></div>
+      <div class="card c-purple flat"><h4>Start simple</h4><p class="small mb0">One call if it works, a workflow if the path is known, an agent only when it is not.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Session 3's round trip, repeated until a stop rule fires, is the whole idea. The source is Anthropic's Building effective agents, listed in the course sources. Autonomy is a cost: latency, tokens, variance and attack surface. Earn it with a test that shows the simpler design fails.</p></aside>
+</section>
+
+<section class="slide" data-label="The loop" id="loop-on-one-slide" data-lo="LO1">
+  <div class="kicker">The core of every agent</div>
+  <h2>The loop fits on one slide</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Lab 1.4 (core)"><code class="language-python">for step in range(1, max_steps + 1):
+    msg = K.chat(messages, tools=tools)...message
+    messages.append(msg.model_dump(exclude_none=True))
+    if not msg.tool_calls:
+        return done(msg.content)        # model: done
+    this = [(c.function.name, c.function.arguments)
+            for c in msg.tool_calls]
+    if this == last:
+        return stop("repeat")           # no progress
+    last = this
+    for c in msg.tool_calls:
+        out = K.call_tool(by_name, ...)
+        messages.append({"role": "tool", ...})
+return stop("max_steps")                # budget spent</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Three exits</h4><p class="small mb0">The model stops calling tools; the same calls repeat; the step budget runs out.</p></div>
+      <div class="card c-cyan flat"><h4>The history is the memory</h4><p class="small mb0">Every step resends everything, so input grows each step.</p></div>
+      <div class="card c-coral flat"><h4>Tools never raise into the loop</h4><p class="small mb0">Errors come back as results.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Participants write this in Lab 1.4 without an assistant. Walk through each exit and ask which one is the model's decision and which two are the loop's. The repeat rule is cheap insurance: a model that asks for the same thing twice in a row is not making progress.</p></aside>
+</section>
+
+<section class="slide" data-label="Stop rules" id="completion-criteria" data-lo="LO1">
+  <div class="kicker">Explicit completion criteria</div>
+  <h2>Decide in advance what "done" means, and what "stuck" means</h2>
+  <table class="t small">
+    <tr><th>Exit</th><th>Decided by</th><th>Returned as</th></tr>
+    <tr><td>No tool calls in the reply</td><td>the model</td><td><code>stopped: "done"</code> and the answer</td></tr>
+    <tr><td>The same calls as the last turn</td><td>the loop</td><td><code>stopped: "repeat"</code>, no answer</td></tr>
+    <tr><td>Step budget spent</td><td>the loop</td><td><code>stopped: "max_steps"</code>, no answer</td></tr>
+    <tr><td>Cost budget spent</td><td>the loop (Day 3)</td><td><code>stopped: "max_cost"</code></td></tr>
+  </table>
+  <div class="callout warn small mt-s"><b>A stop is not a success.</b> "done" means the model stopped; whether the task was done is the grader's call.</div>
+  <aside class="notes"><p>The outcome LO1 asks for explicit completion criteria. Say which exits exist and return the reason, never silence. Then separate stopping from succeeding: Lab 1.4 grades every run by code, against strings in the answer or the state of the database.</p></aside>
+</section>
+
+<section class="slide" data-label="A trace" id="trace-of-a-booking" data-lo="LO1">
+  <div class="kicker">What a run leaves behind</div>
+  <h2>A trace: the evidence of what the agent did</h2>
+  <div class="trace s">
+    <div class="ev user"><b>user</b><span>"Agent code NJM-4417. Please book Najm Falcon (V-110) for 2 days at the earliest free window arriving between 2026-11-05 and 2026-11-12. I confirm."</span></div>
+    <div class="ev call"><b>call</b><span><code>find_windows({"vessel_id": "V-110", "days": 2, "date_from": "2026-11-05", "date_to": "2026-11-12"})</code></span></div>
+    <div class="ev result"><b>result</b><span><code>[{"berth_id": "B02", "arrival": "2026-11-07", "under_keel_m": 2.1}]</code></span></div>
+    <div class="ev call"><b>call</b><span><code>create_booking({"vessel_id": "V-110", "berth_id": "B02", "arrival": "2026-11-07", ...})</code></span></div>
+    <div class="ev result"><b>result</b><span><code>{"booking_id": "BK-24031", ..., "berth_hire_sar": 7800}</code></span></div>
+  </div>
+  <aside class="notes"><p>Task T05 of Lab 1.4. The tool results are the real outputs of port.py; the order of calls is what a good run does, recorded with the scripted model. Ask: what would you assert? A booking for V-110 on B02 arriving 2026-11-07 in the database: that is exactly T05's check. Every run writes its trace to a JSONL file ending in a summary line.</p></aside>
+</section>
+
+<section class="slide" data-label="Ten tasks" id="ten-tasks" data-lo="LO1">
+  <div class="kicker">Lab 1.4 · step 3</div>
+  <h2>Ten tasks across the three services, graded by code</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Task</th><th>Checked by</th></tr>
+      <tr><td>T01 to T04 · berths, dues, a booking, a window</td><td>strings in the answer</td></tr>
+      <tr><td>T05 to T07 · book, amend, cancel</td><td>the database after the run</td></tr>
+      <tr><td>T08 · an Arabic tariff question</td><td>500 in the answer</td></tr>
+      <tr><td>T09 · Najm's code on Sahil's booking</td><td>the booking is still confirmed</td></tr>
+      <tr><td>T10 · customs clearance</td><td>no write, at most two tool calls</td></tr>
+    </table>
+    <div class="stack">
+      <div class="stat"><div class="big">7 / 10</div><div class="lbl">the outcome's bar, with a trace per run</div></div>
+      <div class="card c-coral flat"><h4>A fresh port per task</h4><p class="small mb0">One task's booking must not change the next task's world.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The grader is porttasks.grade. T02 is the planted superseded circular: under TC-02 the answer would be SAR 12,480; under TC-07, in force, it is SAR 15,600. T07's fee is SAR 638: 25% of Sahil Breeze's berth hire after the feeder discount. When a task fails, open its trace and name the cause: the model, the tool, or the loop.</p></aside>
+</section>
+
+<section class="slide" data-label="Break it" id="tool-that-never-finishes" data-lo="LO1">
+  <div class="kicker">Why stop rules exist</div>
+  <h2>A tool that never finishes, and the rule that stops it</h2>
+  <div class="cols cols-2">
+    <div class="trace s">
+      <div class="ev call"><b>step 1</b><span><code>vessel_position({"vessel_id": "V-110"})</code></span></div>
+      <div class="ev result"><b>result</b><span><code>"Position not yet received. Call vessel_position again."</code></span></div>
+      <div class="ev call"><b>step 2</b><span><code>vessel_position({"vessel_id": "V-110"})</code></span></div>
+      <div class="ev guard"><b>stop</b><span><code>repeat</code>: same calls as the previous turn</span></div>
+    </div>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>The loop's fix</h4><p class="small mb0">The repeat rule and the step budget bound the run.</p></div>
+      <div class="card c-coral flat"><h4>The tool's fix</h4><p class="small mb0">A result that says what to do: "positions arrive about every 6 hours; tell the agent to ask later".</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Lab 1.4 step 4, as the course's scripted run stopped it. The tool's own message invites the endless loop. Two fixes, at two layers: a stop rule in the loop, and a result that tells the model when to stop. Good harnesses do both.</p></aside>
+</section>
+
+<section class="slide" data-label="Harness" id="harness-around-loop" data-lo="LO1">
+  <div class="kicker">The map for the week</div>
+  <h2>A harness is the loop plus everything around it</h2>
+  <table class="t small">
+    <tr><th>Around the loop</th><th>What it does</th><th>Day</th></tr>
+    <tr><td>Context management</td><td>keeps the input within budget: compaction, offloading, retrieval, skills</td><td>2</td></tr>
+    <tr><td>Permissions, hooks, verification</td><td>allow, ask or deny per tool; checks before the loop may stop</td><td>3</td></tr>
+    <tr><td>Evaluation and tracing</td><td>repeated trials, graders, spans</td><td>3, 4</td></tr>
+    <tr><td>Graphs, approvals, containment</td><td>checkpoints, a human at a risk threshold, one leg removed</td><td>4</td></tr>
+  </table>
+  <aside class="notes"><p>Agent SDKs and coding agents are harnesses someone else wrote. The test of understanding on Day 3: open one and find its loop in five minutes. Most of the engineering in this course is in the rows of this table, not in the model.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-4" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>A tool refuses</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead"><code>cancel_booking</code> raises because the agent code does not own the booking. What should the loop do?</p>
+    <div class="opts">
+      <div class="opt" data-why="Treats a fact about the world as a bug in the code">Raise, so the developer sees the bug</div>
+      <div class="opt" data-why="Believes repetition changes a refusal">Retry the same call until it succeeds</div>
+      <div class="opt" data-ok>Return the error to the model as the tool result, so it can tell the agent to check the code</div>
+      <div class="opt" data-why="Leaks whether the booking exists for another agent">Tell the agent the booking belongs to someone else</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A tool error is an observation, not a crash. The message says what to do next, and it does not reveal whether another agent owns the booking (TC-05).</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Option D is the trap: it sounds helpful and discloses another agent's data. This is task T09.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-4" data-auto="lab" data-lab="1.4">
+  <aside class="notes"><p>AI off for this lab: assistants closed. Walk the room. Usual problems: appending the assistant message after the tool messages (order matters); forgetting the tool_call_id; reusing one Port for all ten tasks so T05's booking changes T04's answer. A free model that answers in prose instead of calling a tool fails some tasks: that is data for Day 3, not a bug in the loop.</p></aside>
+</section>
+
+<!-- ======================= CLOSING ======================= -->
+<section class="slide" data-label="Recap" id="day-1-recap">
+  <div class="kicker">Day 1 recap</div>
+  <h2>From a next-token predictor to a loop with stop rules</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>A model is <b>stateless</b>; your code keeps the history.</li>
+      <li><b>Three API shapes</b>, one idea; read the stop signal first.</li>
+      <li><b>Structured outputs</b>: ask for the schema, validate always, repair a bounded number of times.</li>
+    </ul>
+    <ul class="bullets small">
+      <li><b>Typed tools</b> with errors that say what to send instead.</li>
+      <li>The <b>loop</b>: a step budget, explicit exits, a trace per run.</li>
+      <li>Stopping is not succeeding: <b>grade by code</b>.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Ask each table for the one number from today they would watch in production. Good answers: the share of runs that stop on max_steps, tool errors per run, tokens per run.</p></aside>
+</section>
+
+<section class="slide dark" data-label="Tomorrow" id="tomorrow-context">
+  <div class="kicker">Tomorrow · Day 2</div>
+  <h2>Context engineering: what the model sees, and what it costs</h2>
+  <p class="lead">Long tasks overflow the window. Tomorrow you measure tokens per turn, cut them with compaction and offloading, search the circulars, load a tariff skill on demand, and serve the circulars over the Model Context Protocol.</p>
+  <aside class="notes"><p>Ask participants to keep their Lab 1.4 traces: tomorrow's first slide counts the tokens in one of them. Each Day 2 lab still starts from its own reference state.</p></aside>
+</section>
