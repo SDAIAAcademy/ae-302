@@ -1,6 +1,6 @@
 # Agentic Systems Engineering: labs
 
-Hands-on notebooks for the SDAIA Academy course **AE-302 Agentic Systems Engineering: Loops, Context and Harnesses (هندسة الأنظمة الوكيلة: الحلقات والسياق والأُطر)**. Every lab builds a piece of **Bosla (بوصلة)**, the booking assistant of **Marsa Ports Authority**, a fictional Red Sea port with a berth schedule, bilingual tariff circulars and a booking service with write actions. Each lab starts from a supplied reference state, so none depends on an earlier one.
+Hands-on notebooks for the SDAIA Academy course **AE-302 Agentic Systems Engineering: Loops, Context and Harnesses (هندسة الأنظمة الوكيلية: الحلقات والسياق وأطر التشغيل)**. Every lab builds a piece of **Bosla (بوصلة)**, the booking assistant of **Marsa Ports Authority**, a fictional Red Sea port with a berth schedule, bilingual tariff circulars and a booking service with write actions. Each lab starts from a supplied reference state, so none depends on an earlier one.
 
 All labs use **free models over an API**. Nothing runs a model on your machine, and a laptop CPU or a Colab CPU runtime is enough.
 
