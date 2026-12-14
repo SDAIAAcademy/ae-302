@@ -40,22 +40,22 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 
 | | Session | Lab | File |
 |---|---|---|---|
-| 1.1 | Day 1 · Session 1 | One model, three API shapes | [`D1_1_three_shapes.ipynb`](labs/D1_1_three_shapes.ipynb) |
-| 1.2 | Day 1 · Session 2 | A berth request as a validated object | [`D1_2_structured_outputs.ipynb`](labs/D1_2_structured_outputs.ipynb) |
-| 1.3 | Day 1 · Session 3 | Typed tools with useful errors | [`D1_3_typed_tools.ipynb`](labs/D1_3_typed_tools.ipynb) |
-| 1.4 | Day 1 · Session 4 | The agent loop from scratch | [`D1_4_agent_loop.ipynb`](labs/D1_4_agent_loop.ipynb) |
-| 2.1 | Day 2 · Session 1 | Context as a budget | [`D2_1_context_budget.ipynb`](labs/D2_1_context_budget.ipynb) |
-| 2.2 | Day 2 · Session 2 | Keyword and vector search over circulars | [`D2_2_retrieval.ipynb`](labs/D2_2_retrieval.ipynb) |
-| 2.3 | Day 2 · Session 3 | A context file and a tariff skill | [`D2_3_context_skills.ipynb`](labs/D2_3_context_skills.ipynb) |
-| 2.4 | Day 2 · Session 4 | An MCP server over the circular store | [`D2_4_mcp.ipynb`](labs/D2_4_mcp.ipynb) |
-| 3.1 | Day 3 · Session 1 | Remove one harness part | [`D3_1_harness_teardown.ipynb`](labs/D3_1_harness_teardown.ipynb) |
-| 3.2 | Day 3 · Session 2 | An agent SDK against your own loop | [`D3_2_agents_sdk.ipynb`](labs/D3_2_agents_sdk.ipynb) |
-| 3.3 | Day 3 · Session 3 | Verification inside the loop | [`D3_3_loop_engineering.ipynb`](labs/D3_3_loop_engineering.ipynb) |
-| 3.4 | Day 3 · Session 4 | Grading over five trials | [`D3_4_evals.ipynb`](labs/D3_4_evals.ipynb) |
-| 4.1 | Day 4 · Session 1 | A booking graph with an approval gate | [`D4_1_booking_graph.ipynb`](labs/D4_1_booking_graph.ipynb) |
-| 4.2 | Day 4 · Session 2 | Two agents or one? | [`D4_2_multi_agent.ipynb`](labs/D4_2_multi_agent.ipynb) |
-| 4.3 | Day 4 · Session 3 | A planted instruction, one leg removed | [`D4_3_security.ipynb`](labs/D4_3_security.ipynb) |
-| 4.4 | Day 4 · Session 4 | Behind an API, traced, gated in CI | [`D4_4_ship_it.ipynb`](labs/D4_4_ship_it.ipynb) |
+| 1.1 | Day 1 · Session 1 | One model, three API shapes | [`D1_1_three_shapes.ipynb`](labs/D1_1_three_shapes.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_three_shapes.ipynb) |
+| 1.2 | Day 1 · Session 2 | A berth request as a validated object | [`D1_2_structured_outputs.ipynb`](labs/D1_2_structured_outputs.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_structured_outputs.ipynb) |
+| 1.3 | Day 1 · Session 3 | Typed tools with useful errors | [`D1_3_typed_tools.ipynb`](labs/D1_3_typed_tools.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_typed_tools.ipynb) |
+| 1.4 | Day 1 · Session 4 | The agent loop from scratch | [`D1_4_agent_loop.ipynb`](labs/D1_4_agent_loop.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb) |
+| 2.1 | Day 2 · Session 1 | Context as a budget | [`D2_1_context_budget.ipynb`](labs/D2_1_context_budget.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_1_context_budget.ipynb) |
+| 2.2 | Day 2 · Session 2 | Keyword and vector search over circulars | [`D2_2_retrieval.ipynb`](labs/D2_2_retrieval.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_retrieval.ipynb) |
+| 2.3 | Day 2 · Session 3 | A context file and a tariff skill | [`D2_3_context_skills.ipynb`](labs/D2_3_context_skills.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_3_context_skills.ipynb) |
+| 2.4 | Day 2 · Session 4 | An MCP server over the circular store | [`D2_4_mcp.ipynb`](labs/D2_4_mcp.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_4_mcp.ipynb) |
+| 3.1 | Day 3 · Session 1 | Remove one harness part | [`D3_1_harness_teardown.ipynb`](labs/D3_1_harness_teardown.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb) |
+| 3.2 | Day 3 · Session 2 | An agent SDK against your own loop | [`D3_2_agents_sdk.ipynb`](labs/D3_2_agents_sdk.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb) |
+| 3.3 | Day 3 · Session 3 | Verification inside the loop | [`D3_3_loop_engineering.ipynb`](labs/D3_3_loop_engineering.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb) |
+| 3.4 | Day 3 · Session 4 | Grading over five trials | [`D3_4_evals.ipynb`](labs/D3_4_evals.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_evals.ipynb) |
+| 4.1 | Day 4 · Session 1 | A booking graph with an approval gate | [`D4_1_booking_graph.ipynb`](labs/D4_1_booking_graph.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb) |
+| 4.2 | Day 4 · Session 2 | Two agents or one? | [`D4_2_multi_agent.ipynb`](labs/D4_2_multi_agent.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb) |
+| 4.3 | Day 4 · Session 3 | A planted instruction, one leg removed | [`D4_3_security.ipynb`](labs/D4_3_security.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb) |
+| 4.4 | Day 4 · Session 4 | Behind an API, traced, gated in CI | [`D4_4_ship_it.ipynb`](labs/D4_4_ship_it.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_4_ship_it.ipynb) |
 <!-- /academy:labs -->
 
 ## Capstone
