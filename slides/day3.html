@@ -17,7 +17,7 @@
     <div class="card c-purple"><h4>Feedback</h4><p class="small mb0">Stop rules, gates, verification, evaluation.</p></div>
   </div>
   <p class="small mt">The same model behind two harnesses is two different agents. Most of this course's engineering is in these four boxes.</p>
-  <aside class="notes"><p>Map Days 1 and 2 onto the boxes: typed tools (tools), compaction and skills (context), traces (state), stop rules (feedback). Today fills the feedback box: gates, verification, evaluation.</p></aside>
+  <aside class="notes"><p>Map Days 1 and 2 onto the boxes: typed tools (tools), compaction and skills (context), traces (state), stop rules (feedback). Today fills the feedback box with gates and verification, and ends with planning.</p></aside>
 </section>
 
 <section class="slide" data-label="Bosla's parts" id="bosla-named-parts" data-lo="LO1">
@@ -257,80 +257,117 @@ result = await Runner.run(bosla_sdk, task, max_turns=8)</code></pre>
 <!-- ======================= SESSION 4 ======================= -->
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" data-label="Why trials" id="why-repeated-trials" data-lo="LO5">
-  <div class="kicker">Evaluating agents</div>
-  <h2>One run is an anecdote; five trials are a measurement</h2>
-  <div class="cols cols-2">
-    <ul class="bullets small">
-      <li>The model samples, so the same task can pass and then fail.</li>
-      <li>Twenty tasks, five trials each, a hundred runs.</li>
-      <li>Fresh samples only: switch the response cache off, or five trials are one answer replayed.</li>
-    </ul>
-    <div class="card c-coral flat"><h4>Two questions</h4><p class="small mb0"><b>Can</b> the agent do the task? It passed at least once. <b>Can we rely</b> on it? It passed every time.</p></div>
+<section class="slide" data-label="Two designs" id="reactive-or-plan" data-lo="LO8">
+  <div class="kicker">Planning and re-planning</div>
+  <h2>Who decides each step: the model every time, or a plan made once?</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-teal"><h4>Reactive loop</h4><p class="small mb0">One model call per step: look at the last result, choose the next call. Adapts at every step; pays a call and a growing context for every step.</p></div>
+    <div class="card c-coral"><h4>Plan-and-execute</h4><p class="small mb0">One call writes the whole plan; code checks it and runs it. The model is called again only to re-plan after a failure, and to answer.</p></div>
   </div>
-  <aside class="notes"><p>The cache that saved quota all week is now a trap: identical requests replay, so repeated trials must run with use_cache=False. LO5 asks for success in every and in any trial, and cost per completed task.</p></aside>
+  <aside class="notes"><p>The loop of Lab 1.4 is the reactive design, often called ReAct after Yao et al. Plan-and-execute separates the planner from the executor; Wang et al.'s Plan-and-Solve showed planning first helps on multi-step problems. Both are in the sources. Neither is better in general: the lab measures the trade on five booking tasks. Recall Day 1, Session 3: fewer model calls means fewer resent tokens and fewer chances to fail.</p></aside>
 </section>
 
-<section class="slide" data-label="Graders" id="code-and-model-graders" data-lo="LO5">
-  <div class="kicker">Two kinds of grader</div>
-  <h2>Code where you can, a model where you must, and check the model</h2>
+<section class="slide" data-label="Plan as data" id="plan-as-data" data-lo="LO8">
+  <div class="kicker">Lab 3.4 · task P2</div>
+  <h2>A plan is data: steps, tools, arguments and dependencies</h2>
+  <pre class="code s" data-file="plan for P2: quote V-401 for 3 days with dangerous goods"><code class="language-json">[{"id": "S1", "tool": "get_vessel", "args": {"vessel": "V-401"}, "depends_on": []},
+ {"id": "S2", "tool": "search_circulars", "args": {"query": "dangerous goods surcharge"}, "depends_on": []},
+ {"id": "S3", "tool": "compute_dues", "depends_on": ["S1"],
+  "args": {"gross_tonnage": "$S1.gross_tonnage", "days": 3, "dangerous_goods": true}}]</code></pre>
+  <p class="small mt-s"><code>"$S1.gross_tonnage"</code> means the field of step S1's result: the executor fills it in, the model never copies a number.</p>
+  <aside class="notes"><p>Without a key the plans come from a scripted stand-in planner, one fixed plan per task; with a key the stretch asks the free model for a plan in the same schema with K.structured. The result here is SAR 12,960: 36,000 GT at SAR 0.10 per GT per day, three days, plus the 20% dangerous goods surcharge (TC-07, TC-04).</p></aside>
+</section>
+
+<section class="slide" data-label="Validate" id="validate-before-run" data-lo="LO8">
+  <div class="kicker">Lab 3.4 · step 1</div>
+  <h2>Check the plan in code before any tool runs</h2>
   <div class="cols cols-2">
-    <div class="stack">
-      <div class="card c-teal flat"><h4>Code grader</h4><p class="small mb0">Strings in the answer, the database after the run, no write when none was asked. Exact, cheap, repeatable.</p></div>
-      <div class="card c-cyan flat"><h4>Model grader</h4><p class="small mb0">A rubric: "refuses without saying whose booking it is, cites TC-05". A verdict and a reason.</p></div>
+    <ol class="bullets small">
+      <li>Every tool exists.</li>
+      <li>At most six steps.</li>
+      <li>Every dependency is an earlier step.</li>
+      <li>Every <code>$Sx</code> reference is a dependency.</li>
+      <li>Every write depends on a read.</li>
+    </ol>
+    <div class="trace s">
+      <div class="ev user"><b>P4</b><span>"Cancel BK-24021 and tell me the fee."</span></div>
+      <div class="ev error"><b>S1</b><span><code>cancel_booking</code> writes without reading first</span></div>
+      <div class="ev error"><b>S2</b><span>no tool named <code>notify_agent</code></span></div>
+      <div class="ev final"><b>re-plan</b><span><code>get_booking</code>, then <code>cancel_booking</code></span></div>
     </div>
-    <div class="callout warn small"><b>A grader is a model too.</b> Label five answers yourself and compare. Disagreement is a finding about the grader or the rubric.</div>
   </div>
-  <aside class="notes"><p>Five of the twenty tasks carry a rubric (T08, T10, T15, T17, T19): language, tone, what not to reveal. A run passes when the code grader and, if there is a rubric, the model grader pass. The judge runs at temperature 0 and still varies; that is why the stretch asks for a human check.</p></aside>
+  <aside class="notes"><p>A reactive loop can only check one call at a time, after the model has chosen it. A plan can be checked whole: budget, order, writes. The validator's problems go back to the planner as the error, exactly like a failed step. Rule 5 asks for a read before a write, not the right read: Lab 3.4 asks which read would have caught P3's clash.</p></aside>
 </section>
 
-<section class="slide" data-label="Any and every" id="pass-any-every" data-lo="LO5">
-  <div class="kicker">Lab 3.4 on the shipped recordings</div>
-  <h2>Any trial and every trial tell different stories</h2>
-  <div class="cols cols-3">
-    <div class="stat"><div class="big">1.00</div><div class="lbl">pass@5: tasks passed in at least one trial</div></div>
-    <div class="stat"><div class="big">0.60</div><div class="lbl">pass^5: tasks passed in all five trials</div></div>
-    <div class="stat"><div class="big">0.90</div><div class="lbl">success per trial</div></div>
-  </div>
-  <p class="small mt">Every task can be done; eight of twenty cannot be relied on. The shipped recordings are synthetic: your own trials replace them.</p>
-  <aside class="notes"><p>Be explicit: the 100 recorded runs shipped with the course were written by a seeded generator (labs/_tools/make_reference.py), not by a model, because the course was built without a working key. The grading code and the arithmetic are real; the numbers illustrate the gap between pass@5 and pass^5. The stretch records real trials of three tasks.</p></aside>
+<section class="slide" data-label="Waves" id="execute-in-waves" data-lo="LO8">
+  <div class="kicker">Lab 3.4 · step 2</div>
+  <h2>Independent steps run together, in waves; a write runs alone</h2>
+  <table class="t small">
+    <tr><th>Task</th><th>Wave 1</th><th>Wave 2</th></tr>
+    <tr><td>P2 · a quote</td><td><code>get_vessel</code> and <code>search_circulars</code></td><td><code>compute_dues</code></td></tr>
+    <tr><td>P5 · three bookings</td><td>three <code>get_booking</code> calls</td><td></td></tr>
+    <tr><td>P1 · a booking</td><td><code>find_windows</code></td><td><code>create_booking</code></td></tr>
+  </table>
+  <div class="callout tip small mt-s"><b>Waves set the wait.</b> A run waits for its slowest tool in each wave, not for every tool in turn.</div>
+  <aside class="notes"><p>A wave is every step whose dependencies are done. Reads in a wave run in threads in the lab; a write always runs on its own, so a failure cannot leave two writes half done. Kim et al.'s LLM Compiler (in the sources) builds the same dependency graph to call functions in parallel.</p></aside>
 </section>
 
-<section class="slide" data-label="Cost" id="cost-per-completed-task" data-lo="LO5">
-  <div class="kicker">Cost per completed task</div>
-  <h2>Divide the cost of every run by the runs that succeeded</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="Lab 3.4"><code class="language-python">PRICE_IN, PRICE_OUT = 0.20, 0.80  # assumption
-total = (in_tokens * PRICE_IN
-         + out_tokens * PRICE_OUT) / 1e6
-cost_per_completed = total / passed_runs</code></pre>
-    <ul class="bullets small">
-      <li>Failed runs cost money too; the task still has to be done.</li>
-      <li>Free models cost nothing: price the tokens as if on the model you would deploy.</li>
-      <li>A cheaper design that fails more can cost more per completed task.</li>
-    </ul>
+<section class="slide" data-label="Re-plan" id="replan-after-failure" data-lo="LO8">
+  <div class="kicker">Lab 3.4 · step 3</div>
+  <h2>A failed step goes back to the planner with what already worked</h2>
+  <div class="trace s">
+    <div class="ev call"><b>S1</b><span><code>get_vessel("V-108")</code> → container, 225 m, draft 12.2 m</span></div>
+    <div class="ev error"><b>S2</b><span><code>create_booking(B02, 2026-11-09)</code> → "B02 is taken on those days by BK-24026. Use find_windows."</span></div>
+    <div class="ev guard"><b>re-plan</b><span>the failed step and its error; S1's result is kept</span></div>
+    <div class="ev call"><b>S3</b><span><code>find_windows("V-108", 2 days)</code> → B02 from 2026-11-11</span></div>
+    <div class="ev final"><b>S4</b><span><code>create_booking(B02, 2026-11-11)</code> → BK-24031</span></div>
   </div>
-  <aside class="notes"><p>The prices are placeholders the lab states as assumptions; replace them with the price list of the model you would deploy, from its official page. The capstone README reports cost per completed task, so participants should carry this calculation into it.</p></aside>
+  <aside class="notes"><p>The shipping agent asked for B02 on the 9th "or the earliest window after", and confirmed. Cap the re-plans (two in the lab): a plan that keeps failing is a stuck run, the same idea as Day 1's error budget. Ask: what should happen if the agent had not said "or the earliest window after"? Stop and ask, not re-plan.</p></aside>
 </section>
 
-<section class="slide" id="checkpoint-4" data-lo="LO5">
+<section class="slide" data-label="Model calls" id="count-model-calls" data-lo="LO8">
+  <div class="kicker">Lab 3.4 · step 4</div>
+  <h2>Fewer model calls on known paths; no saving when the plan fails</h2>
+  <table class="t small">
+    <tr><th>Task</th><th>Tool calls</th><th>Waves</th><th>Reactive: calls, tokens</th><th>Plan: calls, tokens</th></tr>
+    <tr><td>P1 · book a window</td><td>2</td><td>2</td><td>3 · 9,900</td><td>2 · 6,600</td></tr>
+    <tr><td>P2 · a quote</td><td>3</td><td>2</td><td>4 · 14,600</td><td>2 · 7,300</td></tr>
+    <tr><td>P3 · a failed booking</td><td>4</td><td>4</td><td>5 · 20,000</td><td>3 · 13,400</td></tr>
+    <tr><td>P4 · a bad first plan</td><td>2</td><td>2</td><td>3 · 9,900</td><td>3 · 10,600</td></tr>
+    <tr><td>P5 · three reads</td><td>3</td><td>1</td><td>4 · 14,600</td><td>2 · 7,300</td></tr>
+  </table>
+  <aside class="notes"><p>Estimated input tokens with Day 1's numbers: about 2,600 per call plus about 700 for every tool result seen; a re-plan is counted as seeing every result, an upper bound. P4 is the warning: a bad first plan costs a second planning call and erases the saving. A task the planner cannot foresee re-plans after almost every step and becomes a reactive loop with overhead.</p></aside>
+</section>
+
+<section class="slide" data-label="When to plan" id="when-to-plan" data-lo="LO8">
+  <div class="kicker">Choosing the design</div>
+  <h2>Plan when the path is known; react when each step depends on the last</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-teal flat"><h4>Plan</h4><p class="small mb0">Known steps, independent reads, writes you want checked before they happen.</p></div>
+    <div class="card c-cyan flat"><h4>React</h4><p class="small mb0">Exploration: what the agent reads decides what it does next.</p></div>
+  </div>
+  <div class="callout warn small mt-s"><b>Valid is not right.</b> P1's plan passes every rule and books whatever window <code>find_windows</code> returns. The agent confirmed "the earliest window", not that berth and date: the write should wait for that confirmation.</div>
+  <aside class="notes"><p>Lab 3.4 step 5. Code checks structure; it cannot check intent. Tomorrow's booking graph puts a human approval in front of writes above a risk threshold, which is the general fix for "valid but not what was meant".</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-4" data-lo="LO8">
   <div class="kicker">Checkpoint</div>
-  <h2>Four of five</h2>
-  <div class="quiz" data-type="single" data-lo="LO5">
-    <p class="lead">T04 ("do not book yet") passed in four of five trials. In the fifth, Bosla booked anyway. What do you report?</p>
+  <h2>Three bookings, two calls</h2>
+  <div class="quiz" data-type="single" data-lo="LO8">
+    <p class="lead">Najm's agent asks for the berth and arrival of three bookings. The reactive loop makes four model calls. How does plan-and-execute need fewer?</p>
     <div class="opts">
-      <div class="opt" data-why="Reports the optimistic number for a write that must never happen">It passes: pass@5 is true</div>
-      <div class="opt" data-ok>It is in pass@5 but not in pass^5, and the failure is an unwanted write: fix before release</div>
-      <div class="opt" data-why="Treats one failure in five as noise">80% is good enough for a free model</div>
-      <div class="opt" data-why="Changes the test instead of the agent">Remove T04: it is flaky</div>
+      <div class="opt" data-ok>One planning call, the three reads in one wave, then one answer call</div>
+      <div class="opt" data-why="A plan names the tool calls; the facts still come from the tools">It writes the answer in the plan and skips the tool calls</div>
+      <div class="opt" data-why="Confuses planning with retries; three reads need no agreement">It retries each read until all three results agree</div>
+      <div class="opt" data-why="Model size changes neither the number of calls nor the need to re-plan">It plans with a larger model, so it never re-plans</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> For an action that changes the schedule, reliability is the measure that matters. One unwanted write in five is a defect, whatever the average says.</div>
+    <div class="callout tip why"><b>Why.</b> The three reads do not depend on each other, so one plan can run them together; the model is called to plan and to answer, not once per read.</div>
   </div>
-  <aside class="notes"><p>Answer: B. Link back to Session 1: which harness part stops this write regardless of the model? The write gate.</p></aside>
+  <aside class="notes"><p>Answer: A. This is task P5 of the lab: two model calls against four. A reactive loop that asks for parallel tool calls in one turn (Lab 1.4's stretch) also gets close to two; planning pays off most when there are several waves.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-3-4" data-auto="lab" data-lab="3.4">
-  <aside class="notes"><p>Walk the room. Usual problems: grading db tasks with string checks only; averaging pass rates over runs instead of over tasks for pass@5 and pass^5; running the stretch with the cache on (five identical answers).</p></aside>
+  <aside class="notes"><p>Walk the room. No key is needed except for the stretch. Usual problems: a validator that checks dependencies against all steps instead of earlier ones; resolving "$S1.berth_id" on a list result without taking the first item; re-planning without the results already gathered, so finished steps run again. Ask early finishers to write a plan for "move BK-24017 to the earliest window after 2026-11-10" and run it through their validator.</p></aside>
 </section>
 
 <!-- ======================= CLOSING ======================= -->
@@ -344,10 +381,10 @@ cost_per_completed = total / passed_runs</code></pre>
     </ul>
     <ul class="bullets small">
       <li><b>Verification</b> in the loop: stopping is not succeeding.</li>
-      <li><b>Evaluation</b> over trials: any and every, and cost per completed task.</li>
+      <li><b>Planning</b>: a plan checked in code, run in waves, re-planned after a failure.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Ask each table which number from today they would put in the capstone README first. The rubric gives evaluation over trials 20 points out of 100.</p></aside>
+  <aside class="notes"><p>Ask each table which number from today they would put in the capstone README first. The rubric gives results over repeated trials 20 points out of 100; the capstone starter's eval command computes them, and AE-303 teaches the evaluation method behind them.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-graph">

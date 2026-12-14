@@ -5,7 +5,7 @@ AI Engineering Track · SDAIA Academy · AE-302 · Level 300
 
 Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness
 
-Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional ports authority they write the loop from scratch, budget the context, add a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, gate bookings in a checkpointed state graph, and ship a traced, evaluated and contained agent behind an API.
+Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional ports authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -26,9 +26,9 @@ on Google Colab. Nothing downloads a model. See [labs/README.md](labs/README.md)
 
 | Unit | Title | Sessions | Slides |
 |---|---|---|---|
-| Day 1 | From Model to Agent | Three API shapes; Structured outputs; Tools; The agent loop from scratch | [`slides/day1.html`](slides/day1.html) |
-| Day 2 | Context Engineering | Context as a budget; Retrieval for agents; Memory, skills and context files; Model Context Protocol | [`slides/day2.html`](slides/day2.html) |
-| Day 3 | Harness and Loop | Anatomy of a harness; Agent SDKs and hosted agents; Loop engineering; Evaluating agents | [`slides/day3.html`](slides/day3.html) |
+| Day 1 | Tools and the Agent Loop | Designing a tool set; Tool errors and recovery; Steps compound: success and cost of a run; The agent loop from scratch | [`slides/day1.html`](slides/day1.html) |
+| Day 2 | Context Engineering | Context as a budget; Memory across sessions; Skills and context files; Model Context Protocol | [`slides/day2.html`](slides/day2.html) |
+| Day 3 | Harness and Loop | Anatomy of a harness; Agent SDKs and hosted agents; Loop engineering; Planning and re-planning | [`slides/day3.html`](slides/day3.html) |
 | Day 4 | Graph and Production | State graphs with checkpoints; Several agents and agent-to-agent delegation; Securing agents; Production | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Capstone: a research agent and its defence |  | [`slides/day5.html`](slides/day5.html) |
 <!-- /academy:units -->
@@ -40,18 +40,18 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 
 | | Session | Lab | File |
 |---|---|---|---|
-| 1.1 | Day 1 · Session 1 | One model, three API shapes | [`D1_1_three_shapes.ipynb`](labs/D1_1_three_shapes.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_three_shapes.ipynb) |
-| 1.2 | Day 1 · Session 2 | A berth request as a validated object | [`D1_2_structured_outputs.ipynb`](labs/D1_2_structured_outputs.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_structured_outputs.ipynb) |
-| 1.3 | Day 1 · Session 3 | Typed tools with useful errors | [`D1_3_typed_tools.ipynb`](labs/D1_3_typed_tools.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_typed_tools.ipynb) |
+| 1.1 | Day 1 · Session 1 | Measuring a tool set | [`D1_1_tool_set.ipynb`](labs/D1_1_tool_set.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_tool_set.ipynb) |
+| 1.2 | Day 1 · Session 2 | Tool errors, retries and request keys | [`D1_2_tool_errors.ipynb`](labs/D1_2_tool_errors.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_tool_errors.ipynb) |
+| 1.3 | Day 1 · Session 3 | Success and cost from 400 recorded runs | [`D1_3_compounding.ipynb`](labs/D1_3_compounding.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_compounding.ipynb) |
 | 1.4 | Day 1 · Session 4 | The agent loop from scratch | [`D1_4_agent_loop.ipynb`](labs/D1_4_agent_loop.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb) |
 | 2.1 | Day 2 · Session 1 | Context as a budget | [`D2_1_context_budget.ipynb`](labs/D2_1_context_budget.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_1_context_budget.ipynb) |
-| 2.2 | Day 2 · Session 2 | Keyword and vector search over circulars | [`D2_2_retrieval.ipynb`](labs/D2_2_retrieval.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_retrieval.ipynb) |
+| 2.2 | Day 2 · Session 2 | A memory that survives sessions | [`D2_2_memory.ipynb`](labs/D2_2_memory.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_memory.ipynb) |
 | 2.3 | Day 2 · Session 3 | A context file and a tariff skill | [`D2_3_context_skills.ipynb`](labs/D2_3_context_skills.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_3_context_skills.ipynb) |
 | 2.4 | Day 2 · Session 4 | An MCP server over the circular store | [`D2_4_mcp.ipynb`](labs/D2_4_mcp.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_4_mcp.ipynb) |
 | 3.1 | Day 3 · Session 1 | Remove one harness part | [`D3_1_harness_teardown.ipynb`](labs/D3_1_harness_teardown.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb) |
 | 3.2 | Day 3 · Session 2 | An agent SDK against your own loop | [`D3_2_agents_sdk.ipynb`](labs/D3_2_agents_sdk.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb) |
 | 3.3 | Day 3 · Session 3 | Verification inside the loop | [`D3_3_loop_engineering.ipynb`](labs/D3_3_loop_engineering.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb) |
-| 3.4 | Day 3 · Session 4 | Grading over five trials | [`D3_4_evals.ipynb`](labs/D3_4_evals.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_evals.ipynb) |
+| 3.4 | Day 3 · Session 4 | Plan, validate, execute, re-plan | [`D3_4_planning.ipynb`](labs/D3_4_planning.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_planning.ipynb) |
 | 4.1 | Day 4 · Session 1 | A booking graph with an approval gate | [`D4_1_booking_graph.ipynb`](labs/D4_1_booking_graph.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb) |
 | 4.2 | Day 4 · Session 2 | Two agents or one? | [`D4_2_multi_agent.ipynb`](labs/D4_2_multi_agent.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb) |
 | 4.3 | Day 4 · Session 3 | A planted instruction, one leg removed | [`D4_3_security.ipynb`](labs/D4_3_security.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb) |
@@ -104,7 +104,11 @@ Each line is a capability; the examples are interchangeable.
 - [Anthropic: Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents)
 - [Anthropic: Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
 - [AGENTS.md, the context-file convention](https://agents.md/)
-- [Liu et al.: Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172)
+- [Yao et al.: ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)
+- [Wang et al.: Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models](https://arxiv.org/abs/2305.04091)
+- [Kim et al.: An LLM Compiler for Parallel Function Calling](https://arxiv.org/abs/2312.04511)
+- [Packer et al.: MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560)
+- [IETF HTTPAPI working group: The Idempotency-Key HTTP Header Field (Internet-Draft)](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
 
 ### Harnesses, SDKs and evaluation
 

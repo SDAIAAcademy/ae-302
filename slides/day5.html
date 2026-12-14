@@ -40,10 +40,10 @@
     <tr><td>B · one change</td><td class="num">…</td><td class="num">…</td><td class="num">…</td><td class="num">…</td></tr>
   </table>
   <ul class="bullets small mt-s">
-    <li>At least 15 tasks, five trials each, graded by code, response cache off.</li>
+    <li>At least 15 tasks, five trials each, graded by code, response cache off: the starter's <code>eval</code> command.</li>
     <li>An error analysis: the causes counted, and what flipped between A and B.</li>
   </ul>
-  <aside class="notes"><p>pass^5 is the share of tasks passed in every trial; pass@5 in any trial. Cost per completed task is the total cost divided by the passed runs, so a cheap agent that fails often is not cheap. Free models report zero cost: then report tokens per completed task as well.</p></aside>
+  <aside class="notes"><p>This is the course's one slide on these measures: the starter's eval command computes them, and AE-303 teaches the evaluation method behind them for those who want it. pass^5 is the share of tasks passed in every trial; pass@5 in any trial. Cost per completed task is the total cost divided by the passed runs, so a cheap agent that fails often is not cheap. Free models report zero cost: then report tokens per completed task as well.</p></aside>
 </section>
 
 <section class="slide" data-label="Containment" id="containment-design" data-lo="LO5">
@@ -58,13 +58,13 @@
   <aside class="notes"><p>The starter has no exit path and no contact data, so the attack has nowhere to go. Participants who add one (an email tool, a booking list) must show the leg they removed and the log. A defence that depends on the model noticing scores low under containment.</p></aside>
 </section>
 
-<section class="slide" data-label="Rubric" id="rubric" data-lo="LO1 LO2 LO5 LO6">
+<section class="slide" data-label="Rubric" id="rubric" data-lo="LO1 LO2 LO5 LO6 LO7 LO8">
   <div class="kicker">How the repository is scored</div>
   <h2>Five criteria, 100 points</h2>
   <div class="bars">
     <div class="row"><span>Working agent</span><div class="bar c-teal" style="--w:100%"></div><span class="val">25%</span></div>
     <div class="row"><span>Context and harness design</span><div class="bar c-cyan" style="--w:80%"></div><span class="val">20%</span></div>
-    <div class="row"><span>Evaluation over trials</span><div class="bar c-coral" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Results over repeated trials</span><div class="bar c-coral" style="--w:80%"></div><span class="val">20%</span></div>
     <div class="row"><span>Containment</span><div class="bar c-purple" style="--w:80%"></div><span class="val">20%</span></div>
     <div class="row"><span>Reproducibility</span><div class="bar c-amber" style="--w:60%"></div><span class="val">15%</span></div>
   </div>

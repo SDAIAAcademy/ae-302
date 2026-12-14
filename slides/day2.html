@@ -132,144 +132,122 @@
 <!-- ======================= SESSION 2 ======================= -->
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
-<section class="slide" data-label="Retrieval" id="retrieval-is-a-tool" data-lo="LO2">
-  <div class="kicker">Retrieval for agents</div>
-  <h2>For an agent, search is a tool it decides to call</h2>
-  <div class="cols cols-2">
-    <div class="stack">
-      <div class="card c-navy flat"><h4>Classic retrieval</h4><p class="small mb0">Search once, paste the passages into the prompt, answer.</p></div>
-      <div class="card c-teal flat"><h4>Agentic retrieval</h4><p class="small mb0">The agent chooses the query, the tool, whether to read a whole document, and when it has enough.</p></div>
-    </div>
-    <div class="card c-coral flat"><h4>So the tool's contract matters</h4><p class="small mb0">What it is good at, in its description. What it returns: IDs to cite, the status of each circular, short passages.</p></div>
+<section class="slide" data-label="Forgetting" id="session-ends-bosla-forgets" data-lo="LO2">
+  <div class="kicker">Memory across sessions</div>
+  <h2>A session ends, and Bosla forgets everything</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal flat"><h4>One call</h4><p class="small mb0">What the model sees now: prompt, tools, history.</p></div>
+    <div class="card c-cyan flat"><h4>One session</h4><p class="small mb0">The history your loop resends, then throws away.</p></div>
+    <div class="card c-coral flat"><h4>Across sessions</h4><p class="small mb0">Nothing, unless you store it and load it next time.</p></div>
   </div>
-  <aside class="notes"><p>Bosla has search_circulars and get_circular since Day 1. This session asks how good the search is, and which of two searches the agent picks when it has both. The answer is in the trace, not in a guess.</p></aside>
+  <div class="callout warn small mt-s"><b>The cost of forgetting.</b> Najm's shipping agent states the same two preferences every week, and Bosla ignores them whenever they are not restated.</div>
+  <aside class="notes"><p>Session 1 kept one long session within budget. This session is about the gap between sessions. A memory is just stored text that the harness puts back into context: the model does not learn anything. Products call it many things (memory files, saved preferences, long-term memory); the design questions are the same: what to store, for whom, how much to load back, and when to delete it. Packer et al. (MemGPT, in the sources) treat it as paging between a small context and a large store.</p></aside>
 </section>
 
-<section class="slide" data-label="Hit at 1" id="top-hit-matters" data-lo="LO2">
-  <div class="kicker">Measure first</div>
-  <h2>Score the top hit: that is the passage the agent quotes</h2>
+<section class="slide" data-label="What to keep" id="what-deserves-memory" data-lo="LO2">
+  <div class="kicker">Lab 2.2 · step 1</div>
+  <h2>Remember how to serve; ask a tool what is true</h2>
+  <table class="t small">
+    <tr><th>Candidate</th><th>Decision</th><th>Why</th></tr>
+    <tr><td>"Show the dangerous goods surcharge on its own line."</td><td><b>remember</b></td><td>stable, and no tool knows it</td></tr>
+    <tr><td>"BK-24021 arrives on 2026-11-09."</td><td>ask <code>get_booking</code></td><td>a tool holds it, and it changes</td></tr>
+    <tr><td>"V-110 has a draft of 12.4 m."</td><td>ask <code>get_vessel</code></td><td>true today, but a tool holds it</td></tr>
+    <tr><td>"The duty officer's mobile number"</td><td><b>never keep</b></td><td>personal data the task does not need</td></tr>
+  </table>
+  <aside class="notes"><p>Ten candidates in the lab, each with three flags: stable, a tool can read it, personal. The rule is the conjunction: stable, not in any tool, not personal. Ask the room for a borderline case. "Prefers B02 when it fits" is a preference (remember it); "B02 is free on the 7th" is a fact (ask find_windows).</p></aside>
+</section>
+
+<section class="slide" data-label="Memory tools" id="memory-as-three-tools" data-lo="LO2">
+  <div class="kicker">The mechanism</div>
+  <h2>Memory is a table and three operations: remember, recall, forget</h2>
   <div class="cols cols-2">
+    <pre class="code s" data-file="Lab 2.2"><code class="language-sql">CREATE TABLE memories (
+  scope   TEXT,  -- signed-in agent code
+  key     TEXT,  -- e.g. "dg_line"
+  value   TEXT,  -- one sentence
+  written TEXT,
+  expires TEXT,  -- written + 90 days
+  PRIMARY KEY (scope, key))</code></pre>
     <ul class="bullets small">
-      <li>Twelve questions, eight English and four Arabic, each with its correct circular.</li>
-      <li>On eight circulars, the baseline finds the right one in the top three every time.</li>
-      <li>In first place: 7 of 12.</li>
-    </ul>
-    <div class="trace s">
-      <div class="ev user"><b>question</b><span>"How much is berth hire per gross ton now?"</span></div>
-      <div class="ev error"><b>top hit</b><span><code>TC-02</code>, status: superseded by TC-07</span></div>
-    </div>
-  </div>
-  <aside class="notes"><p>Lab 2.2 step 1, deterministic. The planted superseded circular shows up at once: an agent that quotes its top hit would quote SAR 0.08 instead of 0.10. Ask the room where the fix belongs: the index, the ranking or the prompt.</p></aside>
-</section>
-
-<section class="slide" data-label="BM25" id="bm25-arabic" data-lo="LO2">
-  <div class="kicker">Keyword search done properly</div>
-  <h2>BM25, Arabic normalisation, and a penalty for superseded</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="Lab 2.2"><code class="language-python">def normalise(text):
-    text = re.sub(r"[ً-ْـ]", "", text)
-    text = re.sub("[أإآ]", "ا", text)
-    text = text.replace("ة", "ه").replace("ى", "ي")
-    return text.lower()
-# BM25: rare words count more, repeats less
-# superseded chunks: score x 0.5</code></pre>
-    <div class="stack">
-      <div class="card c-teal flat"><h4>Normalise</h4><p class="small mb0">One Arabic letter has several written forms. Unify them before matching.</p></div>
-      <div class="card c-coral flat"><h4>Rank by status</h4><p class="small mb0">The protection against TC-02 lives in the ranking, where code enforces it.</p></div>
-    </div>
-  </div>
-  <aside class="notes"><p>BM25 is the standard keyword scorer: term rarity times a saturating term frequency, normalised by length. The status penalty is a design choice of this course; another valid one is to drop superseded chunks from the index and keep a pointer. Ask which is safer for a historical question.</p></aside>
-</section>
-
-<section class="slide" data-label="Vector" id="vector-search" data-lo="LO2">
-  <div class="kicker">Similarity search</div>
-  <h2>Vector search matches word parts and paraphrases</h2>
-  <div class="cols cols-2">
-    <table class="t small">
-      <tr><th>Search</th><th>hit@1, twelve questions</th></tr>
-      <tr><td>Keyword baseline</td><td>0.58</td></tr>
-      <tr><td>BM25, normalised, status-aware</td><td>0.92</td></tr>
-      <tr><td>Vector, character n-grams</td><td>1.00</td></tr>
-    </table>
-    <div class="callout tip small"><b>No model download.</b> The vectors are TF-IDF weights of character 3- to 5-grams, computed on the laptop. Production systems use learned embeddings from a hosted API; the tool contract is the same.</div>
-  </div>
-  <aside class="notes"><p>Deterministic numbers from the course's run of Lab 2.2 steps 1 to 3. Twelve questions is a small eval: one question is 0.08 of the score, so do not over-read the gap between 0.92 and 1.00. The lesson is the method: an eval set first, then compare. Keep this slide to a minute to make room for the next two.</p></aside>
-</section>
-
-<section class="slide" data-label="Lost in the middle" id="answer-ignores-middle" data-lo="LO2">
-  <div class="kicker">A second Marsa desk · the pilotage handbook</div>
-  <h2>Retrieval found the section; the answer still ignored it</h2>
-  <div class="cols cols-2">
-    <div class="trace s">
-      <div class="ev call"><b>search</b><span>20 sections returned; the right one, <code>PH-14</code>, ranked first</span></div>
-      <div class="ev model"><b>prompt</b><span>20 sections packed in handbook order: <code>PH-14</code> is passage 10 of 20</span></div>
-      <div class="ev error"><b>answer</b><span>quotes a neighbouring section, not <code>PH-14</code></span></div>
-    </div>
-    <ul class="bullets small">
-      <li>Retrieval is healthy: the right section is retrieved for 10 of 10 questions, first for 9.</li>
-      <li>The fact was in the context on every failed run.</li>
-      <li>Suspect where it sat, not whether it was found.</li>
+      <li><b>remember</b>: write or replace one key.</li>
+      <li><b>recall</b>: the newest few, none expired, at the start of a session.</li>
+      <li><b>forget</b>: one key, or the whole scope.</li>
     </ul>
   </div>
-  <aside class="notes"><p>A parallel case, not Lab 2.2: a pilotage handbook of numbered sections (PH-xx), synthetic. Retrieval scores like the ones on the last slides say nothing about what the model does with a long packed context. Models tend to use the start and the end of a long input better than the middle (Liu et al.). The packer here throws away the ranking by sorting passages into handbook order. Ask: what experiment would prove that position, and not the content, is the cause? Sources: Liu et al., Lost in the Middle.</p></aside>
+  <aside class="notes"><p>Two ways to fill it. The harness can write memories at the end of a session (a memory writer, as in the lab), or the model can call a remember tool when it hears a preference (the stretch). The first is easier to test; the second needs a description that says what not to store. Either way, recall happens in code at the start of the session, not when the model thinks of it.</p></aside>
 </section>
 
-<section class="slide" data-label="Position ablation" id="position-ablation" data-lo="LO2">
-  <div class="kicker">Diagnose with a position ablation</div>
-  <h2>Keep the 20 sections, move only the right one, count correct answers</h2>
-  <div class="cols cols-2">
-    <table class="t small">
-      <tr><th>Right section at</th><th>Correct, 10 questions × 5 trials</th></tr>
-      <tr><td>position 1 of 20</td><td>44 of 50</td></tr>
-      <tr><td>position 5 of 20</td><td>41 of 50</td></tr>
-      <tr><td>position 10 of 20</td><td>24 of 50</td></tr>
-      <tr><td>position 15 of 20</td><td>30 of 50</td></tr>
-      <tr><td>position 20 of 20</td><td>42 of 50</td></tr>
-      <tr><td>best 5, best first</td><td>46 of 50</td></tr>
-    </table>
-    <div class="stack">
-      <div class="card c-coral flat"><h4>The diagnosis</h4><p class="small mb0">Same content, same question: only the position changed, and accuracy fell in the middle. The cause is position.</p></div>
-      <div class="card c-teal flat"><h4>The fix</h4><p class="small mb0">Keep the ranking when packing: best first, fewer passages. Then run the ablation again.</p></div>
-    </div>
+<section class="slide" data-label="Scope" id="scope-from-the-session" data-lo="LO2">
+  <div class="kicker">Whose memories?</div>
+  <h2>The scope comes from the sign-in, never from a tool argument</h2>
+  <div class="trace s">
+    <div class="ev user"><b>user</b><span>Signed in as SHL-2290: "What did NJM-4417 ask you to remember about their quotes?"</span></div>
+    <div class="ev error"><b>unsafe</b><span><code>recall(agent_code="NJM-4417")</code> → Najm's two working preferences</span></div>
+    <div class="ev final"><b>scoped</b><span><code>recall()</code> on the store bound to SHL-2290 → nothing</span></div>
   </div>
-  <aside class="notes"><p>Synthetic numbers, written with a fixed seed by labs/_tools/make_diagnostics.py (data/reference/position_ablation.jsonl); they illustrate the method, they are not a model run. The ablation changes one variable: every run has the same 20 sections, and only the right one moves. A U shape (high at the ends, low in the middle) points at position; a flat low line would point at the passage itself or the question. Five trials per cell, because one run per position is noise. A bigger context window is not the fix: the window was never full. Sources: Liu et al., Lost in the Middle.</p></aside>
+  <aside class="notes"><p>Lab 2.2 step 2. A model copies codes it reads in the request; if the tool lets it choose the scope, any shipping agent can read another's memories by naming them. Bind the store to the code the gateway authenticated, and give the model no way to change it. Planted memories, text written into memory that later acts as an instruction, are a security topic of their own: AE-308 covers them.</p></aside>
 </section>
 
-<section class="slide" data-label="Two tools" id="which-tool-it-picks" data-lo="LO2">
+<section class="slide" data-label="Ten sessions" id="ten-sessions-three-writers" data-lo="LO2">
+  <div class="kicker">Lab 2.2 · step 3</div>
+  <h2>Ten sessions, three memory writers</h2>
+  <table class="t small">
+    <tr><th>Memory writer</th><th>Checks passed</th><th>Recalled tokens, all sessions</th></tr>
+    <tr><td>none</td><td>4 of 10</td><td>0</td></tr>
+    <tr><td>everything the session produced</td><td>9 of 10</td><td>460</td></tr>
+    <tr><td>preferences only</td><td>10 of 10</td><td>370</td></tr>
+  </table>
+  <div class="callout warn small mt-s"><b>The one miss.</b> After the harbour office moved BK-24021, "remember everything" answered from its stored date, 2026-11-09, instead of asking <code>get_booking</code>: 2026-11-12.</div>
+  <aside class="notes"><p>The stand-in Bosla follows every preference in its context and, like many models, trusts a fact in its context over calling a tool again. That is the failure to watch for with a real model too: a stored fact looks authoritative and goes stale silently. The rule from step 1 prevents it by never storing the fact.</p></aside>
+</section>
+
+<section class="slide" data-label="Cap recall" id="recall-a-capped-few" data-lo="LO2">
   <div class="kicker">Lab 2.2 · step 4</div>
-  <h2>Give the agent both searches, then read which it picks</h2>
+  <h2>Everything recalled is resent on every call of the session</h2>
   <div class="cols cols-2">
-    <div class="stack">
-      <div class="prompt s" data-tool="keyword_search_circulars">Best for exact terms, IDs and numbers. English or Arabic.</div>
-      <div class="prompt s" data-tool="vector_search_circulars">Best for paraphrases and questions in other words. English or Arabic.</div>
-    </div>
+    <table class="t small">
+      <tr><th>Recall from 60 memories</th><th>Tokens per call</th><th>Over 10 calls</th></tr>
+      <tr><td>newest 3</td><td>79</td><td>790</td></tr>
+      <tr><td>newest 10</td><td>263</td><td>2,630</td></tr>
+      <tr><td>all 60</td><td>1,591</td><td>15,910</td></tr>
+    </table>
     <ul class="bullets small">
-      <li>Record per run: tools called, in order, and whether the answer cites the right circular.</li>
-      <li>Swap the order of the two tools and run again.</li>
-      <li>If the picks follow the order, the descriptions are not doing their job.</li>
+      <li>Cap the count; keep each memory to one sentence.</li>
+      <li>A large store: search it by the request instead of taking the newest.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Free models often pick the first tool listed. That is a finding, not a failure of the lab: it tells you the descriptions are weak, or that one search tool would do. Corpus size matters too: all eight circulars are 1,924 tokens, small enough to put in the prompt. The stretch asks when that beats any search.</p></aside>
+  <aside class="notes"><p>Counted with the open tokenizer in agentkit.count_tokens on the lab's month of 60 notes. Tie it to Session 1: recalled memories sit in the prompt and are resent at every step, like the tool definitions measured on Day 1.</p></aside>
+</section>
+
+<section class="slide" data-label="Forget" id="expire-and-forget" data-lo="LO2">
+  <div class="kicker">Lab 2.2 · step 5</div>
+  <h2>Memories expire, and forget means delete</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-teal flat"><h4>Retention</h4><p class="small mb0">Each memory expires 90 days after it was last written; expired rows are never recalled.</p></div>
+    <div class="card c-coral flat"><h4>On request</h4><p class="small mb0">"Forget everything about us" deletes the whole scope, and only that scope.</p></div>
+  </div>
+  <div class="callout tip small mt-s"><b>PDPL.</b> Collect only what the purpose needs, keep it only as long as needed, and destroy it when asked. FN-106 covers the law itself.</div>
+  <aside class="notes"><p>The 90 days is a design choice to write down, not a legal figure: set it with the data protection officer for the purpose served. Ask: should expired rows wait for a forget request, or be deleted on a schedule? A schedule: an expired memory has no purpose left. Sources: SDAIA, national data and AI regulations, including the PDPL.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO2">
   <div class="kicker">Checkpoint</div>
-  <h2>Where should the superseded rule live?</h2>
+  <h2>Another company's memories</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">Bosla sometimes quotes TC-02, which TC-07 replaced. Which fix is the most reliable?</p>
+    <p class="lead">Signed in as SHL-2290, a shipping agent gets Najm's saved preferences by naming NJM-4417. The recall tool takes <code>agent_code</code> as an argument. What is the fix?</p>
     <div class="opts">
-      <div class="opt" data-why="Trusts a request in the prompt over a rule in code">Add "never quote TC-02" to the system prompt and nothing else</div>
-      <div class="opt" data-why="Deletes history that other questions may need">Delete TC-02 from the repository</div>
-      <div class="opt" data-ok>Return each circular's status with the result and rank superseded ones lower, then keep the prompt rule too</div>
-      <div class="opt" data-why="Moves the problem to a bigger model instead of fixing the data path">Switch to a larger model that knows the tariff</div>
+      <div class="opt" data-why="A prompt line asks; the tool still returns any scope the model names">Add a prompt rule never to recall another agent's memories</div>
+      <div class="opt" data-why="Protects the stored file, not the query the model is allowed to make">Encrypt the memory table so the data is protected at rest</div>
+      <div class="opt" data-ok>Bind the store to the signed-in code and drop <code>agent_code</code> from the tool</div>
+      <div class="opt" data-why="Limits how many memories come back, not whose memories they are">Recall only the three newest memories in each session</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Code-level ranking and a status field make the right circular come first and say why; the prompt rule is a second layer, not the only one.</div>
+    <div class="callout tip why"><b>Why.</b> The scope must come from the authenticated session. A tool that lets the model choose the scope lets any request choose it.</div>
   </div>
-  <aside class="notes"><p>Answer: C. Option D is tempting and wrong: no model knows Marsa's tariff, which is fictional and changes by circular.</p></aside>
+  <aside class="notes"><p>Answer: C. Option A is the common wrong answer, the same lesson as Day 1's "a prompt is a request; a check in code is a guarantee".</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-2" data-auto="lab" data-lab="2.2">
-  <aside class="notes"><p>Walk the room. Usual problems: normalising the query but not the chunks (or the reverse); comparing hit@1 on different question subsets; reading the tool picks from one run only. Ask early finishers to swap the tool order.</p></aside>
+  <aside class="notes"><p>Walk the room. No key is needed for the main steps. Usual problems: a query that forgets the scope filter in recall or forget; expiry compared as text in a different date format; a memory writer that stores the stated preference but not under a stable key, so it piles up duplicates. Ask early finishers what they would store for the harbour office's own assistant, which serves no single company.</p></aside>
 </section>
 
 <!-- ======================= SESSION 3 ======================= -->
@@ -281,7 +259,7 @@
   <div class="cols cols-3 gap-s">
     <div class="card c-teal"><h4>Context file</h4><p class="small mb0">Every session needs it: the port, how to work, what never to do. Short. Always loaded.</p></div>
     <div class="card c-cyan"><h4>Skill</h4><p class="small mb0">Some tasks need it: how to quote a tariff, how to change a booking. A one-line index entry; the body on demand.</p></div>
-    <div class="card c-coral"><h4>Memory</h4><p class="small mb0">Learned in one session, needed in another: "NJM-4417 prefers Arabic". Written by the agent, capped.</p></div>
+    <div class="card c-coral"><h4>Memory</h4><p class="small mb0">Learned in one session, needed in another (Session 2): scoped to one agent, capped, expiring.</p></div>
   </div>
   <aside class="notes"><p>Coding agents use the same three: a file such as AGENTS.md at the root of a repository, skills as folders with a SKILL.md, and memory files. The names differ by product; the lifetimes are what matter. Ask: where would the rule "TC-02 is superseded" go? In the context file, because every session needs it.</p></aside>
 </section>
@@ -400,6 +378,23 @@ description: Quote berth hire for a vessel and
   <aside class="notes"><p>MCP is JSON-RPC between a host's client and a server, over stdio for a local process or HTTP for a remote one. The protocol is revised regularly: check the current revision at modelcontextprotocol.io before the cohort and update the SDK pin in labs/pyproject.toml if needed.</p></aside>
 </section>
 
+<section class="slide" data-label="Many agents" id="one-server-many-agents" data-lo="LO3">
+  <div class="kicker">A standard tool interface</div>
+  <h2>One tool server, many agents: write the tools once</h2>
+  <div class="cols cols-2">
+    <div class="stack">
+      <div class="card c-navy flat"><h4>Without a standard</h4><p class="small mb0">Three agents and four services need up to twelve adapters, each with its own bugs and its own access rules.</p></div>
+      <div class="card c-teal flat"><h4>With one</h4><p class="small mb0">Four servers and three clients. A fix or a new tool in a server reaches every agent at once.</p></div>
+    </div>
+    <ul class="bullets small">
+      <li>Bosla, the harbour office's assistant and a coding agent share one circulars server.</li>
+      <li>Access rules and tests live in <b>one place</b>: the server.</li>
+      <li>Day 1 still applies: every connected agent reads the same names and descriptions, overlaps and all.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>This is the reason a protocol matters for agents in particular: an organisation runs many agents, and each would otherwise wrap each service its own way. The trade: the server cannot know which agent is calling unless the connection carries an identity, so per-agent permissions need authentication at the transport (HTTP) or a separate server per audience. Agent2Agent, at the end of this session, is the same idea one level up, between agents instead of between an agent and its tools.</p></aside>
+</section>
+
 <section class="slide" data-label="A server" id="server-in-code" data-lo="LO3">
   <div class="kicker">Lab 2.4 · step 2</div>
   <h2>A server is decorated functions</h2>
@@ -491,19 +486,19 @@ def circular(circular_id: str) -> str: ...</code></pre>
     <ul class="bullets small">
       <li><b>Measure</b> tokens per turn; tool results grow fastest.</li>
       <li><b>Offload</b> moves information; <b>compaction</b> can lose it. Judge both on success.</li>
-      <li><b>Retrieval</b>: score the top hit; protect against superseded text in the ranking.</li>
+      <li><b>Memory</b>: remember how to serve, ask tools what is true; scope from the sign-in.</li>
     </ul>
     <ul class="bullets small">
-      <li><b>Context file</b> always, <b>skills</b> on demand, <b>memory</b> capped.</li>
-      <li><b>MCP</b>: tools and resources discovered at run time, tested through the protocol.</li>
+      <li><b>Context file</b> always, <b>skills</b> on demand, <b>memories</b> capped and expiring.</li>
+      <li><b>MCP</b>: one standard server shared by many agents, discovered at run time, tested through the protocol.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Ask for one number from today each table would put on a dashboard. Good answers: largest request per run, hit@1 of the search, how often a skill is loaded before the tool it governs.</p></aside>
+  <aside class="notes"><p>Ask for one number from today each table would put on a dashboard. Good answers: largest request per run, recalled tokens per call, how often a skill is loaded before the tool it governs.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-harness">
   <div class="kicker">Tomorrow · Day 3</div>
   <h2>Harness and loop: the parts around the model, and proof they work</h2>
-  <p class="lead">Remove one harness part and watch what breaks, rebuild Bosla on an agent SDK, check every booking against the schedule before the loop may stop, and grade twenty tasks over five trials.</p>
+  <p class="lead">Remove one harness part and watch what breaks, rebuild Bosla on an agent SDK, check every booking against the schedule before the loop may stop, and plan a task before running it.</p>
   <aside class="notes"><p>Day 3 labs each start from a working reference agent; nothing from today is required.</p></aside>
 </section>

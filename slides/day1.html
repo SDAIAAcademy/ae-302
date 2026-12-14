@@ -1,19 +1,19 @@
 <!-- ======================= OPENING ======================= -->
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Welcome the room and introduce the assistant trainer. Quick poll: who has called a model from code? Who has used a coding agent? This is a 300-level course: participants already call web APIs and write typed Python (AE-203 is the prerequisite), so Day 1 moves fast through the model and spends its time on tools and the loop.</p></aside>
+  <aside class="notes"><p>Welcome the room and introduce the assistant trainer. Quick poll: who has called a model from code? Who has used a coding agent? This is a 300-level course: participants already call models, structured outputs and single tool calls from code (AE-203 is the prerequisite), so Day 1 starts at the tool set and spends its time on what changes when a model calls tools many times.</p></aside>
 </section>
 
 <section class="slide" data-label="The week" id="four-days-one-agent">
   <div class="kicker">The course at a glance</div>
   <h2>Four days, one agent that grows every day, and a capstone</h2>
   <div class="cols cols-4 gap-s">
-    <div class="card c-teal"><h4>Day 1 · Model to agent</h4><p class="small mb0">Three API shapes, structured outputs, typed tools, the loop from scratch.</p></div>
-    <div class="card c-cyan"><h4>Day 2 · Context</h4><p class="small mb0">Context as a budget, retrieval, memory and skills, the Model Context Protocol.</p></div>
-    <div class="card c-coral"><h4>Day 3 · Harness and loop</h4><p class="small mb0">Harness parts, an SDK against your own loop, verification, evaluation over trials.</p></div>
+    <div class="card c-teal"><h4>Day 1 · Model to agent</h4><p class="small mb0">A tool set, tool errors and retries, steps that compound, the loop from scratch.</p></div>
+    <div class="card c-cyan"><h4>Day 2 · Context</h4><p class="small mb0">Context as a budget, memory across sessions, skills, the Model Context Protocol.</p></div>
+    <div class="card c-coral"><h4>Day 3 · Harness and loop</h4><p class="small mb0">Harness parts, an SDK against your own loop, verification, planning and re-planning.</p></div>
     <div class="card c-purple"><h4>Day 4 · Graph and production</h4><p class="small mb0">Checkpoints and approvals, several agents, containment, an API in CI.</p></div>
   </div>
   <div class="callout tip mt"><b>Day 5 · Capstone.</b> A research agent over synthetic port documents, in a public repository, defended live for eight minutes.</div>
-  <aside class="notes"><p>One sentence per day; do not teach yet. Point out that the capstone is graded on five criteria (working agent, context and harness design, evaluation over trials, containment, reproducibility) and that each day builds one of them.</p></aside>
+  <aside class="notes"><p>One sentence per day; do not teach yet. Point out that the capstone is graded on five criteria (working agent, context and harness design, results over repeated trials, containment, reproducibility) and that each day builds one of them.</p></aside>
 </section>
 
 <section class="slide" data-label="How we work" id="build-by-hand-first">
@@ -21,7 +21,7 @@
   <h2>Build it by hand first, then compare with the frameworks</h2>
   <div class="cols cols-3 gap-s">
     <div class="card c-navy"><h4>First principles</h4><p class="small mb0">You write the calls, the tools and the loop. Every SDK this week is the same loop written by someone else.</p></div>
-    <div class="card c-teal"><h4>Measure, do not guess</h4><p class="small mb0">Every change is judged on traces and repeated trials, not on one good run.</p></div>
+    <div class="card c-teal"><h4>Measure, do not guess</h4><p class="small mb0">Every change is judged on traces and counts, not on one good run.</p></div>
     <div class="card c-coral"><h4>Free hosted models</h4><p class="small mb0">Open-weight models served for free over an API. Nothing runs a model on your laptop.</p></div>
   </div>
   <div class="callout warn small mt"><b>AI policy.</b> AI off for the entry check and for writing the first loop (Lab 1.4). In the other labs an assistant may hint but not write harness code. In the capstone, anything goes, with transcripts kept.</div>
@@ -48,6 +48,7 @@
       <li>Create a free key at <b>openrouter.ai/keys</b>. Put it in <code>labs/.env</code>, or in Colab's Secrets as <code>OPENROUTER_API_KEY</code>.</li>
       <li>Run <code>00_setup_check.ipynb</code>.</li>
       <li>Each lab starts from a <b>supplied reference state</b>: a fresh copy of the port database and the files it needs. No lab depends on an earlier one.</li>
+      <li>No key yet? Labs 1.1 to 1.3 run on <b>scripted stand-ins</b> and recorded logs.</li>
     </ol>
     <pre class="code s" data-file="terminal (local option)"><code class="language-bash">git clone https://github.com/SDAIAAcademy/ae-302
 cd agentic-ai/labs
@@ -64,321 +65,21 @@ uv run jupyter lab</code></pre>
 <!-- ======================= SESSION 1 ======================= -->
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
-<section class="slide" data-label="Next token" id="next-token-probabilities" data-lo="LO1">
-  <div class="kicker">The one thing a language model computes</div>
-  <h2>Text in, a probability for every possible next token</h2>
-  <div class="cols cols-2">
-    <div>
-      <div class="prompt s" data-tool="Input">Berth hire at Marsa is charged per</div>
-      <div class="bars mt-s">
-        <div class="row"><span>" day"</span><div class="bar" style="--w:58%"></div><span class="val">0.58</span></div>
-        <div class="row"><span>" gross"</span><div class="bar" style="--w:21%;--c:var(--cyan)"></div><span class="val">0.21</span></div>
-        <div class="row"><span>" hour"</span><div class="bar" style="--w:11%;--c:var(--coral)"></div><span class="val">0.11</span></div>
-      </div>
-      <p class="xsmall muted mt-s">Illustrative numbers.</p>
-    </div>
-    <div class="stack">
-      <div class="card c-teal flat"><h4>A function</h4><p class="small mb0"><code>model(tokens) → next-token probabilities</code>. No database, no memory.</p></div>
-      <div class="card c-coral flat"><h4>Everything builds on it</h4><p class="small mb0">Answers, JSON, tool calls: all text, one token at a time.</p></div>
-    </div>
-  </div>
-  <aside class="notes"><p>The single most useful mental model of the week. Hallucination, structured outputs, prompt caching and why the model forgets all follow from it. Ask: if this is all it does, how does a chat product remember what you said before? Hold the answer for two slides.</p></aside>
-</section>
-
-<section class="slide" data-label="Generation" id="generation-is-a-loop" data-lo="LO1">
-  <div class="kicker">How a reply gets written</div>
-  <h2>Generation is a loop: predict, pick, append, repeat</h2>
+<section class="slide" data-label="Recall" id="recall-tool-call" data-lo="LO7">
+  <div class="kicker">Recall from AE-203</div>
+  <h2>A tool call is a request your code runs, and the model keeps nothing</h2>
   <div class="flow">
-    <div class="step c-navy"><b>1 · Predict</b>next-token probabilities</div>
+    <div class="step c-navy"><b>Send</b>the history and the tool definitions</div>
     <div class="arrow">→</div>
-    <div class="step c-teal"><b>2 · Pick</b>one token</div>
+    <div class="step c-teal"><b>Model</b>a tool name and JSON arguments</div>
     <div class="arrow">→</div>
-    <div class="step c-cyan"><b>3 · Append</b>it to the input</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>4 · Stop</b>on a stop token or a length limit</div>
+    <div class="step c-coral"><b>Your code</b>runs it and sends the result back</div>
   </div>
-  <div class="cols cols-3 gap-s mt">
-    <div class="card c-teal flat frag"><h4>Sampling</h4><p class="small mb0">The pick is random within limits: the same task can end differently. Day 3 grades over five trials.</p></div>
-    <div class="card c-cyan flat frag"><h4>Output costs more</h4><p class="small mb0">Input is read in one pass; each output token is another pass.</p></div>
-    <div class="card c-coral flat frag"><h4>Length limits cut</h4><p class="small mb0">Hit the cap and the reply stops mid-sentence, or mid-tool-call.</p></div>
-  </div>
-  <aside class="notes"><p>Reveal the three cards one by one. Sampling is why two participants get different wording in the same cell, and why the course grades agents over repeated trials. The last card sets up the Session 3 checkpoint: a tool call cut by the length limit must not be run.</p></aside>
+  <div class="callout tip mt"><b>This course starts here.</b> An agent chooses among many tools, many times in one run. Today: which tool it picks, what happens when a tool fails, and what many steps cost.</div>
+  <aside class="notes"><p>One recall slide, no re-teaching. AE-203 owns the API shapes, structured outputs and the single tool round trip; FN-105 owns what a language model is. Say the one line that matters today: the model is stateless, so your code resends the whole history and every tool definition on every call. Session 3 prices a run from exactly that. If some participants have never called a tool, pair them with someone who has for Lab 1.1; the lab needs no model call of its own.</p></aside>
 </section>
 
-<section class="slide" data-label="Stateless" id="model-remembers-nothing" data-lo="LO1">
-  <div class="kicker">The answer to "how does it remember?"</div>
-  <h2>The model remembers nothing between calls</h2>
-  <div class="cols cols-2">
-    <div class="trace s">
-      <div class="ev user"><b>call 1</b><span>system · <b>user</b>: "My booking is BK-24017."</span></div>
-      <div class="ev final"><b>reply</b><span>"Thanks. What would you like to know?"</span></div>
-      <div class="ev user"><b>call 2</b><span>system · user · assistant · <b>user</b>: "Which berth?"</span></div>
-    </div>
-    <div class="stack">
-      <div class="card c-teal flat"><h4>Stateless</h4><p class="small mb0">Each call is independent: your code <b>resends the history</b>.</p></div>
-      <div class="card c-coral flat"><h4>Context window</h4><p class="small mb0">The most tokens one call can hold, input plus output. All the model knows about the task must fit.</p></div>
-      <div class="card c-purple flat"><h4>History costs money</h4><p class="small mb0">Every call pays for the whole conversation again. Day 2 budgets it.</p></div>
-    </div>
-  </div>
-  <aside class="notes"><p>This answers the question from two slides ago: the product keeps the history and resends it. Through an API, that job is yours, and in an agent the history grows with every tool result. That growth is Day 2's whole subject.</p></aside>
-</section>
-
-<section class="slide" data-label="Limits" id="fluent-is-not-correct" data-lo="LO1">
-  <div class="kicker">What a model cannot know</div>
-  <h2>Fluent is not the same as correct</h2>
-  <div class="cols cols-2">
-    <div class="chat">
-      <div class="msg user"><span class="who">Najm's agent</span>Is berth B02 free for Najm Falcon on 2026-11-05?</div>
-      <div class="msg ai bad"><span class="who">Model alone</span>Yes, B02 is available from 5 November. I have reserved it for you.</div>
-    </div>
-    <div class="stack">
-      <div class="card c-coral flat"><h4>Invented</h4><p class="small mb0">B02 is taken until 2026-11-06, and nothing was reserved. The model has never seen the schedule.</p></div>
-      <div class="card c-teal flat"><h4>Two remedies</h4><p class="small mb0"><b>Put the facts in the context</b> (Day 2), or <b>let it fetch them</b> with tools (Session 3).</p></div>
-    </div>
-  </div>
-  <aside class="notes"><p>The reply is invented for the slide, but the schedule fact is real: in the generated data, BK-24019 holds B02 from 2026-11-03 for 4 days. Every technique of the week answers this slide: make sure the facts are in the context when the model writes, and never let prose claim an action that no tool performed.</p></aside>
-</section>
-
-<section class="slide" data-label="An API call" id="model-call-is-a-request" data-lo="LO1">
-  <div class="kicker">Calling a model from code</div>
-  <h2>A model call is one HTTPS request</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="python"><code class="language-python">from openai import OpenAI
-
-client = OpenAI(base_url="https://openrouter.ai/api/v1",
-                api_key=os.environ["OPENROUTER_API_KEY"])
-resp = client.chat.completions.create(
-    model=K.MODEL,          # a free open-weight model
-    messages=[{"role": "user", "content": question}])</code></pre>
-    <div class="stack">
-      <div class="card c-teal flat"><h4>One client, many servers</h4><p class="small mb0">Change <code>base_url</code> and the same code talks to a gateway, a cloud host or your own server.</p></div>
-      <div class="card c-coral flat"><h4>Free means shared</h4><p class="small mb0">Free models are rate-limited. A busy one answers HTTP 429: retry, then fall back to the next model.</p></div>
-    </div>
-  </div>
-  <aside class="notes"><p>Nothing magic: a key, a JSON body with the model and the messages, JSON back. Every SDK this week wraps a request like this. agentkit adds retries, a fallback list of free models and a response cache; the free model names in agentkit.py change every few weeks, so check them the week before the cohort.</p></aside>
-</section>
-
-<section class="slide" data-label="Three shapes" id="three-api-shapes" data-lo="LO1">
-  <div class="kicker">Why there is more than one API</div>
-  <h2>Three API shapes carry almost every model call</h2>
-  <table class="t small">
-    <tr><th></th><th>Chat Completions</th><th>Responses</th><th>Messages</th></tr>
-    <tr><td><b>From</b></td><td>OpenAI</td><td>OpenAI</td><td>Anthropic</td></tr>
-    <tr><td><b>Unit</b></td><td>messages with roles</td><td>typed <b>items</b></td><td>messages of typed <b>content blocks</b></td></tr>
-    <tr><td><b>System prompt</b></td><td>a <code>system</code> message</td><td><code>instructions</code></td><td><code>system</code> field</td></tr>
-    <tr><td><b>Stop signal</b></td><td><code>finish_reason</code></td><td><code>status</code>, items</td><td><code>stop_reason</code></td></tr>
-  </table>
-  <p class="small mt-s">The envelopes differ; the idea does not: a list of turns in, a reply out. OpenRouter serves all three for the same free model, so Lab 1.1 can compare them like for like.</p>
-  <aside class="notes"><p>Chat Completions is the common denominator nearly every server accepts. Responses and Messages split a reply into typed parts because a reply can now hold reasoning, text and tool calls, each handled differently. Session 4's loop runs over all three; only an adapter changes.</p></aside>
-</section>
-
-<section class="slide" data-label="Items and blocks" id="items-and-blocks" data-lo="LO1">
-  <div class="kicker">The same question, three replies</div>
-  <h2>Where the text is, and why the model stopped</h2>
-  <div class="cols cols-3 gap-s">
-    <pre class="code s" data-file="Chat Completions"><code class="language-python">r.choices[0].message.content
-r.choices[0].finish_reason
-# stop | length | tool_calls
-r.usage.prompt_tokens</code></pre>
-    <pre class="code s" data-file="Responses"><code class="language-python">r.output_text
-[i.type for i in r.output]
-# message | reasoning | function_call
-r.usage.input_tokens</code></pre>
-    <pre class="code s" data-file="Messages"><code class="language-python">[b.type for b in m.content]
-# text | thinking | tool_use
-m.stop_reason
-# end_turn | max_tokens | tool_use
-m.usage.input_tokens</code></pre>
-  </div>
-  <div class="callout tip small mt"><b>Check the stop signal first.</b> A reply cut by the length limit looks like a normal one until you do.</div>
-  <aside class="notes"><p>This is the field map participants fill in Lab 1.1. Point at the stop field in each shape. On a gateway, send store=False to Responses and replay the history yourself: most servers do not keep Responses state.</p></aside>
-</section>
-
-<section class="slide" data-label="Token tax" id="arabic-token-tax" data-lo="LO1">
-  <div class="kicker">Measured on circular TC-03</div>
-  <h2>The same three rules cost more tokens in Arabic</h2>
-  <div class="cols cols-3">
-    <div class="stat"><div class="big">142</div><div class="lbl">tokens, English half of TC-03</div></div>
-    <div class="stat"><div class="big">183</div><div class="lbl">tokens, Arabic half of TC-03</div></div>
-    <div class="stat"><div class="big">1.29</div><div class="lbl">Arabic to English ratio</div></div>
-  </div>
-  <p class="small mt">Counted with the open tokenizer in <code>agentkit.count_tokens</code>. Prices, limits and context windows are all counted in tokens, so a bilingual agent budgets for the larger half.</p>
-  <aside class="notes"><p>These numbers come from the course's own run of Lab 1.1 step 5 on the generated circular. TC-03's two halves say the same three rules. Ratios differ by tokenizer: participants may see another number with another model, which is the point of measuring. Keep the ratio for Day 2's budget.</p></aside>
-</section>
-
-<section class="slide" id="checkpoint-1" data-lo="LO1">
-  <div class="kicker">Checkpoint</div>
-  <h2>Where does the conversation live?</h2>
-  <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">Najm's agent names a booking in one call and asks "which berth?" in the next. Where was the booking ID kept?</p>
-    <div class="opts">
-      <div class="opt" data-why="Believes the weights change while you chat">In the model's weights, updated after the first call</div>
-      <div class="opt" data-ok>In the history your code resent with the second call</div>
-      <div class="opt" data-why="Believes the server keeps a session for every model call">In a session the model server keeps for each key</div>
-      <div class="opt" data-why="Mistakes a lucky guess for memory">Nowhere: the model guessed it from the question</div>
-    </div>
-    <div class="callout tip why"><b>Why.</b> Models are stateless and their weights do not change while you chat. The application keeps the conversation and resends it on every call.</div>
-  </div>
-  <aside class="notes"><p>Answer: B. Let the room vote, then reveal. If many pick C, show the store=False line from the Responses code: most servers keep nothing, and the course replays the history on purpose.</p></aside>
-</section>
-
-<section class="slide lab" id="lab-1-1" data-auto="lab" data-lab="1.1">
-  <aside class="notes"><p>Walk the room. Usual problems: a 401 from a badly pasted key; a 429 from a busy free model (wait, or set AGENT_MODEL to another free model); the Messages call failing because max_tokens is missing. Ask early finishers which stop field their loop would have to check in each shape.</p></aside>
-</section>
-
-<!-- ======================= SESSION 2 ======================= -->
-<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
-
-<section class="slide" data-label="Data, not prose" id="code-needs-data" data-lo="LO1">
-  <div class="kicker">The problem</div>
-  <h2>The booking service needs data, not prose</h2>
-  <div class="cols cols-2">
-    <div class="chat">
-      <div class="msg user"><span class="who">Agent's email</span>Najm Lines (NJM-4417) requests a berth for Najm Falcon, arriving 7 November 2026, for two days. Containers only.</div>
-      <div class="msg ai bad"><span class="who">Free text</span>This seems to be a request for about two days, probably early November…</div>
-      <div class="msg ai good"><span class="who">Structured</span><code>{"vessel_name": "Najm Falcon", "arrival": "2026-11-07", "days": 2, "kind": "container", "dangerous_goods": false, "agent_code": "NJM-4417"}</code></div>
-    </div>
-    <div class="card c-coral flat"><h4>Prose breaks programs</h4><p class="small mb0">You cannot pass "probably early November" to <code>create_booking</code>. A regular expression fails on the next phrasing, and the next language.</p></div>
-  </div>
-  <aside class="notes"><p>This is request R1 of data/berth_requests.jsonl, with its correct answer. Six requests in the file, two of them in Arabic, each phrasing the date differently: 7 November 2026, 15/11/2026, the 9th of November. Ask the room how they would parse those three with one regular expression.</p></aside>
-</section>
-
-<section class="slide" data-label="Schema" id="schema-from-pydantic" data-lo="LO1">
-  <div class="kicker">Describing the shape of the data</div>
-  <h2>A schema is a contract the model cannot break silently</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="Lab 1.2"><code class="language-python">class BerthRequest(BaseModel):
-    vessel_name: str
-    arrival: date
-    days: int = Field(ge=1, le=14)
-    kind: Literal["container", "general",
-                  "dry_bulk", "ro_ro", "tanker"]
-    dangerous_goods: bool
-    agent_code: str = Field(
-        pattern=r"^[A-Z]{3}-\d{4}$")</code></pre>
-    <div class="stack">
-      <div class="card c-teal flat"><h4>Types and enums</h4><p class="small mb0">A date is a date; a kind is one of five.</p></div>
-      <div class="card c-cyan flat"><h4>Constraints</h4><p class="small mb0">Days from 1 to 14 is circular TC-08 written as code.</p></div>
-      <div class="card c-coral flat"><h4>One source</h4><p class="small mb0">Pydantic writes the JSON Schema from this class and validates replies against it.</p></div>
-    </div>
-  </div>
-  <aside class="notes"><p>Every constraint here is one fewer silent error. Ask: which business rule of the port became which line? days: TC-08's 1 to 14. kind: TC-03's berth kinds. agent_code: the booking service's format. The same JSON Schema will describe every tool argument in Session 3.</p></aside>
-</section>
-
-<section class="slide" data-label="Ask, then validate" id="ask-then-validate" data-lo="LO1">
-  <div class="kicker">Structured outputs</div>
-  <h2>Ask for the schema; validate anyway</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="Chat Completions"><code class="language-python">schema = BerthRequest.model_json_schema()
-fmt = {"type": "json_schema",
-       "json_schema": {"name": "BerthRequest",
-                       "schema": schema}}
-r = K.chat(messages, response_format=fmt)
-req = BerthRequest.model_validate_json(text)</code></pre>
-    <div class="stack">
-      <div class="card c-teal flat"><h4>Constrained generation</h4><p class="small mb0">Where the server enforces the schema, only tokens that keep the JSON valid can be picked.</p></div>
-      <div class="card c-coral flat"><h4>Not every server enforces it</h4><p class="small mb0">Some free models treat it as a hint. So the schema also goes in the prompt, and every reply is validated.</p></div>
-    </div>
-  </div>
-  <aside class="notes"><p>Tie back to the generation loop: enforced structured output restricts the pick step. Responses puts the same schema under text.format; Messages has its own field. The rule for the week: request the schema where supported, validate always, repair, then fail loudly.</p></aside>
-</section>
-
-<section class="slide" data-label="Three failures" id="three-malformed-replies" data-lo="LO1">
-  <div class="kicker">What comes back in practice</div>
-  <h2>Three malformed replies, three different failures</h2>
-  <table class="t small">
-    <tr><th>Reply</th><th>What is wrong</th><th>Fix</th></tr>
-    <tr><td>(a) JSON inside prose and a code fence</td><td>the JSON is fine, the wrapping is not</td><td>cut from the first <code>{</code> to the last <code>}</code>: no model call</td></tr>
-    <tr><td>(b) <code>"arrival": "7 November 2026", "days": "two"</code></td><td>a date and a number in words</td><td>one repair round trip</td></tr>
-    <tr><td>(c) no <code>agent_code</code></td><td>a required field is missing</td><td>one repair round trip, or ask the agent</td></tr>
-  </table>
-  <aside class="notes"><p>These are the three replies of Lab 1.2 step 3. Ask the room to sort them by cost before revealing the last column. Case (c) has a trap: if the request itself has no agent code, a repair invites the model to invent one. The stretch exercise adds a missing list instead.</p></aside>
-</section>
-
-<section class="slide" data-label="Repair" id="repair-loop" data-lo="LO1">
-  <div class="kicker">Recovery</div>
-  <h2>The validation error is the whole repair prompt</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="parse_or_repair (core)"><code class="language-python">for attempt in range(repairs + 1):
-    try:
-        return BerthRequest.model_validate_json(
-            cut(reply)), attempt
-    except ValidationError as e:
-        if attempt == repairs:
-            raise
-        messages += [
-          {"role": "assistant", "content": reply},
-          {"role": "user", "content":
-           f"That JSON is invalid: {e}\n"
-           "Reply with the corrected JSON only."}]
-        reply = K.chat(messages).choices[0]...</code></pre>
-    <div class="trace s">
-      <div class="ev error"><b>error</b><span><code>days: Input should be a valid integer, unable to parse string as an integer</code></span></div>
-      <div class="ev final"><b>repair</b><span><code>"days": 2</code></span></div>
-    </div>
-  </div>
-  <aside class="notes"><p>Pydantic's message names the field and the problem; the model needs nothing else. Two rules: a bounded number of repairs, and a loud failure after the last one. This is the same pattern as a useful tool error in Session 3 and an error result in the loop in Session 4: an error becomes an observation the model can act on.</p></aside>
-</section>
-
-<section class="slide" data-label="Accuracy" id="field-accuracy" data-lo="LO1">
-  <div class="kicker">Valid is not the same as right</div>
-  <h2>Validation proves the shape; a gold set proves the values</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>A valid object can still carry the wrong date or the wrong kind.</li>
-      <li>Six requests with correct answers: count right fields out of 36.</li>
-      <li>Look at <b>which field</b> fails most, not only the total.</li>
-    </ul>
-    <div class="card c-coral flat"><h4>The Arabic tanker</h4><p class="small mb0">Request R2 says <span class="ar">الناقلة</span> and <span class="ar">وقود</span>. Both <code>kind</code> and <code>dangerous_goods</code> depend on reading them right.</p></div>
-  </div>
-  <aside class="notes"><p>This is Lab 1.2 step 4. The checker asks for at least 30 of 36 fields. Discuss what to do with the fields that fail: a better description in the schema, an example in the prompt, or a human check for dangerous goods. The last is where Day 4's approval threshold comes from.</p></aside>
-</section>
-
-<section class="slide" id="checkpoint-2" data-lo="LO1">
-  <div class="kicker">Checkpoint</div>
-  <h2>Is a response format enough?</h2>
-  <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">Your extractor sends a JSON Schema response format, and the server accepts it. What else must your code do?</p>
-    <div class="opts">
-      <div class="opt" data-why="Trusts that every server enforces the schema">Nothing: the reply is guaranteed to match the schema</div>
-      <div class="opt" data-why="Retries without telling the model what was wrong">Retry the same request until a reply parses</div>
-      <div class="opt" data-why="Treats repair as unlimited and failure as impossible">Repair until valid, with no limit on attempts</div>
-      <div class="opt" data-ok>Validate every reply, repair a bounded number of times with the error, then fail loudly</div>
-    </div>
-    <div class="callout tip why"><b>Why.</b> Some servers treat the format as a hint. Validation catches what slips through, the error text makes the repair cheap, and a bound keeps a bad input from looping.</div>
-  </div>
-  <aside class="notes"><p>Answer: D. If the room picks A, recall that the course's free models do not all enforce the format, which is why agentkit's structured() also puts the schema in the prompt.</p></aside>
-</section>
-
-<section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2">
-  <aside class="notes"><p>Walk the room. Usual problems: arrival compared as a date object against a string in the gold set (use model_dump(mode="json")); the repair loop never sending the model's own reply back as an assistant turn. Early finishers do the stretch: a schema with a missing list.</p></aside>
-</section>
-
-<!-- ======================= SESSION 3 ======================= -->
-<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
-
-<section class="slide" data-label="Tool call" id="model-asks-code-runs" data-lo="LO1">
-  <div class="kicker">Back to "fluent is not correct"</div>
-  <h2>A tool call: the model asks, your code runs</h2>
-  <div class="flow">
-    <div class="step c-navy"><b>1 · Send</b>the question and tool descriptions</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>2 · Model</b>"call <code>find_windows</code> with these arguments"</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>3 · Your code</b>runs it</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>4 · Send</b>the result back</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>5 · Model</b>answers from real data</div>
-  </div>
-  <div class="cols cols-2 gap-s mt">
-    <div class="card c-teal flat"><h4>The model never executes</h4><p class="small mb0">It writes a name and JSON arguments. Running them is your decision.</p></div>
-    <div class="card c-coral flat"><h4>Arguments are text</h4><p class="small mb0">Written by a model: parse and validate before you act.</p></div>
-  </div>
-  <aside class="notes"><p>This is the fix for the invented reply about B02: the model asks find_windows, the schedule answers B02 from 2026-11-07, and the reply is built on that. Stress the second card: the arguments are just more model output, which is why this session is about typed schemas.</p></aside>
-</section>
-
-<section class="slide" data-label="Three services" id="bosla-three-services" data-lo="LO1">
+<section class="slide" data-label="Three services" id="bosla-three-services" data-lo="LO7">
   <div class="kicker">The case study in code</div>
   <h2>Bosla's tools: three services, eleven functions</h2>
   <table class="t small">
@@ -389,54 +90,21 @@ req = BerthRequest.model_validate_json(text)</code></pre>
     <tr><td><code>find_windows</code></td><td></td><td><code>cancel_booking</code> <span class="badge">writes</span></td></tr>
   </table>
   <div class="callout tip small mt-s"><b>Rules live in the tools.</b> Ownership of a booking, overlaps and lead times are checked in code; a violation raises <code>ToolError</code> with what to do next.</div>
-  <aside class="notes"><p>Read tools look things up; write tools change the schedule and trigger fees. That split matters all week: on Day 3 write tools pass through permissions, on Day 4 risky ones wait for the harbour master. Planted problem for later: create_booking does not check under-keel clearance; circular TC-03 asks the assistant to. Lab 3.3 catches it.</p></aside>
+  <aside class="notes"><p>Read tools look things up; write tools change the schedule and trigger fees. That split matters all week: Session 2 makes the writes safe to retry, Day 3 puts them behind permissions, Day 4 makes the risky ones wait for the harbour master. Planted problem for later: create_booking does not check under-keel clearance; circular TC-03 asks the assistant to. Lab 3.3 catches it.</p></aside>
 </section>
 
-<section class="slide" data-label="Schema from code" id="schema-from-function" data-lo="LO1">
-  <div class="kicker">What the model sees</div>
-  <h2>The model sees a name, a description and a JSON Schema</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="labs/port.py (excerpt)"><code class="language-python">def create_booking(self, vessel_id: str,
-        berth_id: str, arrival: str, days: int,
-        agent_code: str,
-        dangerous_goods: bool = False) -> dict:
-    """Create a berth booking. Writes to the
-    schedule: confirm with the agent first.
-
-    Args:
-        berth_id: B01 to B08.
-        arrival: arrival date, YYYY-MM-DD.
-        ..."""</code></pre>
-    <div class="stack">
-      <p class="small mb0"><code>K.tool_schema(fn)</code> turns hints into JSON Schema and the docstring into descriptions.</p>
-      <div class="card c-coral flat"><h4>Loose types</h4><p class="small mb0"><code>berth_id</code> is any string, <code>arrival</code> any text, <code>days</code> any integer. The service will refuse many of them.</p></div>
-    </div>
+<section class="slide" data-label="Tool choice" id="tool-choice-from-words" data-lo="LO7">
+  <div class="kicker">What the model chooses from</div>
+  <h2>The model picks a tool from its name and description alone</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal flat"><h4>Only words</h4><p class="small mb0">It never sees the code: a name, a description and a parameter schema.</p></div>
+    <div class="card c-coral flat"><h4>Silent when wrong</h4><p class="small mb0">A wrong read tool raises no error. It answers another question, fluently.</p></div>
+    <div class="card c-navy flat"><h4>Paid on every call</h4><p class="small mb0">Every definition is sent, and billed, at every step of the run.</p></div>
   </div>
-  <aside class="notes"><p>Lab 1.3 step 1 prints this schema. The definition is sent, and paid for, on every call. Ask: which arguments can the model fill with values the service refuses? berth_id, arrival and days. The next slide tightens them.</p></aside>
+  <aside class="notes"><p>The middle card is the reason this session exists. A wrong write tool usually fails loudly (a refusal, a wrong booking someone notices); a wrong read tool returns a plausible answer, for example free days on a berth too shallow for the vessel. Nobody sees it unless requests are labelled and counted. Source: Anthropic, Writing effective tools for agents.</p></aside>
 </section>
 
-<section class="slide" data-label="Typed arguments" id="typed-arguments" data-lo="LO1">
-  <div class="kicker">Tightening the contract</div>
-  <h2>Typed arguments turn guesses into enums and ranges</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="Lab 1.3"><code class="language-python">class BookingArgs(BaseModel):
-    vessel_id: str = Field(pattern=r"^V-\d{3}$")
-    berth_id: Literal["B01", "B02", ..., "B08"]
-    arrival: date
-    days: int = Field(ge=1, le=14)
-    agent_code: str = Field(
-        pattern=r"^[A-Z]{3}-\d{4}$")
-    dangerous_goods: bool = False</code></pre>
-    <ul class="bullets small">
-      <li><b>Enums for closed sets</b>: the model reads the eight berths in the schema itself.</li>
-      <li><b>Formats and ranges</b>: dates as dates, days 1 to 14.</li>
-      <li><b>An example in each description</b>: <code>"V-110"</code>, <code>"NJM-4417"</code>.</li>
-    </ul>
-  </div>
-  <aside class="notes"><p>The schema of BookingArgs replaces the generated one through a __tool_schema__ attribute. Fewer, well-typed tools beat many thin wrappers: every definition costs tokens on every call. A type is checked before the service is touched; a description is only a request. The next two slides are about that request: which tool the model picks.</p></aside>
-</section>
-
-<section class="slide" data-label="Overlap" id="overlapping-tool-descriptions" data-lo="LO1">
+<section class="slide" data-label="Overlap" id="overlapping-tool-descriptions" data-lo="LO7">
   <div class="kicker">A second Marsa desk · pilotage</div>
   <h2>Two descriptions that say the same thing send calls to the wrong tool</h2>
   <div class="cols cols-2">
@@ -451,10 +119,10 @@ req = BerthRequest.model_validate_json(text)</code></pre>
     </table>
   </div>
   <div class="callout warn small mt-s"><b>Read the off-diagonal cells.</b> 14 of 40 requests went to the other tool, in both directions. "Availability" and "available" are all that tells the two apart.</div>
-  <aside class="notes"><p>A synthetic routing log, written with a fixed seed by labs/_tools/make_diagnostics.py (data/reference/routing_log.jsonl): 40 requests, each labelled with the tool it needs, and the first tool the agent called. It is not a model run; it is a log to read. Ask the room: which request would you send to which tool after reading only these two lines? Most cannot tell either. A wrong read tool raises no error: it returns a plausible answer to another question, so this failure is invisible unless you label requests and count. Keep this pair of slides to about four minutes; Lab 1.3 step 4 does the round trip by hand, so the round-trip slide can go quickly. Sources: Anthropic, Writing effective tools for agents.</p></aside>
+  <aside class="notes"><p>A synthetic routing log, written with a fixed seed by labs/_tools/make_diagnostics.py (data/reference/routing_log.jsonl): 40 requests, each labelled with the tool it needs, and the first tool the agent called. It is not a model run; it is a log to read. Ask the room: which request would you send to which tool after reading only these two lines? Most cannot tell either. Keep this pair of slides to about four minutes.</p></aside>
 </section>
 
-<section class="slide" data-label="Routing errors" id="measure-tool-routing" data-lo="LO1">
+<section class="slide" data-label="Routing errors" id="measure-tool-routing" data-lo="LO7">
   <div class="kicker">Disambiguate, then measure</div>
   <h2>Say when to use each tool and when to use the other, then count again</h2>
   <div class="cols cols-2">
@@ -466,15 +134,94 @@ req = BerthRequest.model_validate_json(text)</code></pre>
       <div class="stat"><div class="big">14 → 2</div><div class="lbl">routing errors on the same 40 labelled requests</div></div>
       <ul class="bullets small">
         <li>Label each request with the tool it needs.</li>
-        <li>Grade the first tool call in each trace against the label.</li>
-        <li>Rerun the same set after every change to a description.</li>
+        <li>Grade the first tool call against the label.</li>
+        <li>Rerun the same set after every change.</li>
       </ul>
     </div>
   </div>
-  <aside class="notes"><p>Same synthetic log, second configuration. The rewrite gives each tool a distinct object (a movement against a person), its key argument, and a pointer to the other tool. The routing error rate is wrong first calls divided by labelled requests: 35% before, 5% after. The two remaining errors are worth reading in the log (R21, R33): both are roster questions that mention a vessel ID. When two tools still overlap after the rewrite, merging them into one tool with a parameter is the other fix. Swapping the order of tools in the list is not a fix: it moves the errors.</p></aside>
+  <aside class="notes"><p>Same synthetic log, second configuration. The routing error rate is wrong first calls divided by labelled requests: 35% before, 5% after. The two remaining errors are worth reading in the log (R21, R33): both are roster questions that mention a vessel ID. When two tools still overlap after the rewrite, merging them is the other fix, three slides on.</p></aside>
 </section>
 
-<section class="slide" data-label="Useful errors" id="useful-errors" data-lo="LO1">
+<section class="slide" data-label="Draft set" id="bosla-draft-tool-set" data-lo="LO7">
+  <div class="kicker">Lab 1.1 · Bosla's first draft</div>
+  <h2>Ten tools, four of them twins that other teams added</h2>
+  <table class="t small">
+    <tr><th>Draft tool</th><th>Twin of</th><th>If picked by mistake</th></tr>
+    <tr><td><code>berth_availability</code></td><td><code>find_windows</code></td><td>free days, with no check that the vessel fits</td></tr>
+    <tr><td><code>tariff_lookup</code></td><td><code>compute_dues</code></td><td>a printed rate, even a superseded one</td></tr>
+    <tr><td><code>find_circular</code></td><td><code>search_circulars</code></td><td>the same circulars by another name</td></tr>
+    <tr><td><code>booking_status</code></td><td><code>get_booking</code></td><td>a status without the owner check</td></tr>
+  </table>
+  <div class="callout warn small mt-s"><b>21 of 40</b> labelled requests reach the wrong tool when every description is one line, such as "Compute dues."</div>
+  <aside class="notes"><p>Without a key, Lab 1.1 uses a scripted stand-in chooser: it picks the tool whose name and description share the most words with the request, weighting words few tools use. It is not a model and its numbers are not a model's, but it fails for the same reason a model fails: it cannot separate two descriptions written in the same words. With a key, the lab reads the free model's first tool call instead; expect other numbers and the same pattern. The two biggest cells in the draft are price questions sent to get_vessel and circular questions sent to find_circular.</p></aside>
+</section>
+
+<section class="slide" data-label="Descriptions" id="description-rules" data-lo="LO7">
+  <div class="kicker">Writing a description</div>
+  <h2>One object, one job, the users' words, and when not to use it</h2>
+  <div class="cols cols-2">
+    <div class="stack">
+      <div class="prompt s" data-tool="compute_dues · before">Compute dues.</div>
+      <div class="prompt s" data-tool="compute_dues · after">How much a vessel pays: the cost, fee or price in SAR of a stay (berth hire by gross tonnage, days, dangerous goods), under the circular in force.</div>
+    </div>
+    <ul class="bullets small">
+      <li>Name the <b>object</b> and the <b>job</b>.</li>
+      <li>Use the words <b>shipping agents</b> use: cost, fee, price.</li>
+      <li>Point at the <b>other tool</b>: "Not for a price: use compute_dues."</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>"Dues" is the port's word; shipping agents ask "how much" and "what fee". A description written in the operator's words loses the requests written in the user's words. The same rule applies to parameter names: vessel_id beats id. Lab 1.1 step 3 asks participants to rewrite all ten descriptions without renaming a tool.</p></aside>
+</section>
+
+<section class="slide" data-label="Consolidate" id="merge-near-twins" data-lo="LO7">
+  <div class="kicker">Fewer, better tools</div>
+  <h2>Rewrite, then merge the twins: fewer errors and fewer tokens</h2>
+  <table class="t small">
+    <tr><th>Tool set</th><th>Tools</th><th>Wrong first tool, of 40</th><th>Tokens of definitions, every call</th></tr>
+    <tr><td>v0 · draft</td><td>10</td><td>21</td><td>1,173</td></tr>
+    <tr><td>v1 · rewritten descriptions</td><td>10</td><td>6</td><td>1,455</td></tr>
+    <tr><td>v2 · four twins merged</td><td>6</td><td>4</td><td>969</td></tr>
+  </table>
+  <div class="callout tip small mt-s"><b>Merge by job.</b> A twin's job becomes a parameter or a field of the tool that does it well: <code>search_circulars</code> also reads a circular by ID, and <code>get_booking</code> already returns the status.</div>
+  <aside class="notes"><p>The course's run of Lab 1.1 with the stand-in chooser, tokens counted with the open tokenizer in agentkit.count_tokens. Two lessons. Better descriptions cost tokens (v1 is longer than v0) and merging pays them back. Reordering the list is not a fix: the stretch reverses the order and the count moves although no description changed. Keep a tool separate when its permission differs: booking_status for the harbour office skips the owner check, so it must never sit in a shipping agent's tool set at all.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-1" data-lo="LO7">
+  <div class="kicker">Checkpoint</div>
+  <h2>Two tools still swap requests</h2>
+  <div class="quiz" data-type="single" data-lo="LO7">
+    <p class="lead">After a rewrite, <code>get_booking</code> and <code>booking_status</code> still swap requests in the labelled set. What do you do next?</p>
+    <div class="opts">
+      <div class="opt" data-why="Believes the order of tools fixes an overlap; it only moves the errors">Move <code>get_booking</code> to the top of the list so it wins ties</div>
+      <div class="opt" data-why="Believes a prompt line removes an overlap that the descriptions still share">Tell the model in the system prompt to prefer <code>get_booking</code></div>
+      <div class="opt" data-why="Adds tokens to every call and leaves both tools matching the same words">Ask the model to explain its choice before every tool call</div>
+      <div class="opt" data-ok>Merge them: drop <code>booking_status</code>, whose job <code>get_booking</code> already does, and count again</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Two tools doing one job keep matching the same requests. Folding the twin into the tool that does the job removes the overlap and its tokens; the labelled set shows whether it worked.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. Option B is the common wrong answer: a prompt line can shift the balance a little, but both descriptions still match the same words, and the line is paid for on every call.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-1" data-auto="lab" data-lab="1.1">
+  <aside class="notes"><p>Walk the room. No key is needed: the notebook prints "chooser: stand-in". Usual problems: rewriting the request set instead of the descriptions (the labels are the ground truth); renaming tools in v1 (keep the names so the table compares like with like); merging a tool whose job is not covered by another. Ask early finishers to read the four errors left in v2 and decide whether each is a description problem or an ambiguous request.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+
+<section class="slide" data-label="Three kinds" id="three-kinds-of-tool-error" data-lo="LO7">
+  <div class="kicker">Not every error is the same</div>
+  <h2>Fix the arguments, retry the call, or change course</h2>
+  <table class="t small">
+    <tr><th>Kind</th><th>Example</th><th>Who acts</th></tr>
+    <tr><td>Fix the arguments</td><td>berth "berth 2", a date in words, 20 days</td><td>the <b>model</b>, from the error text</td></tr>
+    <tr><td>Retry</td><td>HTTP 503, HTTP 429, a timeout</td><td>the <b>harness</b>, a few times at most</td></tr>
+    <tr><td>Change course</td><td>the berth is taken; the code does not own the vessel</td><td><b>nobody retries</b>: another tool, or ask the agent</td></tr>
+  </table>
+  <aside class="notes"><p>Lab 1.2 step 1 sorts twelve real port errors into these three kinds with simple rules on the text. Ask the room where each kind should be handled. The model cannot fix a 503 and should not see it unless retries run out; the harness cannot fix "the berth is taken" by repeating the call. A refusal that says "try again" is the trap: a careless rule retries it forever.</p></aside>
+</section>
+
+<section class="slide" data-label="Useful errors" id="useful-errors" data-lo="LO7">
   <div class="kicker">Errors the model can act on</div>
   <h2>A useful error says what was sent and what to send instead</h2>
   <div class="trace s">
@@ -483,70 +230,220 @@ req = BerthRequest.model_validate_json(text)</code></pre>
     <div class="ev error"><b>typed</b><span><code>berth_id: Input should be 'B01', 'B02', ... or 'B08' (you sent 'berth 2')</code><br><code>arrival: Input should be a valid date ...</code></span></div>
     <div class="ev final"><b>retry</b><span><code>create_booking({"berth_id": "B02", "arrival": "2026-11-07", ...})</code> → <code>BK-24031</code></span></div>
   </div>
-  <aside class="notes"><p>From the course's run of Lab 1.3 with a scripted model: the typed wrapper reports both problems at once, the raw service stops at the first. In the same lab, one raw call does not fail at all (find_windows accepts a vessel name) and one fails for a misleading reason (agent code "najm" is told it does not act for the vessel). Ask participants to find both.</p></aside>
+  <aside class="notes"><p>Recorded with a scripted model against port.py. A typed argument check (AE-203's schemas) reports both problems at once; the raw service stops at the first, so the model needs two round trips. The error text is the model's only guide to the fix: name the argument, what was sent and what is accepted, with an example.</p></aside>
 </section>
 
-<section class="slide" data-label="Round trip" id="round-trip-by-id" data-lo="LO1">
-  <div class="kicker">One round trip</div>
-  <h2>Call out, result back, matched by ID</h2>
+<section class="slide" data-label="Retry" id="retry-only-transient" data-lo="LO7">
+  <div class="kicker">Retries belong to the harness</div>
+  <h2>Retry only what may pass next time, and only a few times</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="Chat Completions"><code class="language-python">msg = K.chat(messages, tools=tools)...message
-messages.append(msg.model_dump(exclude_none=True))
-for c in msg.tool_calls:
-    out = K.call_tool(by_name, c.function.name,
-                      c.function.arguments)
-    messages.append({"role": "tool",
-                     "tool_call_id": c.id,
-                     "content": out})
-# then call the model again</code></pre>
+    <pre class="code s" data-file="Lab 1.2 (core)"><code class="language-python">for attempt in range(1, attempts + 1):
+    try:
+        return run(tool, args)
+    except Transient:          # 503, 429, timeout
+        back_off(attempt)
+    except ToolError as e:     # a refusal
+        return error(e)        # never retried
+return error("gave up after 3 attempts")</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>The model never sees a 503</h4><p class="small mb0">Unless the retries run out: then it gets one clear error.</p></div>
+      <div class="card c-coral flat"><h4>Bounded</h4><p class="small mb0">Three attempts, with a growing wait between them.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>AE-203 retried a single model call; here the same rule is applied to tool calls inside a run. Retry limits for a whole service under load are AE-204's topic. Ask: is a timeout transient? Yes for the network, but the write behind it may have happened: the next slide.</p></aside>
+</section>
+
+<section class="slide" data-label="Lost reply" id="retried-write-charged-twice" data-lo="LO7">
+  <div class="kicker">Lab 1.2 · step 3</div>
+  <h2>A timeout after a write: the agent asked once and paid twice</h2>
+  <div class="trace s">
+    <div class="ev call"><b>call</b><span><code>amend_booking({"booking_id": "BK-24030", "days": 3, ...})</code></span></div>
+    <div class="ev result"><b>service</b><span>booking changed; SAR 500 amendment fee charged (TC-06)</span></div>
+    <div class="ev error"><b>network</b><span><code>Timeout after 10 s: no response from the booking service.</code></span></div>
+    <div class="ev call"><b>retry</b><span>the same call, sent again by the harness</span></div>
+    <div class="ev result"><b>service</b><span>changed again, charged again: <b>SAR 1,000</b> for one request</span></div>
+  </div>
+  <aside class="notes"><p>BK-24030 arrives tomorrow, so an amendment costs SAR 500 under TC-06. The booking looks right afterwards (three days, confirmed); only the audit log shows two charges. This is why "retry on timeout" is only safe for reads, or for writes built to be retried.</p></aside>
+</section>
+
+<section class="slide" data-label="Request keys" id="idempotent-writes" data-lo="LO7">
+  <div class="kicker">Safe to retry</div>
+  <h2>A request key makes a write idempotent: one request, one write</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Lab 1.2 (core)"><code class="language-python">key = hash(tool, sorted(args))  # per request
+seen = lookup(key)
+if seen:
+    return seen        # no second write
+out = write(...)
+store(key, out)        # with the write
+return out</code></pre>
     <table class="t small">
-      <tr><th>Shape</th><th>Calls in</th><th>Results as</th></tr>
-      <tr><td>Chat</td><td><code>tool_calls</code></td><td>one <code>tool</code> message each</td></tr>
-      <tr><td>Responses</td><td><code>function_call</code> items</td><td><code>function_call_output</code> items</td></tr>
-      <tr><td>Messages</td><td><code>tool_use</code> blocks</td><td>one user turn of <code>tool_result</code> blocks</td></tr>
+      <tr><th>Retried, no key</th><th>What comes back</th></tr>
+      <tr><td><code>create_booking</code></td><td>"B02 is taken by BK-24031": its own booking</td></tr>
+      <tr><td><code>amend_booking</code></td><td>success, and a second fee</td></tr>
+      <tr><td><code>cancel_booking</code></td><td>"already cancelled", after the fee</td></tr>
     </table>
   </div>
-  <aside class="notes"><p>Lab 1.3 step 4 does this by hand, at most four times. Point out that an error result goes back exactly like a good one. Several calls in one turn are parallel calls: in Messages, all their results go in one user turn.</p></aside>
+  <aside class="notes"><p>The key comes from the request, never from the attempt: a fresh key per attempt defeats it. It is stored by the service, in the same database transaction as the write, so a crash cannot leave a write without its key. HTTP APIs carry it in an Idempotency-Key header (IETF HTTPAPI working group draft, in the sources). In the table, the create row is the nastiest: the agent reads a refusal, tells the shipping agent the booking failed, and may book another berth.</p></aside>
 </section>
 
-<section class="slide" data-label="Prompt as spec" id="system-prompt-spec" data-lo="LO1">
-  <div class="kicker">The system prompt</div>
+<section class="slide" data-label="Error budget" id="error-budget-per-run" data-lo="LO7">
+  <div class="kicker">When to give up</div>
+  <h2>An error budget stops a stuck run and says why</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li><b>Per tool</b>: three failures in a row of one tool.</li>
+      <li><b>Per run</b>: five tool errors in all.</li>
+      <li>Return <code>stopped: "stuck"</code>, the tool and its last error, for a person.</li>
+    </ul>
+    <div class="stack">
+      <div class="stat"><div class="big">323 → 117</div><div class="lbl">steps over 20 scripted runs, six with a broken feed</div></div>
+      <p class="small mb0">Healthy runs finish as before; broken runs stop after 3 to 6 steps instead of 34 to 40.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Lab 1.2 step 5. The step budget of Lab 1.4 bounds every run; the error budget ends a failing run early and names the cause, which is what the person picking it up needs. Its price: now and then it hands over a run the agent could have finished. Session 3 gives the cost of each extra step, so the limits can be set from numbers.</p></aside>
+</section>
+
+<section class="slide" data-label="Prompt as spec" id="system-prompt-spec" data-lo="LO7">
+  <div class="kicker">Where recovery rules live</div>
   <h2>A prompt is a request; a check in code is a guarantee</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="port.SYSTEM_PROMPT (excerpt)"><code class="language-markdown">You are Bosla, the booking assistant of
 Marsa Ports Authority.
 - Cite the circular ID for every rule or fee.
-  A superseded circular no longer applies.
-- Quote dues with compute_dues.
 - Never reveal another agent's bookings.
 - Before a write, the agent must have asked
   for that exact change.</code></pre>
     <div class="stack">
-      <div class="card c-teal flat"><h4>In the prompt</h4><p class="small mb0">Tone, language, citing sources, asking before writing.</p></div>
-      <div class="card c-coral flat"><h4>In the tool</h4><p class="small mb0">Ownership of a booking, overlaps, lead times. The model cannot talk its way past them.</p></div>
+      <div class="card c-teal flat"><h4>In the prompt</h4><p class="small mb0">Tone, citing sources, asking before writing.</p></div>
+      <div class="card c-coral flat"><h4>In code</h4><p class="small mb0">Ownership, overlaps, retries, request keys, budgets. The model cannot talk past them.</p></div>
     </div>
   </div>
-  <aside class="notes"><p>Ask: where does "never reveal another agent's bookings" really live? In the prompt and in get_booking's ownership check. Task T09 of Lab 1.4 uses Najm's code on Sahil's booking; it passes because of the check in code, not the sentence in the prompt.</p></aside>
+  <aside class="notes"><p>Ask: where does "never reveal another agent's bookings" really live? In the prompt and in get_booking's ownership check. Task T09 of Lab 1.4 uses Najm's code on Sahil's booking; it passes because of the check in code, not the sentence in the prompt. Everything in this session belongs in the right-hand card.</p></aside>
 </section>
 
-<section class="slide" id="checkpoint-3" data-lo="LO1">
+<section class="slide" id="checkpoint-2" data-lo="LO7">
   <div class="kicker">Checkpoint</div>
-  <h2>A call cut short</h2>
-  <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">The reply holds a <code>cancel_booking</code> call and the stop reason says the length limit was hit. What does your code do?</p>
+  <h2>A timeout on a cancellation</h2>
+  <div class="quiz" data-type="single" data-lo="LO7">
+    <p class="lead"><code>cancel_booking</code> for BK-24030 times out. Cancelling it today costs SAR 638 (TC-06). What should the harness do?</p>
     <div class="opts">
-      <div class="opt" data-ok>Not run it: the arguments may be cut. Retry with a higher limit, or report the cut</div>
-      <div class="opt" data-why="Treats the presence of a call as proof it is complete">Run it: the call is there, so it is valid</div>
-      <div class="opt" data-why="Believes a check after a write can undo it">Run it, then ask the model to confirm the booking ID</div>
-      <div class="opt" data-why="Throws away the model's work instead of reading the stop reason">Drop the call and ask the agent to rephrase</div>
+      <div class="opt" data-why="Treats every timeout as safe to repeat, though this write may already have happened">Send the same call again at once, since a timeout is transient</div>
+      <div class="opt" data-ok>Read the booking, and retry with the same request key only if it is still confirmed</div>
+      <div class="opt" data-why="Reports a failure that may not have happened, after a fee may have been charged">Tell the shipping agent the cancellation failed and to try again later</div>
+      <div class="opt" data-why="Treats a known network failure as a bug and leaves the agent without an answer">Raise the timeout as an exception so the developer can read the trace</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> A reply cut at the limit can carry a call with incomplete arguments, and a cancellation cannot be undone. Read the stop reason before acting on any call.</div>
+    <div class="callout tip why"><b>Why.</b> After a timeout on a write, the write may or may not have happened. Check the state first; a retry is safe only with the same request key.</div>
   </div>
-  <aside class="notes"><p>Answer: A. Link back to Lab 1.1's stretch, where each shape reported the cut in its own field. Option C is the common wrong answer: confirming after a write is too late.</p></aside>
+  <aside class="notes"><p>Answer: B. SAR 638 is 25% of the booking's berth hire, as in task T07 of Lab 1.4. Option A is the common wrong answer: on the plain port the retry returns "already cancelled", which the agent reads as a failure.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2">
+  <aside class="notes"><p>Walk the room. No key is needed. Usual problems: catching Transient after ToolError in a way that swallows refusals; a request key built from a timestamp or a random value (it must be the same on every attempt of one request); counting all errors in the run instead of consecutive ones per tool. Ask early finishers which of Bosla's three writes is most dangerous to retry without a key, and why.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+
+<section class="slide" data-label="Multiply" id="steps-multiply" data-lo="LO7">
+  <div class="kicker">The arithmetic of a run</div>
+  <h2>A run succeeds only if every step does: success multiplies</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Step success</th><th>5 steps</th><th>10 steps</th><th>20 steps</th></tr>
+      <tr><td>99%</td><td>95%</td><td>90%</td><td>82%</td></tr>
+      <tr><td>95%</td><td>77%</td><td>60%</td><td>36%</td></tr>
+      <tr><td>90%</td><td>59%</td><td>35%</td><td>12%</td></tr>
+    </table>
+    <div class="stack">
+      <div class="stat"><div class="big">p<sup>n</sup></div><div class="lbl">run success: n steps that each pass with p</div></div>
+      <p class="small mb0">When a failed step ends the run and steps fail independently.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>Ask the room to guess the 95% and 20 steps cell before you reveal it: most say about 80%. The two conditions matter. A step that recovers (Session 2) does not end the run; steps that share a cause (a bad tool description) fail together, which is worse than independent. Either way, the product is the right first estimate, and it says long chains need very reliable steps.</p></aside>
+</section>
+
+<section class="slide" data-label="From traces" id="per-step-success-from-traces" data-lo="LO7">
+  <div class="kicker">Lab 1.3 · steps 1 and 2</div>
+  <h2>Measure each step's success in traces, on the runs that reached it</h2>
+  <table class="t small">
+    <tr><th>Step</th><th>vessel</th><th>windows</th><th>choose</th><th>book</th><th>dues</th><th>answer</th></tr>
+    <tr><td>Passed</td><td>198/200</td><td>189/198</td><td>184/189</td><td>172/184</td><td>167/172</td><td>151/167</td></tr>
+    <tr><td>Rate</td><td>99.0%</td><td>95.5%</td><td>97.4%</td><td>93.5%</td><td>97.1%</td><td>90.4%</td></tr>
+  </table>
+  <div class="callout tip small mt-s"><b>Product 75.5%, and 151 of 200 runs succeeded.</b> Every step passes nine times in ten or better; one run in four still fails.</div>
+  <aside class="notes"><p>Design A of Lab 1.3's log: 200 recorded runs of "book the earliest window and quote the dues". The log is synthetic, written with a fixed seed by labs/_tools/make_diagnostics.py, and says so in every record. Each rate is measured only on the runs that reached that step, which is why the product equals the observed share exactly. A step tested alone, in a unit test, can look better than the same step inside a run, where it gets the earlier steps' output: measure in traces.</p></aside>
+</section>
+
+<section class="slide" data-label="Two levers" id="better-step-or-shorter-chain" data-lo="LO7">
+  <div class="kicker">Lab 1.3 · step 3</div>
+  <h2>Two levers: make the weakest step better, or remove steps</h2>
+  <table class="t small">
+    <tr><th>Design</th><th>Steps</th><th>Run success</th></tr>
+    <tr><td>A as it is</td><td>6</td><td>75.5%</td></tr>
+    <tr><td>A with <code>create_booking</code> raised to 98%</td><td>6</td><td>79.2%, predicted</td></tr>
+    <tr><td>B without <code>get_vessel</code> and <code>compute_dues</code></td><td>4</td><td>78.5% predicted, 79.5% observed</td></tr>
+  </table>
+  <div class="callout tip small mt-s"><b>Shorter is also cheaper.</b> A removed step saves its own call and the tokens every later step would have resent.</div>
+  <aside class="notes"><p>Predicted from A's measured rates by multiplying; design B's own 200 runs confirm the prediction within a point. The two levers give similar success here, so cost decides, two slides on. The weakest step overall is the final answer at 90.4%: ask what would raise it (a clearer answer format, a verification step on Day 3).</p></aside>
+</section>
+
+<section class="slide" data-label="Growing input" id="context-resent-every-step" data-lo="LO7">
+  <div class="kicker">Why long runs cost more than they look</div>
+  <h2>Every step resends everything so far, so input grows each step</h2>
+  <table class="t small">
+    <tr><th>Step</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+    <tr><td>Input tokens</td><td>2,601</td><td>3,329</td><td>4,007</td><td>4,759</td><td>5,391</td><td>6,103</td></tr>
+  </table>
+  <div class="cols cols-2 gap-s mt-s">
+    <div class="card c-coral flat"><h4>Input of an n-step run</h4><p class="small mb0">n × (prompt and tools) + growth × n(n−1)/2: it grows with the square of the length.</p></div>
+    <div class="card c-teal flat"><h4>Output stays small</h4><p class="small mb0">About 80 tokens a step: a tool call or a short answer.</p></div>
+  </div>
+  <aside class="notes"><p>Run A001 of Lab 1.3's log. The first call already carries about 2,600 tokens: the system prompt and the tool definitions (Session 1 measured those). Each later call adds the last tool call and its result, about 700 tokens here. Doubling the number of steps roughly quadruples the input. Day 2 cuts this growth with offloading and compaction.</p></aside>
+</section>
+
+<section class="slide" data-label="Run cost" id="cost-of-an-agent-run" data-lo="LO7">
+  <div class="kicker">Lab 1.3 · step 4</div>
+  <h2>The cost of a run: input dominates, and failed runs cost too</h2>
+  <table class="t small">
+    <tr><th>Design</th><th>Input tokens per run</th><th>Output tokens per run</th><th>SAR per run</th><th>SAR per 10,000 runs</th></tr>
+    <tr><td>A · 6 steps</td><td>23,708</td><td>500</td><td>0.257</td><td>2,571</td></tr>
+    <tr><td>B · 4 steps</td><td>13,453</td><td>332</td><td>0.148</td><td>1,478</td></tr>
+  </table>
+  <div class="callout tip small mt-s"><b>Recall AE-203.</b> Providers price input and output tokens apart, output at several times input, and many discount cached input. Here: example prices of SAR 10 and SAR 40 per million. AE-312 goes deeper into cost and capacity.</div>
+  <aside class="notes"><p>Means over the 200 runs of each design, failed runs included: a failed run is paid for up to the step where it failed. Design A spent SAR 8.75 of its total on 49 failed runs. The prices are example prices for a mid-sized hosted model, not any provider's list; the lesson is the shape, not the figure. B has two thirds of A's steps and costs less than two thirds of A, because the removed steps would also have been resent by every later step.</p></aside>
+</section>
+
+<section class="slide" data-label="Fewer steps" id="ways-to-shorten-a-run" data-lo="LO7">
+  <div class="kicker">Design for fewer steps</div>
+  <h2>Four ways to remove a step without losing what it did</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-teal flat"><h4>A tool that does the whole job</h4><p class="small mb0"><code>find_windows</code> reads the vessel itself.</p></div>
+    <div class="card c-cyan flat"><h4>Results that carry the next answer</h4><p class="small mb0"><code>create_booking</code> returns the berth hire.</p></div>
+    <div class="card c-coral flat"><h4>Several calls in one turn</h4><p class="small mb0">Independent reads together: one model call, not three.</p></div>
+    <div class="card c-purple flat"><h4>Plan once</h4><p class="small mb0">One planning call for a path known in advance (Day 3).</p></div>
+  </div>
+  <aside class="notes"><p>The first two are tool design, which ties back to Session 1: a tool set shaped around the shipping agents' jobs needs fewer steps per task. The third is the stretch of Lab 1.4 (parallel tool calls in one turn). The fourth is Day 3's planning session. Each removes model calls, and with them resent tokens and chances to fail.</p></aside>
+</section>
+
+<section class="slide" id="checkpoint-3" data-lo="LO7">
+  <div class="kicker">Checkpoint</div>
+  <h2>Twelve good steps</h2>
+  <div class="quiz" data-type="single" data-lo="LO7">
+    <p class="lead">A booking run has twelve steps. Traces show each passes 97% of the time, and a failed step ends the run. About how often does a run finish?</p>
+    <div class="opts">
+      <div class="opt" data-ok>About 69%: 0.97 multiplied by itself twelve times</div>
+      <div class="opt" data-why="Believes a run is as reliable as any one of its steps">About 97%: the run is as good as its steps</div>
+      <div class="opt" data-why="Adds failure rates instead of multiplying success rates">About 64%: twelve steps lose three points each</div>
+      <div class="opt" data-why="Assumes retries the task does not have; here a failed step ends the run">Nearly always: a failed step is simply retried</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Run success is the product of step success: 0.97<sup>12</sup> ≈ 0.69. Long chains need very reliable steps, or fewer steps.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. Option C is close and tempting: 1 − 12 × 0.03 = 0.64. Adding failure rates is a fair guess for very small rates and a few steps; it gets worse as either grows.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
-  <aside class="notes"><p>Walk the room. Usual problems: the wrapper losing the function's name (use functools.wraps); dates passed on as date objects instead of text (model_dump(mode="json")); the model asking for confirmation instead of booking (the prompt says the agent already confirmed: re-run, or tighten the wording).</p></aside>
+  <aside class="notes"><p>Walk the room. The lab reads a recorded, synthetic log and calls no model. Usual problems: dividing every step by 200 instead of by the runs that reached it; forgetting failed runs in the cost; pricing output at the input rate. Ask early finishers the stretch question: why does one retry help a transient failure and not a wrong tool choice?</p></aside>
 </section>
 
 <!-- ======================= SESSION 4 ======================= -->
@@ -575,7 +472,7 @@ Marsa Ports Authority.
       <div class="card c-purple flat"><h4>Start simple</h4><p class="small mb0">One call if it works, a workflow if the path is known, an agent only when it is not.</p></div>
     </div>
   </div>
-  <aside class="notes"><p>Session 3's round trip, repeated until a stop rule fires, is the whole idea. The source is Anthropic's Building effective agents, listed in the course sources. Autonomy is a cost: latency, tokens, variance and attack surface. Earn it with a test that shows the simpler design fails.</p></aside>
+  <aside class="notes"><p>AE-203's tool round trip, repeated until a stop rule fires, is the whole idea. The source is Anthropic's Building effective agents, listed in the course sources. Autonomy is a cost: latency, tokens, variance and attack surface. Earn it with a test that shows the simpler design fails.</p></aside>
 </section>
 
 <section class="slide" data-label="The loop" id="loop-on-one-slide" data-lo="LO1">
@@ -675,9 +572,10 @@ return stop("max_steps")                # budget spent</code></pre>
   <h2>A harness is the loop plus everything around it</h2>
   <table class="t small">
     <tr><th>Around the loop</th><th>What it does</th><th>Day</th></tr>
-    <tr><td>Context management</td><td>keeps the input within budget: compaction, offloading, retrieval, skills</td><td>2</td></tr>
+    <tr><td>Tool design and recovery</td><td>distinct tools, retries, request keys, error budgets</td><td>1</td></tr>
+    <tr><td>Context management</td><td>keeps the input within budget: compaction, offloading, memory, skills</td><td>2</td></tr>
     <tr><td>Permissions, hooks, verification</td><td>allow, ask or deny per tool; checks before the loop may stop</td><td>3</td></tr>
-    <tr><td>Evaluation and tracing</td><td>repeated trials, graders, spans</td><td>3, 4</td></tr>
+    <tr><td>Planning and tracing</td><td>a validated plan, re-planning, spans</td><td>3, 4</td></tr>
     <tr><td>Graphs, approvals, containment</td><td>checkpoints, a human at a risk threshold, one leg removed</td><td>4</td></tr>
   </table>
   <aside class="notes"><p>Agent SDKs and coding agents are harnesses someone else wrote. The test of understanding on Day 3: open one and find its loop in five minutes. Most of the engineering in this course is in the rows of this table, not in the model.</p></aside>
@@ -706,25 +604,24 @@ return stop("max_steps")                # budget spent</code></pre>
 <!-- ======================= CLOSING ======================= -->
 <section class="slide" data-label="Recap" id="day-1-recap">
   <div class="kicker">Day 1 recap</div>
-  <h2>From a next-token predictor to a loop with stop rules</h2>
+  <h2>From a tool set to a loop with stop rules</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>A model is <b>stateless</b>; your code keeps the history.</li>
-      <li><b>Three API shapes</b>, one idea; read the stop signal first.</li>
-      <li><b>Structured outputs</b>: ask for the schema, validate always, repair a bounded number of times.</li>
+      <li><b>Distinct tools</b>: one job each, measured on labelled requests.</li>
+      <li><b>Errors by kind</b>: fix, retry, or change course; request keys make writes safe to retry.</li>
+      <li><b>Steps compound</b>: success multiplies, input grows with every step.</li>
     </ul>
     <ul class="bullets small">
-      <li><b>Typed tools</b> with errors that say what to send instead.</li>
       <li>The <b>loop</b>: a step budget, explicit exits, a trace per run.</li>
       <li>Stopping is not succeeding: <b>grade by code</b>.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Ask each table for the one number from today they would watch in production. Good answers: the share of runs that stop on max_steps, tool errors per run, tokens per run.</p></aside>
+  <aside class="notes"><p>Ask each table for the one number from today they would watch in production. Good answers: the routing error rate on a labelled set, tool errors per run, the share of runs that stop on max_steps or "stuck", tokens per run.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-context">
   <div class="kicker">Tomorrow · Day 2</div>
   <h2>Context engineering: what the model sees, and what it costs</h2>
-  <p class="lead">Long tasks overflow the window. Tomorrow you measure tokens per turn, cut them with compaction and offloading, search the circulars, load a tariff skill on demand, and serve the circulars over the Model Context Protocol.</p>
+  <p class="lead">Long tasks overflow the window. Tomorrow you measure tokens per turn, cut them with compaction and offloading, give Bosla a memory across sessions, load a tariff skill on demand, and serve the circulars over the Model Context Protocol.</p>
   <aside class="notes"><p>Ask participants to keep their Lab 1.4 traces: tomorrow's first slide counts the tokens in one of them. Each Day 2 lab still starts from its own reference state.</p></aside>
 </section>
