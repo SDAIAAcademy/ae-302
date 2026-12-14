@@ -112,7 +112,7 @@ Lab 3.1 · 25 min
 
 Run the reference Bosla on ten tasks, remove one harness part, run again, and record from the traces what broke.
 
-[D3_1_harness_teardown.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D3_1_harness_teardown.ipynb)
+[D3_1_harness_teardown.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb)
 
 - [ ] Map the parts, and predict (4 min)
 - [ ] Baseline: the full harness on ten tasks (6 min)
@@ -191,7 +191,7 @@ Lab 3.2 · 25 min
 
 Rebuild Bosla on the OpenAI Agents SDK with a free OpenRouter model, run the same ten tasks, and compare code size, traces and control with the own loop.
 
-[D3_2_agents_sdk.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D3_2_agents_sdk.ipynb)
+[D3_2_agents_sdk.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb)
 
 - [ ] Bosla on the SDK: model, tools, agent (7 min)
 - [ ] The same ten tasks, graded the same way (6 min)
@@ -270,7 +270,7 @@ Lab 3.3 · 25 min
 
 Add a check of each booking against the schedule and the berth rules, and keep the loop going until the check passes or the budget ends.
 
-[D3_3_loop_engineering.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D3_3_loop_engineering.ipynb)
+[D3_3_loop_engineering.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb)
 
 - [ ] The planted problem, by hand (4 min)
 - [ ] Write the check (8 min)
@@ -350,7 +350,7 @@ Lab 3.4 · 25 min
 
 Grade recorded runs of 20 tasks over five trials with code and model graders, compute success in any and every trial, and the cost per completed task.
 
-[D3_4_evals.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D3_4_evals.ipynb)
+[D3_4_evals.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_evals.ipynb)
 
 - [ ] A code grader for recorded runs (6 min)
 - [ ] A model grader for the rubric tasks (6 min)

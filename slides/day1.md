@@ -235,7 +235,7 @@ Lab 1.1 · 25 min
 
 Send one berth-hire question to one free open-weight model through Chat Completions, Responses and Messages, compare what each returns, and measure the Arabic token tax on a circular.
 
-[D1_1_three_shapes.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D1_1_three_shapes.ipynb)
+[D1_1_three_shapes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_three_shapes.ipynb)
 
 - [ ] Chat Completions: one call, read every field (6 min)
 - [ ] Responses: the same question as items (5 min)
@@ -365,7 +365,7 @@ Lab 1.2 · 25 min
 
 Extract shipping agents' berth requests, in English and Arabic, into a validated schema; recover from three malformed replies; measure field accuracy on six requests.
 
-[D1_2_structured_outputs.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D1_2_structured_outputs.ipynb)
+[D1_2_structured_outputs.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_structured_outputs.ipynb)
 
 - [ ] The schema: BerthRequest (5 min)
 - [ ] Ask for it with a JSON Schema response format (5 min)
@@ -565,7 +565,7 @@ Lab 1.3 · 25 min
 
 Write typed argument schemas for the schedule and booking tools, turn bad arguments into errors that say what to send, and watch one round trip recover.
 
-[D1_3_typed_tools.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D1_3_typed_tools.ipynb)
+[D1_3_typed_tools.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_typed_tools.ipynb)
 
 - [ ] Read the schema generated from a plain function (4 min)
 - [ ] Typed argument models (6 min)
@@ -711,7 +711,7 @@ Lab 1.4 · 25 min
 
 Write the loop without AI assistance, with a step budget and stop rules, save a trace per run, and run it on ten port tasks graded by code.
 
-[D1_4_agent_loop.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D1_4_agent_loop.ipynb)
+[D1_4_agent_loop.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb)
 
 - [ ] Write my_loop() with a step budget and a stop rule (8 min)
 - [ ] A trace per run (5 min)

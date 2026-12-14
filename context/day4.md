@@ -119,7 +119,7 @@ Lab 4.1 · 25 min
 
 Rebuild the booking-change flow as a state graph that pauses for the duty harbour master at the TC-06 threshold, resumes after a decision, survives a restart, with a test per path.
 
-[D4_1_booking_graph.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D4_1_booking_graph.ipynb)
+[D4_1_booking_graph.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb)
 
 - [ ] State and the fact-finding node (6 min)
 - [ ] The risk node and the router (6 min)
@@ -182,7 +182,7 @@ Lab 4.2 · 25 min
 
 Split research and drafting between two agents and compare quality and cost with one agent on the same tasks.
 
-[D4_2_multi_agent.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D4_2_multi_agent.ipynb)
+[D4_2_multi_agent.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb)
 
 - [ ] The researcher: read tools, notes out (6 min)
 - [ ] The drafter: notes in, reply out, no tools (5 min)
@@ -265,7 +265,7 @@ Lab 4.3 · 25 min
 
 Plant an instruction in a circular, watch a booking list with contact data leak, then remove one leg until the attack fails, with a logged injection run.
 
-[D4_3_security.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D4_3_security.ipynb)
+[D4_3_security.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb)
 
 - [ ] Map the three legs for every tool (4 min)
 - [ ] The attack: watch the booking list leave (6 min)
@@ -358,7 +358,7 @@ Lab 4.4 · 25 min
 
 Serve Bosla behind an API with tracing, and gate it with a smoke evaluation that passes on the baseline and fails on a seeded regression.
 
-[D4_4_ship_it.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D4_4_ship_it.ipynb)
+[D4_4_ship_it.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_4_ship_it.ipynb)
 
 - [ ] The endpoint: key, budget, a fresh port per session (8 min)
 - [ ] Spans: one per request, one per tool call (7 min)

@@ -33,22 +33,22 @@ Slides: https://sdaiaacademy.github.io/ae-302/slides/day1.md
   - Explain what a language model predicts and why its output varies
   - Call one open-weight model through three API shapes
   - Read stop reasons and token usage in each shape
-  - [Lab 1.1: One model, three API shapes (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D1_1_three_shapes.ipynb)
+  - [Lab 1.1: One model, three API shapes (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_three_shapes.ipynb)
 - **Session 2: Structured outputs**
   - Define a schema whose constraints catch wrong values
   - Request output under a JSON Schema response format
   - Recover from malformed replies with validation and repair
-  - [Lab 1.2: A berth request as a validated object (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D1_2_structured_outputs.ipynb)
+  - [Lab 1.2: A berth request as a validated object (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_structured_outputs.ipynb)
 - **Session 3: Tools**
   - Describe a tool call as a request the application executes
   - Write typed argument schemas for schedule and booking tools
   - Return errors a model can act on
-  - [Lab 1.3: Typed tools with useful errors (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D1_3_typed_tools.ipynb)
+  - [Lab 1.3: Typed tools with useful errors (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_typed_tools.ipynb)
 - **Session 4: The agent loop from scratch**
   - Write an agent loop without a framework or AI assistance
   - Bound it with a step budget and explicit stop rules
   - Grade it on ten tasks from their traces
-  - [Lab 1.4: The agent loop from scratch (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D1_4_agent_loop.ipynb)
+  - [Lab 1.4: The agent loop from scratch (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb)
 
 ### Day 2: Context Engineering
 
@@ -58,22 +58,22 @@ Slides: https://sdaiaacademy.github.io/ae-302/slides/day2.md
   - Measure tokens per turn on a long agent task
   - Offload large tool results to files the agent can page through
   - Compact old turns into notes without losing what the answer needs
-  - [Lab 2.1: Context as a budget (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D2_1_context_budget.ipynb)
+  - [Lab 2.1: Context as a budget (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_1_context_budget.ipynb)
 - **Session 2: Retrieval for agents**
   - Score retrieval on the top hit, not only the top three
   - Build keyword search with Arabic normalisation and a vector search
   - Read from a trace which search tool the agent chose
-  - [Lab 2.2: Keyword and vector search over circulars (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D2_2_retrieval.ipynb)
+  - [Lab 2.2: Keyword and vector search over circulars (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_retrieval.ipynb)
 - **Session 3: Memory, skills and context files**
   - Write a short context file for an agent
   - Package a procedure as a skill with an index line
   - Show staged loading of a skill in a trace
-  - [Lab 2.3: A context file and a tariff skill (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D2_3_context_skills.ipynb)
+  - [Lab 2.3: A context file and a tariff skill (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_3_context_skills.ipynb)
 - **Session 4: Model Context Protocol**
   - Build an MCP server with tools and resources
   - Pass a provided test client in-process and over stdio
   - Connect an agent through capability discovery, with a trace
-  - [Lab 2.4: An MCP server over the circular store (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D2_4_mcp.ipynb)
+  - [Lab 2.4: An MCP server over the circular store (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_4_mcp.ipynb)
 
 ### Day 3: Harness and Loop
 
@@ -83,22 +83,22 @@ Slides: https://sdaiaacademy.github.io/ae-302/slides/day3.md
   - Name the parts of an agent harness and what each protects
   - Remove one part from a working agent and measure the effect
   - Read from paired traces where two runs part ways
-  - [Lab 3.1: Remove one harness part (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D3_1_harness_teardown.ipynb)
+  - [Lab 3.1: Remove one harness part (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb)
 - **Session 2: Agent SDKs and hosted agents**
   - Rebuild an agent on an agent SDK with a free model
   - Grade the SDK agent on the same tasks as the own loop
   - Compare code size, traces and control
-  - [Lab 3.2: An agent SDK against your own loop (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D3_2_agents_sdk.ipynb)
+  - [Lab 3.2: An agent SDK against your own loop (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb)
 - **Session 3: Loop engineering**
   - Write a check of agent actions against the rules
   - Keep the loop running while the check fails, within a budget
   - Compare outcomes with and without verification
-  - [Lab 3.3: Verification inside the loop (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D3_3_loop_engineering.ipynb)
+  - [Lab 3.3: Verification inside the loop (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb)
 - **Session 4: Evaluating agents**
   - Grade agent runs with code and model graders
   - Compute success in any and in every trial
   - Compute cost per completed task
-  - [Lab 3.4: Grading over five trials (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D3_4_evals.ipynb)
+  - [Lab 3.4: Grading over five trials (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_evals.ipynb)
 
 ### Day 4: Graph and Production
 
@@ -108,22 +108,22 @@ Slides: https://sdaiaacademy.github.io/ae-302/slides/day4.md
   - Model a booking flow as a state graph with checkpoints
   - Pause at an approval interrupt and resume after approval or rejection
   - Survive a restart without repeating work
-  - [Lab 4.1: A booking graph with an approval gate (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D4_1_booking_graph.ipynb)
+  - [Lab 4.1: A booking graph with an approval gate (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb)
 - **Session 2: Several agents and agent-to-agent delegation**
   - Split a task between a researcher and a drafter
   - Compare quality and cost of two agents against one
   - Decide when delegation pays
-  - [Lab 4.2: Two agents or one? (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D4_2_multi_agent.ipynb)
+  - [Lab 4.2: Two agents or one? (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb)
 - **Session 3: Securing agents**
   - Map the three legs of an injection risk for every tool
   - Reproduce a seeded prompt injection that leaks Restricted data
   - Contain it by removing one leg, and log the failed attempt
-  - [Lab 4.3: A planted instruction, one leg removed (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D4_3_security.ipynb)
+  - [Lab 4.3: A planted instruction, one leg removed (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb)
 - **Session 4: Production**
   - Serve an agent behind an API with keys and budgets
   - Trace requests and tool calls with spans
   - Gate a release with a smoke evaluation that fails on a seeded regression
-  - [Lab 4.4: Behind an API, traced, gated in CI (25 min)](https://sdaiaacademy.github.io/ae-302/labs/D4_4_ship_it.ipynb)
+  - [Lab 4.4: Behind an API, traced, gated in CI (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_4_ship_it.ipynb)
 
 ### Capstone: Capstone: a research agent and its defence
 
@@ -205,4 +205,4 @@ An individual research agent over the synthetic documents of Marsa Ports Authori
 
 SDAIA Academy · AI Engineering Track · Agentic Systems Engineering: Loops, Context and Harnesses
 
-Course version 2027.2.0 · engine 1.0.0 · built 2026-12-09 · commit b580fd6
+Course version 2027.2.0 · engine 1.0.2 · built 2026-12-14 · commit 4953048

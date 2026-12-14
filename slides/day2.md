@@ -141,7 +141,7 @@ Lab 2.1 · 25 min
 
 Measure tokens per turn on a long task, cut them by offloading tool results to files and by compaction, and build the before-and-after table of tokens, cost and success.
 
-[D2_1_context_budget.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D2_1_context_budget.ipynb)
+[D2_1_context_budget.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_1_context_budget.ipynb)
 
 - [ ] Tokens per turn on the long task (5 min)
 - [ ] Offload big tool results to files (7 min)
@@ -274,7 +274,7 @@ Lab 2.2 · 25 min
 
 Score retrieval on twelve bilingual questions, build BM25 with Arabic normalisation and a character n-gram vector search, give both to the agent as tools and trace which it picks.
 
-[D2_2_retrieval.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D2_2_retrieval.ipynb)
+[D2_2_retrieval.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_retrieval.ipynb)
 
 - [ ] The eval and the baseline (4 min)
 - [ ] BM25 with Arabic normalisation (7 min)
@@ -381,7 +381,7 @@ Lab 2.3 · 25 min
 
 Write the context file into Bosla's prompt, parse two skills into an index, load a skill and its reference file on demand, and show the staged loading in a trace.
 
-[D2_3_context_skills.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D2_3_context_skills.ipynb)
+[D2_3_context_skills.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_3_context_skills.ipynb)
 
 - [ ] The context file in the system prompt (5 min)
 - [ ] Parse the skills and build the index (6 min)
@@ -482,7 +482,7 @@ Lab 2.4 · 25 min
 
 Build an MCP server over the circulars, pass the provided test client, and connect Bosla to it through discovery with a trace of discovery and calls.
 
-[D2_4_mcp.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D2_4_mcp.ipynb)
+[D2_4_mcp.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_4_mcp.ipynb)
 
 - [ ] Read the shape of a server (3 min)
 - [ ] Build the server (8 min)

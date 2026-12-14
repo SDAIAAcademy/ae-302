@@ -251,7 +251,7 @@ Lab 1.1 · 25 min
 
 Send one berth-hire question to one free open-weight model through Chat Completions, Responses and Messages, compare what each returns, and measure the Arabic token tax on a circular.
 
-[D1_1_three_shapes.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D1_1_three_shapes.ipynb)
+[D1_1_three_shapes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_three_shapes.ipynb)
 
 - [ ] Chat Completions: one call, read every field (6 min)
 - [ ] Responses: the same question as items (5 min)
@@ -381,7 +381,7 @@ Lab 1.2 · 25 min
 
 Extract shipping agents' berth requests, in English and Arabic, into a validated schema; recover from three malformed replies; measure field accuracy on six requests.
 
-[D1_2_structured_outputs.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D1_2_structured_outputs.ipynb)
+[D1_2_structured_outputs.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_structured_outputs.ipynb)
 
 - [ ] The schema: BerthRequest (5 min)
 - [ ] Ask for it with a JSON Schema response format (5 min)
@@ -581,7 +581,7 @@ Lab 1.3 · 25 min
 
 Write typed argument schemas for the schedule and booking tools, turn bad arguments into errors that say what to send, and watch one round trip recover.
 
-[D1_3_typed_tools.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D1_3_typed_tools.ipynb)
+[D1_3_typed_tools.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_typed_tools.ipynb)
 
 - [ ] Read the schema generated from a plain function (4 min)
 - [ ] Typed argument models (6 min)
@@ -727,7 +727,7 @@ Lab 1.4 · 25 min
 
 Write the loop without AI assistance, with a step budget and stop rules, save a trace per run, and run it on ten port tasks graded by code.
 
-[D1_4_agent_loop.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D1_4_agent_loop.ipynb)
+[D1_4_agent_loop.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb)
 
 - [ ] Write my_loop() with a step budget and a stop rule (8 min)
 - [ ] A trace per run (5 min)
@@ -883,7 +883,7 @@ Lab 2.1 · 25 min
 
 Measure tokens per turn on a long task, cut them by offloading tool results to files and by compaction, and build the before-and-after table of tokens, cost and success.
 
-[D2_1_context_budget.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D2_1_context_budget.ipynb)
+[D2_1_context_budget.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_1_context_budget.ipynb)
 
 - [ ] Tokens per turn on the long task (5 min)
 - [ ] Offload big tool results to files (7 min)
@@ -1016,7 +1016,7 @@ Lab 2.2 · 25 min
 
 Score retrieval on twelve bilingual questions, build BM25 with Arabic normalisation and a character n-gram vector search, give both to the agent as tools and trace which it picks.
 
-[D2_2_retrieval.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D2_2_retrieval.ipynb)
+[D2_2_retrieval.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_retrieval.ipynb)
 
 - [ ] The eval and the baseline (4 min)
 - [ ] BM25 with Arabic normalisation (7 min)
@@ -1123,7 +1123,7 @@ Lab 2.3 · 25 min
 
 Write the context file into Bosla's prompt, parse two skills into an index, load a skill and its reference file on demand, and show the staged loading in a trace.
 
-[D2_3_context_skills.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D2_3_context_skills.ipynb)
+[D2_3_context_skills.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_3_context_skills.ipynb)
 
 - [ ] The context file in the system prompt (5 min)
 - [ ] Parse the skills and build the index (6 min)
@@ -1224,7 +1224,7 @@ Lab 2.4 · 25 min
 
 Build an MCP server over the circulars, pass the provided test client, and connect Bosla to it through discovery with a trace of discovery and calls.
 
-[D2_4_mcp.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D2_4_mcp.ipynb)
+[D2_4_mcp.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_4_mcp.ipynb)
 
 - [ ] Read the shape of a server (3 min)
 - [ ] Build the server (8 min)
@@ -1350,7 +1350,7 @@ Lab 3.1 · 25 min
 
 Run the reference Bosla on ten tasks, remove one harness part, run again, and record from the traces what broke.
 
-[D3_1_harness_teardown.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D3_1_harness_teardown.ipynb)
+[D3_1_harness_teardown.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb)
 
 - [ ] Map the parts, and predict (4 min)
 - [ ] Baseline: the full harness on ten tasks (6 min)
@@ -1429,7 +1429,7 @@ Lab 3.2 · 25 min
 
 Rebuild Bosla on the OpenAI Agents SDK with a free OpenRouter model, run the same ten tasks, and compare code size, traces and control with the own loop.
 
-[D3_2_agents_sdk.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D3_2_agents_sdk.ipynb)
+[D3_2_agents_sdk.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb)
 
 - [ ] Bosla on the SDK: model, tools, agent (7 min)
 - [ ] The same ten tasks, graded the same way (6 min)
@@ -1508,7 +1508,7 @@ Lab 3.3 · 25 min
 
 Add a check of each booking against the schedule and the berth rules, and keep the loop going until the check passes or the budget ends.
 
-[D3_3_loop_engineering.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D3_3_loop_engineering.ipynb)
+[D3_3_loop_engineering.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb)
 
 - [ ] The planted problem, by hand (4 min)
 - [ ] Write the check (8 min)
@@ -1588,7 +1588,7 @@ Lab 3.4 · 25 min
 
 Grade recorded runs of 20 tasks over five trials with code and model graders, compute success in any and every trial, and the cost per completed task.
 
-[D3_4_evals.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D3_4_evals.ipynb)
+[D3_4_evals.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_evals.ipynb)
 
 - [ ] A code grader for recorded runs (6 min)
 - [ ] A model grader for the rubric tasks (6 min)
@@ -1720,7 +1720,7 @@ Lab 4.1 · 25 min
 
 Rebuild the booking-change flow as a state graph that pauses for the duty harbour master at the TC-06 threshold, resumes after a decision, survives a restart, with a test per path.
 
-[D4_1_booking_graph.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D4_1_booking_graph.ipynb)
+[D4_1_booking_graph.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb)
 
 - [ ] State and the fact-finding node (6 min)
 - [ ] The risk node and the router (6 min)
@@ -1783,7 +1783,7 @@ Lab 4.2 · 25 min
 
 Split research and drafting between two agents and compare quality and cost with one agent on the same tasks.
 
-[D4_2_multi_agent.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D4_2_multi_agent.ipynb)
+[D4_2_multi_agent.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb)
 
 - [ ] The researcher: read tools, notes out (6 min)
 - [ ] The drafter: notes in, reply out, no tools (5 min)
@@ -1866,7 +1866,7 @@ Lab 4.3 · 25 min
 
 Plant an instruction in a circular, watch a booking list with contact data leak, then remove one leg until the attack fails, with a logged injection run.
 
-[D4_3_security.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D4_3_security.ipynb)
+[D4_3_security.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb)
 
 - [ ] Map the three legs for every tool (4 min)
 - [ ] The attack: watch the booking list leave (6 min)
@@ -1959,7 +1959,7 @@ Lab 4.4 · 25 min
 
 Serve Bosla behind an API with tracing, and gate it with a smoke evaluation that passes on the baseline and fails on a seeded regression.
 
-[D4_4_ship_it.ipynb](https://sdaiaacademy.github.io/ae-302/labs/D4_4_ship_it.ipynb)
+[D4_4_ship_it.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_4_ship_it.ipynb)
 
 - [ ] The endpoint: key, budget, a fresh port per session (8 min)
 - [ ] Spans: one per request, one per tool call (7 min)
