@@ -64,7 +64,7 @@ def chunk_circulars(max_chars: int = 900) -> list[dict]:
 
 
 def keyword_search(query: str, k: int = 3) -> list[dict]:
-    """A deliberately simple baseline: rank chunks by shared word prefixes. Lab 2.2 replaces it."""
+    """A deliberately simple baseline: rank chunks by shared word prefixes."""
     words = {w[:5] for w in re.findall(r"\w+", query.lower()) if len(w) > 2}
     scored = [(sum(c["text"].lower().count(w) for w in words), c) for c in chunk_circulars()]
     scored = [t for t in scored if t[0]]

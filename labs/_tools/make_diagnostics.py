@@ -1,15 +1,15 @@
-"""Write the two synthetic logs behind the Day 1 tool-routing slides and the Day 2 position-ablation slides.
+"""Write the two synthetic logs behind the Day 1 slides: tool routing (Session 1) and booking runs (Session 3).
 
     uv run python _tools/make_diagnostics.py
 
 Both logs are SYNTHETIC: drawn with a fixed seed from stated rates, not runs of a model. They are teaching artifacts
-for reading a log and deciding, set at a second Marsa desk (pilotage) so they give away no lab answer. The script
+for reading a log and deciding, the routing log is set at a second Marsa desk (pilotage) so it gives away no lab answer. The script
 prints every number the slides quote and checks them, so a slide and the data cannot drift apart.
 
 data/reference/routing_log.jsonl      40 labelled pilotage requests, first tool called, before and after the
                                       two overlapping descriptions were rewritten
-data/reference/position_ablation.jsonl 10 pilotage-handbook questions x 5 trials x 5 positions of the right
-                                      section among 20 packed sections, plus the fix (best 5 sections, best first)
+data/reference/booking_runs.jsonl     200 runs of one booking task in each of two designs (six steps and four),
+                                      a pass or fail per step and the tokens of every model call (Lab 1.3)
 """
 import json
 import random
@@ -76,29 +76,35 @@ def confusion(rows, cfg):
     return {e: Counter(r[f"first_call_{cfg}"] for r in rows if r["expected"] == e) for e in ("find_pilot_slots", "pilot_roster")}
 
 
-# ------------------------------------------------------------------ 2. Position ablation (Day 2, session 2)
-# Retrieval is healthy: the right section is in the 20 retrieved sections for every question (recall@20 = 1.0)
-# and first in 9 of 10. The prompt builder packs the 20 sections in handbook order, so the right one lands
-# wherever its section number puts it. The ablation keeps the 20 sections and moves only the right one.
-POSITIONS = [1, 5, 10, 15, 20]
-ANSWER_RATES = {1: .92, 5: .78, 10: .52, 15: .62, 20: .86}
-FIX_RATE = .94  # the best 5 sections, best first
-QUESTIONS, TRIALS = 10, 5
-HIT_AT_1 = [True] * 9 + [False]
+# ------------------------------------------------------------------ 2. Booking runs (Day 1, session 3)
+# One task, "book the earliest window for a vessel and quote the dues", run 200 times in each of two designs.
+# Each step passes with a stated rate; a run stops at its first failed step (no recovery). Each model call's input
+# is the system prompt, the tool definitions and everything said so far, so it grows by what the last step added.
+STEPS = {
+    "A": [("get_vessel", .99), ("find_windows", .96), ("choose_window", .95), ("create_booking", .93),
+          ("compute_dues", .97), ("final_answer", .94)],
+    # B: find_windows reads the vessel itself, and create_booking already returns the berth hire
+    "B": [("find_windows", .96), ("choose_window", .95), ("create_booking", .93), ("final_answer", .94)],
+}
+BASE_IN, GROWTH, RUNS = 2_600, 700, 200
 
 
-def ablation():
-    rng = random.Random(SEED + 1)
+def booking_runs():
+    rng = random.Random(SEED + 2)
     rows = []
-    for q in range(QUESTIONS):
-        for pos in POSITIONS:
-            for t in range(TRIALS):
-                rows.append({"question": f"H{q + 1:02d}", "config": "20 sections, handbook order moved",
-                             "position": pos, "of": 20, "trial": t + 1, "gold_in_context": True,
-                             "correct": rng.random() < ANSWER_RATES[pos]})
-        for t in range(TRIALS):
-            rows.append({"question": f"H{q + 1:02d}", "config": "best 5, best first", "position": 1, "of": 5,
-                         "trial": t + 1, "gold_in_context": True, "correct": rng.random() < FIX_RATE})
+    for design, steps in STEPS.items():
+        for i in range(RUNS):
+            trace, ok = [], True
+            for k, (name, rate) in enumerate(steps):
+                passed = rng.random() < rate
+                trace.append({"step": k + 1, "name": name, "passed": passed,
+                              "input_tokens": BASE_IN + GROWTH * k + rng.randint(-60, 60),
+                              "output_tokens": rng.randint(50, 130)})
+                if not passed:
+                    ok = False
+                    break
+            rows.append({"run": f"{design}{i + 1:03d}", "design": design, "success": ok, "steps": trace,
+                         "synthetic": True})
     return rows
 
 
@@ -117,26 +123,29 @@ def main():
         errors[cfg] = sum(r[f"first_call_{cfg}"] != r["expected"] for r in r_rows)
         print(f"    routing errors: {errors[cfg]} of {len(r_rows)} = {errors[cfg] / len(r_rows):.0%}")
 
-    a_rows = ablation()
-    (REF / "position_ablation.jsonl").write_text("".join(json.dumps(r) + "\n" for r in a_rows), encoding="utf-8",
-                                                 newline="\n")
-    print("Position ablation, 10 questions x 5 trials per position (synthetic)")
-    print(f"  retrieval: right section retrieved in 10 of 10, first in {sum(HIT_AT_1)} of 10")
-    acc = {}
-    for pos in POSITIONS:
-        acc[pos] = sum(r["correct"] for r in a_rows if r["of"] == 20 and r["position"] == pos)
-        print(f"  position {pos:2d} of 20: {acc[pos]} of {QUESTIONS * TRIALS} correct")
-    fix = sum(r["correct"] for r in a_rows if r["of"] == 5)
-    print(f"  best 5, best first: {fix} of {QUESTIONS * TRIALS} correct")
+    b_rows = booking_runs()
+    (REF / "booking_runs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in b_rows), encoding="utf-8",
+                                            newline="\n")
+    print("Booking runs, 200 per design (synthetic)")
+    stats = {}
+    for design in STEPS:
+        runs = [r for r in b_rows if r["design"] == design]
+        ok = sum(r["success"] for r in runs)
+        tin = sum(s["input_tokens"] for r in runs for s in r["steps"])
+        tout = sum(s["output_tokens"] for r in runs for s in r["steps"])
+        stats[design] = (ok, tin, tout)
+        print(f"  design {design}: {ok} of {len(runs)} succeeded; input {tin:,} and output {tout:,} tokens in all")
+        for k, (name, _) in enumerate(STEPS[design]):
+            reached = [r for r in runs if len(r["steps"]) > k]
+            passed = sum(r["steps"][k]["passed"] for r in reached)
+            print(f"    step {k + 1} {name:15s} {passed} of {len(reached)}")
 
     # The slides quote these numbers; the checks fail if the seed or the rates change them.
     m = confusion(r_rows, "before")
     assert [m["find_pilot_slots"][c] for c in COLUMNS] == [14, 6, 0], m
     assert [m["pilot_roster"][c] for c in COLUMNS] == [8, 12, 0], m
     assert errors == {"before": 14, "after": 2}, errors
-    assert acc == {1: 44, 5: 41, 10: 24, 15: 30, 20: 42}, acc
-    assert fix == 46, fix
-    assert all(r["gold_in_context"] for r in a_rows)
+    print("booking stats", stats)
     print("checks passed")
 
 

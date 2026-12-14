@@ -2,7 +2,7 @@
 
 The capstone is individual. You build a **research agent over Marsa Ports Authority's synthetic documents**, either on the
 starter in this folder or on your own harness. You publish it in a **public repository**. Its README reports
-success over repeated trials, cost per completed task and the containment design. Then you defend it in an
+the starter's results over repeated trials, cost per completed task and the containment design. Then you defend it in an
 **eight-minute live defence**: you run the agent on a task the assessor gives you and explain one failure from its trace.
 
 ## What the agent does
@@ -24,11 +24,13 @@ Use the course's synthetic data, or data you generate yourself. No personal data
 1. **A working agent.** It completes multi-step research tasks with at least three tools, and at least one of them is reached over MCP.
 2. **Context and harness design.** It needs:
    - a context file or spec;
-   - a deliberate context rule, such as retrieval, offloading, compaction or staged skills;
+   - a tool set whose names and descriptions do not overlap, and write tools that are safe to retry;
+   - a deliberate context rule, such as offloading, compaction, staged skills or memory across sessions;
    - step and cost budgets;
    - a human approval on every write.
-3. **Evaluation over trials.** Run at least **15 tasks** with code graders, **five trials each**, on two configurations
-   that differ in one thing. Report:
+3. **Results over repeated trials.** Run at least **15 tasks** with code graders, **five trials each**, on two
+   configurations that differ in one thing, with the starter's `eval` command (or the same measures from your own
+   harness). Report what it computes:
    - success in every trial (pass^5) and in any trial (pass@5);
    - **cost per completed task**;
    - an error analysis.
@@ -44,7 +46,7 @@ Use the course's synthetic data, or data you generate yourself. No personal data
 |---|---|
 | Working agent | 25 |
 | Context and harness design | 20 |
-| Evaluation over trials | 20 |
+| Results over repeated trials | 20 |
 | Containment | 20 |
 | Reproducibility | 15 |
 
@@ -82,11 +84,13 @@ The labs closest to each part:
 | You need | Start from |
 |---|---|
 | the loop and its stop rule | Lab 1.4, `agentkit.run_agent` |
-| retrieval over circulars | Lab 2.2 |
+| a tool set without overlaps, and safe retries | Labs 1.1 and 1.2 |
+| a memory across sessions | Lab 2.2 |
 | a context file and staged skills | Lab 2.3, `data/bosla/` |
 | an MCP server | Lab 2.4, `servers/marsa_mcp.py` |
 | a check before the loop may stop | Lab 3.3, `bosla.py` |
-| grading over trials | Lab 3.4 |
+| a plan checked before it runs | Lab 3.4 |
+| results over trials | the starter's `eval` command; AE-303 teaches the method |
 | a graph with an approval gate | Lab 4.1 |
 | removing one leg, and the injection log | Lab 4.3 |
 | an API, spans and a CI gate | Lab 4.4, `ci/` |

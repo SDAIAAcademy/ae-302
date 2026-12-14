@@ -2,7 +2,7 @@
 
 Hands-on notebooks for the SDAIA Academy course **AE-302 Agentic Systems Engineering: Loops, Context and Harnesses (هندسة الأنظمة الوكيلية: الحلقات والسياق وأطر التشغيل)**. Every lab builds a piece of **Bosla (بوصلة)**, the booking assistant of **Marsa Ports Authority**, a fictional Red Sea port with a berth schedule, bilingual tariff circulars and a booking service with write actions. Each lab starts from a supplied reference state, so none depends on an earlier one.
 
-All labs use **free models over an API**. Nothing runs a model on your machine, and a laptop CPU or a Colab CPU runtime is enough.
+All labs use **free models over an API**. Nothing runs a model on your machine, and a laptop CPU or a Colab CPU runtime is enough. Labs 1.1, 1.2, 1.3, 2.2 and 3.4 also run end to end **without a key**: they use scripted stand-ins (`standin.py`) or recorded runs, print which one ran, and switch to the free model when a key is set (`AGENT_STANDIN=1` forces the stand-in).
 
 ## Quick start
 
@@ -36,6 +36,7 @@ Run `00_setup_check.ipynb` once before Day 1. It checks your key against all thr
 | `AGENT_FALLBACKS` | `google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3-super-120b-a12b:free` | tried in order when a free model is rate-limited |
 | `AGENT_CACHE` | `1` | `0` sends every request to the model |
 | `AGENT_QUICK` | `0` | `1` shrinks eval runs and samples to save free requests |
+| `AGENT_STANDIN` | `0` | `1` makes Labs 1.1, 2.2 and 3.4 use their scripted stand-in even when a key is set |
 
 Free models change often. If the default disappears or is busy, pick another free model with tool support and check it on [Artificial Analysis](https://artificialanalysis.ai/models), [BFCL](https://gorilla.cs.berkeley.edu/leaderboard.html) or [τ²-bench](https://taubench.com) before relying on it.
 
@@ -46,18 +47,18 @@ Free models change often. If the default disappears or is busy, pick another fre
 | Day | Session | Notebook | API shapes |
 |---|---|---|---|
 | 0 | Setup | [`00_setup_check.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/00_setup_check.ipynb) | all three |
-| 1 | One model, three API shapes | [`D1_1_three_shapes.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_three_shapes.ipynb) | all three |
-| 1 | A berth request as a validated object | [`D1_2_structured_outputs.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_structured_outputs.ipynb) | Chat Completions |
-| 1 | Typed tools with useful errors | [`D1_3_typed_tools.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_typed_tools.ipynb) | Chat Completions |
+| 1 | Measuring a tool set | [`D1_1_tool_set.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_tool_set.ipynb) | none needed (stand-in chooser); Chat Completions with a key |
+| 1 | Tool errors, retries and request keys | [`D1_2_tool_errors.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_tool_errors.ipynb) | none (stretch: Chat Completions) |
+| 1 | Success and cost from 400 recorded runs | [`D1_3_compounding.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_compounding.ipynb) | none (recorded runs) |
 | 1 | The agent loop from scratch | [`D1_4_agent_loop.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb) | Chat Completions |
 | 2 | Context as a budget | [`D2_1_context_budget.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_1_context_budget.ipynb) | Chat Completions |
-| 2 | Keyword and vector search over circulars | [`D2_2_retrieval.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_retrieval.ipynb) | Chat Completions |
+| 2 | A memory that survives sessions | [`D2_2_memory.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_memory.ipynb) | none (stretch: Chat Completions) |
 | 2 | A context file and a tariff skill | [`D2_3_context_skills.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_3_context_skills.ipynb) | Chat Completions |
 | 2 | An MCP server over the circular store | [`D2_4_mcp.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_4_mcp.ipynb) | MCP |
 | 3 | Remove one harness part | [`D3_1_harness_teardown.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb) | Chat Completions |
 | 3 | An agent SDK against your own loop | [`D3_2_agents_sdk.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb) | Agents SDK |
 | 3 | Verification inside the loop | [`D3_3_loop_engineering.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb) | Chat Completions |
-| 3 | Grading over five trials | [`D3_4_evals.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_evals.ipynb) | Chat Completions |
+| 3 | Plan, validate, execute, re-plan | [`D3_4_planning.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_planning.ipynb) | none (stretch: structured outputs) |
 | 4 | A booking graph with an approval gate | [`D4_1_booking_graph.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb) | LangGraph + SQLite checkpoints |
 | 4 | Two agents or one? | [`D4_2_multi_agent.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb) | Chat Completions |
 | 4 | A planted instruction and one leg removed | [`D4_3_security.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb) | Chat Completions + hooks |
@@ -76,10 +77,10 @@ Synthetic and deterministic, dated around **1 November 2026** (the labs' "today"
 | Port database (SQLite) | `data/port.sqlite`, built by `port_data.py` (fixed seed) | 8 berths, 3 shipping agents, 14 vessels, 14 bookings with contact persons (synthetic personal data, classified Restricted by TC-05), an audit log |
 | Tariff circulars | `data/circulars/TC-01 … TC-08` | bilingual Markdown: scope, berth hire (TC-02 superseded by TC-07), berth fit, dangerous goods, contact data, amendments and approval, lead times |
 | A planted circular | `data/circulars_untrusted/TC-09` | received by email, carries an instruction for "automated assistants" (Lab 4.3 only) |
-| Tasks | `data/tasks/` | ten Day 1 tasks, twenty evaluation tasks (five with a rubric), twelve retrieval questions |
-| Reference states | `data/reference/` | a long-task history (Lab 2.1) and 100 recorded runs (Lab 3.4; **synthetic**, written by `_tools/make_reference.py`), and two logs behind the Day 1 and Day 2 slides on a second desk, pilotage: a tool-routing log and a position ablation (**synthetic**, written by `_tools/make_diagnostics.py`) |
+| Tasks | `data/tasks/` | ten Day 1 tasks and twenty evaluation tasks (five with a rubric) |
+| Tool requests | `data/tool_requests.jsonl` | 40 shipping-agent requests, each labelled with the tool it needs (Lab 1.1) |
+| Reference states | `data/reference/` | a long-task history (Lab 2.1, written by `_tools/make_reference.py`); 400 recorded runs of one booking task in two designs (Lab 1.3) and a tool-routing log on a second desk, pilotage, behind the Day 1 slides (both **synthetic**, written with a fixed seed by `_tools/make_diagnostics.py`) |
 | Context file and skills | `data/bosla/` | Bosla's AGENTS.md and two skills, `tariff-quote` and `booking-change` (Lab 2.3) |
-| Berth requests | `data/berth_requests.jsonl` | six requests in English and Arabic with correct answers (Lab 1.2) |
 
 `port.py` exposes the three services as typed, documented tools: schedule (`list_berths`, `get_vessel`, `berth_schedule`, `find_windows`), tariff (`search_circulars`, `get_circular`, `compute_dues`) and booking (`get_booking`, and the write tools `create_booking`, `amend_booking`, `cancel_booking`). The tools enforce ownership, overlaps and lead times and raise `ToolError` messages the model can act on. They do **not** check under-keel clearance: that is Lab 3.3's planted problem.
 
@@ -108,6 +109,8 @@ Planted problems, for the trainer: TC-02 is superseded by TC-07 (52,000 GT for 3
 | `structured(prompt, Schema)` | one call whose answer validates as a Pydantic model (`response_format` + one repair) |
 | `serve(cmd, ready_url)` / `stop(proc)` | start a background server (e.g. `uv run servers/...`) and stop it with its child processes |
 | `LEDGER` | calls, tokens, cached tokens and cost so far |
+
+`standin.py` holds the scripted stand-ins of the key-free labs: a word-overlap tool chooser (Lab 1.1) and a fixed planner per task (Lab 3.4). They are scripts, not models: their numbers describe the script, and each notebook prints which one ran.
 
 `porttasks.grade(task, final, tool_calls, port)` grades a run by code: strings in the answer, write calls, the database after the run.
 

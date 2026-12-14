@@ -155,7 +155,7 @@ K.check(results["with"]["problems"] == [], "with verification, the run ends with
 # ## ✱ Stretch · A model as the checker
 #
 # Replace `check_bookings` with a model call that reads TC-03 and the booking and answers pass or fail with a
-# reason (Day 1's structured outputs). On the planted case, does it agree with your code? Which would you trust?
+# reason (a structured output, as in AE-203). On the planted case, does it agree with your code? Which would you trust?
 
 # %% [markdown]
 # ## Checkpoint
