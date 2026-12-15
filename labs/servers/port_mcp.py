@@ -2,10 +2,10 @@
 # requires-python = ">=3.11"
 # dependencies = ["mcp>=2.3"]
 # ///
-"""The Marsa circular store as an MCP server (Lab 2.4 reference solution).
+"""The circular store of the port authority as an MCP server (Lab 2.4 reference solution).
 
-    uv run servers/marsa_mcp.py                  # stdio: a host launches it as a subprocess
-    uv run servers/marsa_mcp.py --http 8765      # Streamable HTTP on http://127.0.0.1:8765/mcp
+    uv run servers/port_mcp.py                  # stdio: a host launches it as a subprocess
+    uv run servers/port_mcp.py --http 8765      # Streamable HTTP on http://127.0.0.1:8765/mcp
 
 It exposes:
 - tools: search_circulars(query, k) and get_circular(circular_id), read only;
@@ -28,8 +28,8 @@ from mcp.server.mcpserver.exceptions import ResourceNotFoundError, ToolError  # 
 
 
 def build() -> MCPServer:
-    server = MCPServer("marsa-circulars", title="Marsa Ports Authority circulars", version="1.0.0", log_level="WARNING",
-                       instructions="Tariff circulars of Marsa Ports Authority (fictional), English and Arabic. "
+    server = MCPServer("port-circulars", title="Port authority circulars", version="1.0.0", log_level="WARNING",
+                       instructions="Tariff circulars of the port authority (fictional), English and Arabic. "
                                     "A superseded circular no longer applies: check its status.")
     p = port.Port()
 

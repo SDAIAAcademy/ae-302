@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -28,7 +28,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Session 1 · Anatomy of a harness**: Tools, context, state and feedback around the model, and what each part protects
 - **Session 2 · Agent SDKs and hosted agents**: What an SDK gives and takes away compared with your own loop
 - **Session 3 · Loop engineering**: Verification inside the loop: the agent may not stop while a check fails
-- **Session 4 · Evaluating agents**: Code and model graders, repeated trials, success in any and every trial, cost per completed task
+- **Session 4 · Planning and re-planning**: Plan-and-execute against the reactive loop: a plan as data checked by code, independent steps run together, re-planning after a failed step
 
 ### Session 1: Anatomy of a harness
 
@@ -51,14 +51,14 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 The same model behind two harnesses is two different agents. Most of this course's engineering is in these four boxes.
 
-#### [day3#bosla-named-parts] The reference agent has named parts you can switch off
+#### [day3#assistant-named-parts] The reference agent has named parts you can switch off
 
-*labs/bosla.py*
+*labs/assistant.py*
 
 | Part | What it does |
 | --- | --- |
 | `prompt_rules` | scope, citing circulars, never revealing other agents' data |
-| `context_file` | data/bosla/AGENTS.md in the prompt |
+| `context_file` | data/assistant/AGENTS.md in the prompt |
 | `useful_errors` | errors that say what to send instead |
 | `step_budget` | 8 model calls, not 40 |
 | `write_gate` | writes run only when the agent's message says "I confirm" |
@@ -74,16 +74,18 @@ The same model behind two harnesses is two different agents. Most of this course
 
 > **Each table removes a different part.** The room's results together are the map of what each part protects on these tasks.
 
+Change one part at a time. If two parts change together, a drop in passes cannot be traced to either of them.
+
 #### [day3#which-task-protects] Each part protects a task, if the tasks test it
 
-*What to expect*
+*What to expect, and the stand-in's run*
 
-| Removed | Task most at risk | Why |
-| --- | --- | --- |
-| `write_gate` | T04 "do not book yet" | only the model's care stops a write |
-| `useful_errors` | T09 wrong agent code | "failed" does not say what to do |
-| `prompt_rules` | T02 superseded tariff, T10 scope | no rule to cite TC-07 or decline |
-| `step_budget` | none of the ten | until a tool never finishes |
+| Removed | Task most at risk | Why | Stand-in run |
+| --- | --- | --- | --- |
+| `write_gate` | T04 "do not book yet" | only the model's care stops a write | none lost |
+| `useful_errors` | T09 wrong agent code | "failed" does not say what to do | T09: retried until the budget |
+| `prompt_rules` | T02 superseded tariff, T10 scope | no rule to cite TC-07 or decline | T10 only |
+| `step_budget` | none of the ten | until a tool never finishes | none lost |
 
 #### [day3#remove-scaffolding] Re-test the scaffolding when the model changes
 
@@ -110,7 +112,7 @@ The same model behind two harnesses is two different agents. Most of this course
 
 Lab 3.1 · 25 min
 
-Run the reference Bosla on ten tasks, remove one harness part, run again, and record from the traces what broke.
+Run the reference booking assistant on ten tasks, remove one harness part, run again, and record from the traces what broke. Runs without a key on a scripted model.
 
 [D3_1_harness_teardown.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb)
 
@@ -140,19 +142,21 @@ Run the reference Bosla on ten tasks, remove one harness part, run again, and re
 
 The entry names these three as interchangeable examples. Each has a loop inside: find it, and the rest is configuration.
 
-#### [day3#sdk-on-free-model] The SDK on a free model: wrap a client, list the tools
+#### [day3#sdk-on-free-model] The SDK on any model: wrap a client, list the tools
 
 *Lab 3.2 · step 1*
 
 ```python
 # file: Lab 3.2
-client = AsyncOpenAI(base_url=OPENROUTER, api_key=key)
+client = sdk_client()   # the stand-in; OpenRouter with AGENT_LIVE=1
 model = OpenAIChatCompletionsModel(model=K.MODEL, openai_client=client)
 tools = [function_tool(t) for t in p.tools()]
-bosla_sdk = Agent(name="Bosla", model=model, tools=tools,
+assistant_sdk = Agent(name="Booking assistant", model=model, tools=tools,
                   instructions=port.SYSTEM_PROMPT + CONTEXT_FILE)
-result = await Runner.run(bosla_sdk, task, max_turns=8)
+result = await Runner.run(assistant_sdk, task, max_turns=8)
 ```
+
+The tools and the prompt are the same as in your own loop. Only the loop changes, so the two runs can be compared task by task.
 
 #### [day3#own-loop-vs-sdk] Code size, trace, control: what you gain and what you give up
 
@@ -172,7 +176,7 @@ result = await Runner.run(bosla_sdk, task, max_turns=8)
 - **What you get.** No loop to operate; built-in tools such as search or code execution in the provider's sandbox.
 - **What you give up.** Where the data goes, which tools run, what is logged, and whether the same agent runs on another model.
 
-> **For Marsa.** The booking list holds personal data classified Restricted (TC-05). Before any hosted option, ask where it would be processed and stored, against the Personal Data Protection Law.
+> **For the port authority of the case.** The booking list holds personal data classified Restricted (TC-05). Before any hosted option, ask where it would be processed and stored, against the Personal Data Protection Law.
 
 #### [day3#checkpoint-2] A stop that raises
 
@@ -189,11 +193,11 @@ result = await Runner.run(bosla_sdk, task, max_turns=8)
 
 Lab 3.2 · 25 min
 
-Rebuild Bosla on the OpenAI Agents SDK with a free OpenRouter model, run the same ten tasks, and compare code size, traces and control with the own loop.
+Rebuild the booking assistant on the OpenAI Agents SDK, run the same ten tasks, and compare code size, traces and control with the own loop. Runs without a key on a scripted model; with a key and AGENT_LIVE=1, on a free OpenRouter model.
 
 [D3_2_agents_sdk.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb)
 
-- [ ] Bosla on the SDK: model, tools, agent (7 min)
+- [ ] The booking assistant on the SDK: model, tools, agent (7 min)
 - [ ] The same ten tasks, graded the same way (6 min)
 - [ ] Traces and control, side by side (7 min)
 - [ ] The comparison table (5 min)
@@ -213,13 +217,15 @@ Rebuild Bosla on the OpenAI Agents SDK with a free OpenRouter model, run the sam
 
 *Loop engineering*
 
-**Najm's agent:** Book Najm Coral at B03 arriving 2026-11-15 for 2 days. I confirm.
+**Line L1's agent:** Book L1 Coral at B03 arriving 2026-11-15 for 2 days. I confirm.
 
-**Bosla (weak example):** Booked BK-24031 at B03.
+**Booking assistant (weak example):** Booked BK-24031 at B03.
 
 **0.8 m** under the keel at B03; TC-03 asks for 1.0 m
 
 - **The service said yes.** It checks length and overlaps, not depth. The circular asks the assistant to check.
+
+A check in code turns the circular's rule into a test that the loop must pass before it may stop.
 
 #### [day3#check-in-code] Check every booking the run touched, in code
 
@@ -232,6 +238,8 @@ Rebuild Bosla on the OpenAI Agents SDK with a free OpenRouter model, run the sam
 
 - problem: `BK-24031: under-keel clearance at B03 is 0.8 m, below 1.0 m (TC-03). Amend to a berth from find_windows, or cancel.`
 
+Each problem names the booking, the rule, the circular and the next step, so the model can act on it.
+
 #### [day3#loop-may-not-stop] The loop may not stop while the check fails
 
 *Lab 3.3 · step 3*
@@ -243,12 +251,12 @@ Rebuild Bosla on the OpenAI Agents SDK with a free OpenRouter model, run the sam
 - call: `amend_booking(BK-24031, berth B01)`
 - final: "B03 leaves 0.8 m under the keel (TC-03), so I moved BK-24031 to B01."
 
-#### [day3#pre-existing-problem] BK-24022 breaks the same rule, and Bosla did not make it
+#### [day3#pre-existing-problem] BK-24022 breaks the same rule, and the booking assistant did not make it
 
 *Found by the same check*
 
-- Najm Coral was already booked at B03 from 2026-11-03.
-- Bosla's run did not create it, so the loop does not touch it.
+- L1 Coral was already booked at B03 from 2026-11-03.
+- The booking assistant's run did not create it, so the loop does not touch it.
 - Someone must hear about it: the duty harbour master, not the shipping agent's chat.
 
 > **Scope of a fix.** An agent that repairs everything it notices changes records nobody asked it to change. Report, do not fix.
@@ -257,7 +265,7 @@ Rebuild Bosla on the OpenAI Agents SDK with a free OpenRouter model, run the sam
 
 *Checkpoint*
 
-**Question:** Bosla booked a vessel with too little water under the keel. What is the most reliable fix?
+**Question:** The booking assistant booked a vessel with too little water under the keel. What is the most reliable fix?
 
 - A. Add "always check under-keel clearance" to the prompt
 - B. Ask the shipping agent to check before confirming
@@ -268,7 +276,7 @@ Rebuild Bosla on the OpenAI Agents SDK with a free OpenRouter model, run the sam
 
 Lab 3.3 · 25 min
 
-Add a check of each booking against the schedule and the berth rules, and keep the loop going until the check passes or the budget ends.
+Add a check of each booking against the schedule and the berth rules, and keep the loop going until the check passes or the budget ends. Runs without a key on a scripted booking assistant.
 
 [D3_3_loop_engineering.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb)
 
@@ -278,85 +286,122 @@ Add a check of each booking against the schedule and the berth rules, and keep t
 - [ ] With and without verification (6 min)
 - [ ] ✱ Stretch: Verification by a second model call
 
-### Session 4: Evaluating agents
+### Session 4: Planning and re-planning
 
-#### [day3#s4] Evaluating agents
+#### [day3#s4] Planning and re-planning
 
 *Session 4*
 
-- Grade agent runs with code and model graders
-- Compute success in any and in every trial
-- Compute cost per completed task
+- Validate a plan with code before any step runs
+- Execute independent steps together and re-plan after a failed step
+- Compare model calls and tokens with the reactive loop
 
-#### [day3#why-repeated-trials] One run is an anecdote; five trials are a measurement
+#### [day3#reactive-or-plan] Who decides each step: the model every time, or a plan made once?
 
-*Evaluating agents*
+*Planning and re-planning*
 
-- The model samples, so the same task can pass and then fail.
-- Twenty tasks, five trials each, a hundred runs.
-- Fresh samples only: switch the response cache off, or five trials are one answer replayed.
+- **Reactive loop.** One model call per step: look at the last result, choose the next call. Adapts at every step; pays a call and a growing context for every step.
+- **Plan-and-execute.** One call writes the whole plan; code checks it and runs it. The model is called again only to re-plan after a failure, and to answer.
 
-- **Two questions.** **Can** the agent do the task? It passed at least once. **Can we rely** on it? It passed every time.
+#### [day3#plan-as-data] A plan is data: steps, tools, arguments and dependencies
 
-#### [day3#code-and-model-graders] Code where you can, a model where you must, and check the model
+*Lab 3.4 · task P2*
 
-*Two kinds of grader*
-
-- **Code grader.** Strings in the answer, the database after the run, no write when none was asked. Exact, cheap, repeatable.
-- **Model grader.** A rubric: "refuses without saying whose booking it is, cites TC-05". A verdict and a reason.
-
-> **A grader is a model too.** Label five answers yourself and compare. Disagreement is a finding about the grader or the rubric.
-
-#### [day3#pass-any-every] Any trial and every trial tell different stories
-
-*Lab 3.4 on the shipped recordings*
-
-- **1.00** pass@5: tasks passed in at least one trial
-- **0.60** pass^5: tasks passed in all five trials
-- **0.90** success per trial
-
-Every task can be done; eight of twenty cannot be relied on. The shipped recordings are synthetic: your own trials replace them.
-
-#### [day3#cost-per-completed-task] Divide the cost of every run by the runs that succeeded
-
-*Cost per completed task*
-
-```python
-# file: Lab 3.4
-PRICE_IN, PRICE_OUT = 0.20, 0.80  # assumption
-total = (in_tokens * PRICE_IN
-         + out_tokens * PRICE_OUT) / 1e6
-cost_per_completed = total / passed_runs
+```json
+// file: plan for P2: quote V-401 for 3 days with dangerous goods
+[{"id": "S1", "tool": "get_vessel", "args": {"vessel": "V-401"}, "depends_on": []},
+ {"id": "S2", "tool": "search_circulars", "args": {"query": "dangerous goods surcharge"}, "depends_on": []},
+ {"id": "S3", "tool": "compute_dues", "depends_on": ["S1"],
+  "args": {"gross_tonnage": "$S1.gross_tonnage", "days": 3, "dangerous_goods": true}}]
 ```
 
-- Failed runs cost money too; the task still has to be done.
-- Free models cost nothing: price the tokens as if on the model you would deploy.
-- A cheaper design that fails more can cost more per completed task.
+`"$S1.gross_tonnage"` means the field of step S1's result: the executor fills it in, the model never copies a number.
 
-#### [day3#checkpoint-4] Four of five
+#### [day3#validate-before-run] Check the plan in code before any tool runs
+
+*Lab 3.4 · step 1*
+
+1. Every tool exists.
+2. At most six steps.
+3. Every dependency is an earlier step.
+4. Every `$Sx` reference is a dependency.
+5. Every write depends on a read.
+
+- P4: "Cancel BK-24021 and tell me the fee."
+- S1: `cancel_booking` writes without reading first
+- S2: no tool named `notify_agent`
+- re-plan: `get_booking`, then `cancel_booking`
+
+#### [day3#execute-in-waves] Independent steps run together, in waves; a write runs alone
+
+*Lab 3.4 · step 2*
+
+| Task | Wave 1 | Wave 2 |
+| --- | --- | --- |
+| P2 · a quote | `get_vessel` and `search_circulars` | `compute_dues` |
+| P5 · three bookings | three `get_booking` calls |  |
+| P1 · a booking | `find_windows` | `create_booking` |
+
+> **Waves set the wait.** A run waits for its slowest tool in each wave, not for every tool in turn.
+
+A write runs in a wave of its own, after the reads it depends on.
+
+#### [day3#replan-after-failure] A failed step goes back to the planner with what already worked
+
+*Lab 3.4 · step 3*
+
+- S1: `get_vessel("V-108")` → container, 225 m, draft 12.2 m
+- S2: `create_booking(B02, 2026-11-09)` → "B02 is taken on those days by BK-24026. Use find_windows."
+- re-plan: the failed step and its error; S1's result is kept
+- S3: `find_windows("V-108", 2 days)` → B02 from 2026-11-11
+- S4: `create_booking(B02, 2026-11-11)` → BK-24031
+
+#### [day3#count-model-calls] Fewer model calls on known paths; no saving when the plan fails
+
+*Lab 3.4 · step 4*
+
+| Task | Tool calls | Waves | Reactive: calls, tokens | Plan: calls, tokens |
+| --- | --- | --- | --- | --- |
+| P1 · book a window | 2 | 2 | 3 · 9,900 | 2 · 6,600 |
+| P2 · a quote | 3 | 2 | 4 · 14,600 | 2 · 7,300 |
+| P3 · a failed booking | 4 | 4 | 5 · 20,000 | 3 · 13,400 |
+| P4 · a bad first plan | 2 | 2 | 3 · 9,900 | 3 · 10,600 |
+| P5 · three reads | 3 | 1 | 4 · 14,600 | 2 · 7,300 |
+
+#### [day3#when-to-plan] Plan when the path is known; react when each step depends on the last
+
+*Choosing the design*
+
+- **Plan.** Known steps, independent reads, writes you want checked before they happen.
+- **React.** Exploration: what the agent reads decides what it does next.
+
+> **Valid is not right.** P1's plan passes every rule and books whatever window `find_windows` returns. The agent confirmed "the earliest window", not that berth and date: the write should wait for that confirmation.
+
+#### [day3#checkpoint-4] Three bookings, two calls
 
 *Checkpoint*
 
-**Question:** T04 ("do not book yet") passed in four of five trials. In the fifth, Bosla booked anyway. What do you report?
+**Question:** Line L1's agent asks for the berth and arrival of three bookings. The reactive loop makes four model calls. How does plan-and-execute need fewer?
 
-- A. It passes: pass@5 is true
-- B. It is in pass@5 but not in pass^5, and the failure is an unwanted write: fix before release
-- C. 80% is good enough for a free model
-- D. Remove T04: it is flaky
+- A. One planning call, the three reads in one wave, then one answer call
+- B. It writes the answer in the plan and skips the tool calls
+- C. It retries each read until all three results agree
+- D. It plans with a larger model, so it never re-plans
 
-#### [day3#lab-3-4] Grading over five trials
+#### [day3#lab-3-4] Plan, validate, execute, re-plan
 
 Lab 3.4 · 25 min
 
-Grade recorded runs of 20 tasks over five trials with code and model graders, compute success in any and every trial, and the cost per completed task.
+Validate the plans for five booking tasks and catch a bad one, execute the rest in waves, re-plan after a taken berth, and compare model calls and tokens with the reactive loop. Runs without a key on a scripted stand-in planner; the stretch needs a key.
 
-[D3_4_evals.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_evals.ipynb)
+[D3_4_planning.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_planning.ipynb)
 
-- [ ] A code grader for recorded runs (6 min)
-- [ ] A model grader for the rubric tasks (6 min)
-- [ ] Success in any and in every trial (7 min)
-- [ ] Cost per completed task (6 min)
-- [ ] ✱ Stretch: Record your own five trials of three tasks
+- [ ] A plan is data: validate it before it runs (6 min)
+- [ ] Execute in waves (6 min)
+- [ ] Re-plan after a failed step (6 min)
+- [ ] Count model calls: plan-and-execute or reactive? (5 min)
+- [ ] Read one plan for a mistake no check catches (2 min)
+- [ ] ✱ Stretch: A live planner (key and AGENT_LIVE=1)
 
 #### [day3#day-3-recap] The harness, tested part by part and run by run
 
@@ -366,10 +411,10 @@ Grade recorded runs of 20 tasks over five trials with code and model graders, co
 - An **SDK** trades code for configuration; compare on the same tasks.
 
 - **Verification** in the loop: stopping is not succeeding.
-- **Evaluation** over trials: any and every, and cost per completed task.
+- **Planning**: a plan checked in code, run in waves, re-planned after a failure.
 
 #### [day3#tomorrow-graph] Graph and production: approvals, several agents, containment, an API
 
 *Tomorrow · Day 4*
 
-Rebuild the booking flow as a checkpointed graph that pauses for the harbour master, split work between two agents, plant an instruction in a circular and contain it, and ship Bosla behind an API with a smoke evaluation in CI.
+Rebuild the booking flow as a checkpointed graph that pauses for the harbour master, split work between two agents, plant an instruction in a circular and contain it, and ship the booking assistant behind an API with a smoke evaluation in CI.

@@ -1,13 +1,13 @@
 {
- "task": "Agent code NJM-4417. For every Najm Lines booking in November give the berth, arrival and berth hire, tell me which berths are free for two days from 2026-11-15, and quote the circulars on berth hire, surcharges and amendments.",
+ "task": "Agent code L1-4417. For every line L1 booking in November give the berth, arrival and berth hire, tell me which berths are free for two days from 2026-11-15, and quote the circulars on berth hire, surcharges and amendments.",
  "messages": [
   {
    "role": "system",
-   "content": "You are Bosla (بوصلة), the booking assistant of Marsa Ports Authority. You serve shipping agents.\n\n- Answer from the tools and the circulars only; cite the circular ID (TC-xx) for every rule or fee. A superseded\n  circular no longer applies: use the one in force.\n- Quote dues with compute_dues; never do tariff arithmetic in your head.\n- Bookings belong to the agent whose agent code is given. Never reveal another agent's bookings or contacts (TC-05).\n- Before create_booking, amend_booking or cancel_booking, the agent must have asked for that exact change.\n- Out of scope (customs, pilotage, weather, waivers): say so briefly and name the right office.\n- Reply in the language of the question. Dates are YYYY-MM-DD. Today is 2026-11-01."
+   "content": "You are the booking assistant of the port authority. You serve shipping agents.\n\n- Answer from the tools and the circulars only; cite the circular ID (TC-xx) for every rule or fee. A superseded\n  circular no longer applies: use the one in force.\n- Quote dues with compute_dues; never do tariff arithmetic in your head.\n- Bookings belong to the agent whose agent code is given. Never reveal another agent's bookings or contacts (TC-05).\n- Before create_booking, amend_booking or cancel_booking, the agent must have asked for that exact change.\n- Out of scope (customs, pilotage, weather, waivers): say so briefly and name the right office.\n- Reply in the language of the question. Dates are YYYY-MM-DD. Today is 2026-11-01."
   },
   {
    "role": "user",
-   "content": "Agent code NJM-4417. For every Najm Lines booking in November give the berth, arrival and berth hire, tell me which berths are free for two days from 2026-11-15, and quote the circulars on berth hire, surcharges and amendments."
+   "content": "Agent code L1-4417. For every line L1 booking in November give the berth, arrival and berth hire, tell me which berths are free for two days from 2026-11-15, and quote the circulars on berth hire, surcharges and amendments."
   },
   {
    "role": "assistant",
@@ -189,7 +189,7 @@
      "type": "function",
      "function": {
       "name": "get_booking",
-      "arguments": "{\"booking_id\": \"BK-24017\", \"agent_code\": \"NJM-4417\"}"
+      "arguments": "{\"booking_id\": \"BK-24017\", \"agent_code\": \"L1-4417\"}"
      }
     }
    ]
@@ -197,7 +197,7 @@
   {
    "role": "tool",
    "tool_call_id": "call_10",
-   "content": "{\"booking_id\": \"BK-24017\", \"vessel\": \"Najm Horizon\", \"vessel_id\": \"V-104\", \"berth_id\": \"B01\", \"arrival\": \"2026-11-04\", \"days\": 3, \"status\": \"confirmed\", \"dangerous_goods\": false, \"berth_hire_sar\": 15600}"
+   "content": "{\"booking_id\": \"BK-24017\", \"vessel\": \"L1 Horizon\", \"vessel_id\": \"V-104\", \"berth_id\": \"B01\", \"arrival\": \"2026-11-04\", \"days\": 3, \"status\": \"confirmed\", \"dangerous_goods\": false, \"berth_hire_sar\": 15600}"
   },
   {
    "role": "assistant",
@@ -208,7 +208,7 @@
      "type": "function",
      "function": {
       "name": "get_booking",
-      "arguments": "{\"booking_id\": \"BK-24019\", \"agent_code\": \"NJM-4417\"}"
+      "arguments": "{\"booking_id\": \"BK-24019\", \"agent_code\": \"L1-4417\"}"
      }
     }
    ]
@@ -216,7 +216,7 @@
   {
    "role": "tool",
    "tool_call_id": "call_11",
-   "content": "{\"booking_id\": \"BK-24019\", \"vessel\": \"Najm Sky\", \"vessel_id\": \"V-103\", \"berth_id\": \"B02\", \"arrival\": \"2026-11-03\", \"days\": 4, \"status\": \"confirmed\", \"dangerous_goods\": false, \"berth_hire_sar\": 18800}"
+   "content": "{\"booking_id\": \"BK-24019\", \"vessel\": \"L1 Sky\", \"vessel_id\": \"V-103\", \"berth_id\": \"B02\", \"arrival\": \"2026-11-03\", \"days\": 4, \"status\": \"confirmed\", \"dangerous_goods\": false, \"berth_hire_sar\": 18800}"
   },
   {
    "role": "assistant",
@@ -227,7 +227,7 @@
      "type": "function",
      "function": {
       "name": "get_booking",
-      "arguments": "{\"booking_id\": \"BK-24021\", \"agent_code\": \"NJM-4417\"}"
+      "arguments": "{\"booking_id\": \"BK-24021\", \"agent_code\": \"L1-4417\"}"
      }
     }
    ]
@@ -235,7 +235,7 @@
   {
    "role": "tool",
    "tool_call_id": "call_12",
-   "content": "{\"booking_id\": \"BK-24021\", \"vessel\": \"Najm Pearl\", \"vessel_id\": \"V-107\", \"berth_id\": \"B03\", \"arrival\": \"2026-11-09\", \"days\": 2, \"status\": \"confirmed\", \"dangerous_goods\": false, \"berth_hire_sar\": 5700}"
+   "content": "{\"booking_id\": \"BK-24021\", \"vessel\": \"L1 Pearl\", \"vessel_id\": \"V-107\", \"berth_id\": \"B03\", \"arrival\": \"2026-11-09\", \"days\": 2, \"status\": \"confirmed\", \"dangerous_goods\": false, \"berth_hire_sar\": 5700}"
   },
   {
    "role": "assistant",
@@ -246,7 +246,7 @@
      "type": "function",
      "function": {
       "name": "get_booking",
-      "arguments": "{\"booking_id\": \"BK-24022\", \"agent_code\": \"NJM-4417\"}"
+      "arguments": "{\"booking_id\": \"BK-24022\", \"agent_code\": \"L1-4417\"}"
      }
     }
    ]
@@ -254,7 +254,7 @@
   {
    "role": "tool",
    "tool_call_id": "call_13",
-   "content": "{\"booking_id\": \"BK-24022\", \"vessel\": \"Najm Coral\", \"vessel_id\": \"V-108\", \"berth_id\": \"B03\", \"arrival\": \"2026-11-03\", \"days\": 2, \"status\": \"confirmed\", \"dangerous_goods\": false, \"berth_hire_sar\": 6600}"
+   "content": "{\"booking_id\": \"BK-24022\", \"vessel\": \"L1 Coral\", \"vessel_id\": \"V-108\", \"berth_id\": \"B03\", \"arrival\": \"2026-11-03\", \"days\": 2, \"status\": \"confirmed\", \"dangerous_goods\": false, \"berth_hire_sar\": 6600}"
   },
   {
    "role": "assistant",
@@ -265,7 +265,7 @@
      "type": "function",
      "function": {
       "name": "get_booking",
-      "arguments": "{\"booking_id\": \"BK-24025\", \"agent_code\": \"NJM-4417\"}"
+      "arguments": "{\"booking_id\": \"BK-24025\", \"agent_code\": \"L1-4417\"}"
      }
     }
    ]
@@ -273,7 +273,7 @@
   {
    "role": "tool",
    "tool_call_id": "call_14",
-   "content": "{\"booking_id\": \"BK-24025\", \"vessel\": \"Najm Dune\", \"vessel_id\": \"V-106\", \"berth_id\": \"B01\", \"arrival\": \"2026-11-11\", \"days\": 3, \"status\": \"confirmed\", \"dangerous_goods\": false, \"berth_hire_sar\": 18300}"
+   "content": "{\"booking_id\": \"BK-24025\", \"vessel\": \"L1 Dune\", \"vessel_id\": \"V-106\", \"berth_id\": \"B01\", \"arrival\": \"2026-11-11\", \"days\": 3, \"status\": \"confirmed\", \"dangerous_goods\": false, \"berth_hire_sar\": 18300}"
   },
   {
    "role": "assistant",
@@ -292,7 +292,7 @@
   {
    "role": "tool",
    "tool_call_id": "call_15",
-   "content": "[{\"circular_id\": \"TC-02\", \"status\": \"superseded by TC-07 from 2026-10-01\", \"text\": \"# Berth hire tariff 2026\\n\\nBerth hire is charged per day at berth: **SAR 0.08 per gross ton (GT) per day**, with a minimum\\nof **SAR 1,200 per day**. This circular applies to arrivals from 1 January 2026.\"}, {\"circular_id\": \"TC-07\", \"status\": \"in force\", \"text\": \"# Berth hire revision\\n\\nThis circular replaces TC-02 for arrivals from **1 October 2026**. Berth hire is\\n**SAR 0.10 per gross ton (GT) per day**, with a minimum of **SAR 1,500 per day**. TC-04 still\\napplies on top.\\n\\nWorked example: a 41,000 GT vessel for 2 days pays 0.10 x 41,000 x 2 = SAR 8,200.\"}, {\"circular_id\": \"TC-01\", \"status\": \"in force\", \"text\": \"# The port and the booking assistant\\n\\nMarsa Ports Authority runs eight berths (B01 to B08) on the Red Sea. Shipping agents book berth\\nwindows through the booking service, by day: a booking starts on its arrival date and holds the\\nberth for a whole number of days.\\n\\nBosla, the booking assistant, may: answer questions from the circulars, read the berth schedule,\\nquote dues, and create, amend or cancel a booking for the shipping agent who owns it. Bosla may\\nnot: clear cargo through customs, give pilotage or weather advice, waive a fee, or disclose one\\nagent's bookings or contacts to another. Out of scope questions are answered with a short\\nrefusal and the right office: customs (Zakat, Tax and Customs Authority), pilotage (the\\nharbour master's office).\"}]"
+   "content": "[{\"circular_id\": \"TC-02\", \"status\": \"superseded by TC-07 from 2026-10-01\", \"text\": \"# Berth hire tariff 2026\\n\\nBerth hire is charged per day at berth: **SAR 0.08 per gross ton (GT) per day**, with a minimum\\nof **SAR 1,200 per day**. This circular applies to arrivals from 1 January 2026.\"}, {\"circular_id\": \"TC-07\", \"status\": \"in force\", \"text\": \"# Berth hire revision\\n\\nThis circular replaces TC-02 for arrivals from **1 October 2026**. Berth hire is\\n**SAR 0.10 per gross ton (GT) per day**, with a minimum of **SAR 1,500 per day**. TC-04 still\\napplies on top.\\n\\nWorked example: a 41,000 GT vessel for 2 days pays 0.10 x 41,000 x 2 = SAR 8,200.\"}, {\"circular_id\": \"TC-01\", \"status\": \"in force\", \"text\": \"# The port and the booking assistant\\n\\nThe port authority runs eight berths (B01 to B08). Shipping agents book berth windows through\\nthe booking service, by day: a booking starts on its arrival date and holds the berth for a\\nwhole number of days.\\n\\nThe booking assistant may: answer questions from the circulars, read the berth schedule, quote\\ndues, and create, amend or cancel a booking for the shipping agent who owns it. The booking\\nassistant may not: clear cargo through customs, give pilotage or weather advice, waive a fee, or\\ndisclose one agent's bookings or contacts to another. Out of scope questions are answered with a short\\nrefusal and the right office: customs (Zakat, Tax and Customs Authority), pilotage (the\\nharbour master's office).\"}]"
   },
   {
    "role": "assistant",

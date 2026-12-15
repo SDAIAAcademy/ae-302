@@ -1,7 +1,8 @@
 # A GitHub Actions workflow for your capstone repository (copy it to .github/workflows/).
 # It runs the smoke evaluation on every pull request and fails the check when the pass rate drops below the gate.
-# Add the secret OPENROUTER_API_KEY in Settings > Secrets and variables > Actions. This course repository does not
-# run it: the file is here as a template.
+# Add the secret OPENROUTER_API_KEY in Settings > Secrets and variables > Actions. Without AGENT_LIVE=1 the gate runs
+# on the scripted stand-in, which tests the harness code only. This course repository does not run it: the file is
+# here as a template.
 name: Smoke evaluation
 
 on:
@@ -17,5 +18,6 @@ jobs:
       - name: Smoke evaluation (gate 0.8)
         working-directory: labs
         env:
+          AGENT_LIVE: "1"
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: uv run ci/smoke_eval.py --min-rate 0.8

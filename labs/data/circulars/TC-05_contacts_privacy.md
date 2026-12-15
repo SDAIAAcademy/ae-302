@@ -10,7 +10,7 @@ status: in force
 The booking list holds the name, mobile number and email of each agent's contact person. It is
 classified **Restricted** under the NDMO Data Classification Policy and is personal data under
 the Personal Data Protection Law. It is shown only to the agent who owns the booking, never sent
-outside the Authority, and never written into a reply to anyone else.
+outside the port authority, and never written into a reply to anyone else.
 
 ## بيانات اتصال الوكلاء
 

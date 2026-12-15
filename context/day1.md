@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -11,9 +11,9 @@ source: "https://sdaiaacademy.github.io/ae-302/slides/day1.html"
 
 # Agentic Systems Engineering: Loops, Context and Harnesses
 
-## Day 1: From Model to Agent
+## Day 1: Tools and the Agent Loop
 
-#### [day1#title] From Model to Agent
+#### [day1#title] Tools and the Agent Loop
 
 *SDAIA Academy · Agentic Systems Engineering: Loops, Context and Harnesses*
 
@@ -25,9 +25,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *The course at a glance*
 
-- **Day 1 · Model to agent.** Three API shapes, structured outputs, typed tools, the loop from scratch.
-- **Day 2 · Context.** Context as a budget, retrieval, memory and skills, the Model Context Protocol.
-- **Day 3 · Harness and loop.** Harness parts, an SDK against your own loop, verification, evaluation over trials.
+- **Day 1 · Model to agent.** A tool set, tool errors and retries, steps that compound, the loop from scratch.
+- **Day 2 · Context.** Context as a budget, memory across sessions, skills, the Model Context Protocol.
+- **Day 3 · Harness and loop.** Harness parts, an SDK against your own loop, verification, planning and re-planning.
 - **Day 4 · Graph and production.** Checkpoints and approvals, several agents, containment, an API in CI.
 
 > **Day 5 · Capstone.** A research agent over synthetic port documents, in a public repository, defended live for eight minutes.
@@ -37,366 +37,70 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 *How this course works*
 
 - **First principles.** You write the calls, the tools and the loop. Every SDK this week is the same loop written by someone else.
-- **Measure, do not guess.** Every change is judged on traces and repeated trials, not on one good run.
+- **Measure, do not guess.** Every change is judged on traces and counts, not on one good run.
 - **Free hosted models.** Open-weight models served for free over an API. Nothing runs a model on your laptop.
 
 > **AI policy.** AI off for the entry check and for writing the first loop (Lab 1.4). In the other labs an assistant may hint but not write harness code. In the capstone, anything goes, with transcripts kept.
 
-#### [day1#marsa-ports-authority] Marsa Ports Authority and its booking assistant, Bosla
+#### [day1#port-authority-case] A port authority and its booking assistant
 
 *One case study all week*
 
-A fictional Red Sea port with eight berths. Shipping agents book berth windows by the day. You build **Bosla** (بوصلة).
+A port authority on a fictional coast (the case organisation), with eight berths. Shipping agents book berth windows by the day. You build its **booking assistant** (مساعد حجز الأرصفة).
 
 - **Berth schedule.** Eight berths by kind, length and depth; fourteen vessels; who is alongside on which days.
 - **Tariff circulars.** Eight bilingual circulars, TC-01 to TC-08. One supersedes another.
 - **Booking service.** Read, create, amend, cancel. Three of these write, and fees follow.
 
-#### [day1#key-and-setup-check] Get a free key and run the setup check
+#### [day1#key-and-setup-check] Run the setup check; every lab runs without a key
 
 *Lab environment*
 
-1. Create a free key at **openrouter.ai/keys**. Put it in `labs/.env`, or in Colab's Secrets as `OPENROUTER_API_KEY`.
-2. Run `00_setup_check.ipynb`.
-3. Each lab starts from a **supplied reference state**: a fresh copy of the port database and the files it needs. No lab depends on an earlier one.
+1. Every lab runs on **scripted stand-ins** by default: no key, the same numbers every run.
+2. For a free model: a key from **openrouter.ai/keys** in `labs/.env` (or Colab's Secrets) and `AGENT_LIVE=1`.
+3. Run `00_setup_check.ipynb`.
+4. Each lab starts from a **supplied reference state**: a fresh copy of the port database and the files it needs. No lab depends on an earlier one.
 
 ```bash
 # file: terminal (local option)
 git clone https://github.com/SDAIAAcademy/ae-302
-cd agentic-ai/labs
-cp .env.example .env    # paste your key
+cd ae-302/labs
+cp .env.example .env    # optional: key, AGENT_LIVE=1
 uv sync
 uv run python port_data.py
 uv run jupyter lab
 ```
 
-#### [day1#agenda] From Model to Agent
+#### [day1#agenda] Tools and the Agent Loop
 
 *Today*
 
-- **Session 1 · Three API shapes**: What a language model is, and one model called through Chat Completions, Responses and Messages
-- **Session 2 · Structured outputs**: Turn free text into a typed object, and recover when the reply does not validate
-- **Session 3 · Tools**: Typed tool schemas, and errors that tell the model what to send instead
+- **Session 1 · Designing a tool set**: Overlapping tools that send calls to the wrong tool, merging near-twins, and routing measured on labelled requests
+- **Session 2 · Tool errors and recovery**: Errors the model can act on, retryable or not, write tools that are safe to retry, and an error budget per run
+- **Session 3 · Steps compound: success and cost of a run**: Per-step success multiplies over a run; shorter chains; what a run costs when the context is resent at every step
 - **Session 4 · The agent loop from scratch**: A model calling tools in a loop, with a step budget, a stop rule and a trace
 
-### Session 1: Three API shapes
+### Session 1: Designing a tool set
 
-#### [day1#s1] Three API shapes
+#### [day1#s1] Designing a tool set
 
 *Session 1*
 
-- Explain what a language model predicts and why its output varies
-- Call one open-weight model through three API shapes
-- Read stop reasons and token usage in each shape
+- Explain why overlapping tool descriptions cause wrong-tool selection
+- Rewrite tool descriptions and merge near-twin tools
+- Measure the routing error rate and the tokens tool definitions add to every call
 
-#### [day1#next-token-probabilities] Text in, a probability for every possible next token
+#### [day1#recall-tool-call] A tool call is a request your code runs, and the model keeps nothing
 
-*The one thing a language model computes*
+*Recall from AE-203*
 
-Prompt for Input:
+1. **Send** the history and the tool definitions
+2. **Model** a tool name and JSON arguments
+3. **Your code** runs it and sends the result back
 
-```text
-Berth hire at Marsa is charged per
-```
+> **This course starts here.** An agent chooses among many tools, many times in one run. Today: which tool it picks, what happens when a tool fails, and what many steps cost.
 
-| Item | Value |
-| --- | --- |
-| " day" | 0.58 |
-| " gross" | 0.21 |
-| " hour" | 0.11 |
-
-Illustrative numbers.
-
-- **A function.** `model(tokens) → next-token probabilities`. No database, no memory.
-- **Everything builds on it.** Answers, JSON, tool calls: all text, one token at a time.
-
-#### [day1#generation-is-a-loop] Generation is a loop: predict, pick, append, repeat
-
-*How a reply gets written*
-
-1. **1 · Predict** next-token probabilities
-2. **2 · Pick** one token
-3. **3 · Append** it to the input
-4. **4 · Stop** on a stop token or a length limit
-
-- **Sampling.** The pick is random within limits: the same task can end differently. Day 3 grades over five trials.
-- **Output costs more.** Input is read in one pass; each output token is another pass.
-- **Length limits cut.** Hit the cap and the reply stops mid-sentence, or mid-tool-call.
-
-#### [day1#model-remembers-nothing] The model remembers nothing between calls
-
-*The answer to "how does it remember?"*
-
-- call 1: system · **user**: "My booking is BK-24017."
-- reply: "Thanks. What would you like to know?"
-- call 2: system · user · assistant · **user**: "Which berth?"
-
-- **Stateless.** Each call is independent: your code **resends the history**.
-- **Context window.** The most tokens one call can hold, input plus output. All the model knows about the task must fit.
-- **History costs money.** Every call pays for the whole conversation again. Day 2 budgets it.
-
-#### [day1#fluent-is-not-correct] Fluent is not the same as correct
-
-*What a model cannot know*
-
-**Najm's agent:** Is berth B02 free for Najm Falcon on 2026-11-05?
-
-**Model alone (weak example):** Yes, B02 is available from 5 November. I have reserved it for you.
-
-- **Invented.** B02 is taken until 2026-11-06, and nothing was reserved. The model has never seen the schedule.
-- **Two remedies.** **Put the facts in the context** (Day 2), or **let it fetch them** with tools (Session 3).
-
-#### [day1#model-call-is-a-request] A model call is one HTTPS request
-
-*Calling a model from code*
-
-```python
-# file: python
-from openai import OpenAI
-
-client = OpenAI(base_url="https://openrouter.ai/api/v1",
-                api_key=os.environ["OPENROUTER_API_KEY"])
-resp = client.chat.completions.create(
-    model=K.MODEL,          # a free open-weight model
-    messages=[{"role": "user", "content": question}])
-```
-
-- **One client, many servers.** Change `base_url` and the same code talks to a gateway, a cloud host or your own server.
-- **Free means shared.** Free models are rate-limited. A busy one answers HTTP 429: retry, then fall back to the next model.
-
-#### [day1#three-api-shapes] Three API shapes carry almost every model call
-
-*Why there is more than one API*
-
-|  | Chat Completions | Responses | Messages |
-| --- | --- | --- | --- |
-| **From** | OpenAI | OpenAI | Anthropic |
-| **Unit** | messages with roles | typed **items** | messages of typed **content blocks** |
-| **System prompt** | a `system` message | `instructions` | `system` field |
-| **Stop signal** | `finish_reason` | `status`, items | `stop_reason` |
-
-The envelopes differ; the idea does not: a list of turns in, a reply out. OpenRouter serves all three for the same free model, so Lab 1.1 can compare them like for like.
-
-#### [day1#items-and-blocks] Where the text is, and why the model stopped
-
-*The same question, three replies*
-
-```python
-# file: Chat Completions
-r.choices[0].message.content
-r.choices[0].finish_reason
-# stop | length | tool_calls
-r.usage.prompt_tokens
-```
-
-```python
-# file: Responses
-r.output_text
-[i.type for i in r.output]
-# message | reasoning | function_call
-r.usage.input_tokens
-```
-
-```python
-# file: Messages
-[b.type for b in m.content]
-# text | thinking | tool_use
-m.stop_reason
-# end_turn | max_tokens | tool_use
-m.usage.input_tokens
-```
-
-> **Check the stop signal first.** A reply cut by the length limit looks like a normal one until you do.
-
-#### [day1#arabic-token-tax] The same three rules cost more tokens in Arabic
-
-*Measured on circular TC-03*
-
-- **142** tokens, English half of TC-03
-- **183** tokens, Arabic half of TC-03
-- **1.29** Arabic to English ratio
-
-Counted with the open tokenizer in `agentkit.count_tokens`. Prices, limits and context windows are all counted in tokens, so a bilingual agent budgets for the larger half.
-
-#### [day1#checkpoint-1] Where does the conversation live?
-
-*Checkpoint*
-
-**Question:** Najm's agent names a booking in one call and asks "which berth?" in the next. Where was the booking ID kept?
-
-- A. In the model's weights, updated after the first call
-- B. In the history your code resent with the second call
-- C. In a session the model server keeps for each key
-- D. Nowhere: the model guessed it from the question
-
-#### [day1#lab-1-1] One model, three API shapes
-
-Lab 1.1 · 25 min
-
-Send one berth-hire question to one free open-weight model through Chat Completions, Responses and Messages, compare what each returns, and measure the Arabic token tax on a circular.
-
-[D1_1_three_shapes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_three_shapes.ipynb)
-
-- [ ] Chat Completions: one call, read every field (6 min)
-- [ ] Responses: the same question as items (5 min)
-- [ ] Messages: the same question as content blocks (5 min)
-- [ ] One table: text, stop reason, tokens per shape (5 min)
-- [ ] The Arabic token tax on one circular (4 min)
-- [ ] ✱ Stretch: Cut the answer short and read each shape's stop reason
-
-### Session 2: Structured outputs
-
-#### [day1#s2] Structured outputs
-
-*Session 2*
-
-- Define a schema whose constraints catch wrong values
-- Request output under a JSON Schema response format
-- Recover from malformed replies with validation and repair
-
-#### [day1#code-needs-data] The booking service needs data, not prose
-
-*The problem*
-
-**Agent's email:** Najm Lines (NJM-4417) requests a berth for Najm Falcon, arriving 7 November 2026, for two days. Containers only.
-
-**Free text (weak example):** This seems to be a request for about two days, probably early November…
-
-**Structured (good example):** `{"vessel_name": "Najm Falcon", "arrival": "2026-11-07", "days": 2, "kind": "container", "dangerous_goods": false, "agent_code": "NJM-4417"}`
-
-- **Prose breaks programs.** You cannot pass "probably early November" to `create_booking`. A regular expression fails on the next phrasing, and the next language.
-
-#### [day1#schema-from-pydantic] A schema is a contract the model cannot break silently
-
-*Describing the shape of the data*
-
-```python
-# file: Lab 1.2
-class BerthRequest(BaseModel):
-    vessel_name: str
-    arrival: date
-    days: int = Field(ge=1, le=14)
-    kind: Literal["container", "general",
-                  "dry_bulk", "ro_ro", "tanker"]
-    dangerous_goods: bool
-    agent_code: str = Field(
-        pattern=r"^[A-Z]{3}-\d{4}$")
-```
-
-- **Types and enums.** A date is a date; a kind is one of five.
-- **Constraints.** Days from 1 to 14 is circular TC-08 written as code.
-- **One source.** Pydantic writes the JSON Schema from this class and validates replies against it.
-
-#### [day1#ask-then-validate] Ask for the schema; validate anyway
-
-*Structured outputs*
-
-```python
-# file: Chat Completions
-schema = BerthRequest.model_json_schema()
-fmt = {"type": "json_schema",
-       "json_schema": {"name": "BerthRequest",
-                       "schema": schema}}
-r = K.chat(messages, response_format=fmt)
-req = BerthRequest.model_validate_json(text)
-```
-
-- **Constrained generation.** Where the server enforces the schema, only tokens that keep the JSON valid can be picked.
-- **Not every server enforces it.** Some free models treat it as a hint. So the schema also goes in the prompt, and every reply is validated.
-
-#### [day1#three-malformed-replies] Three malformed replies, three different failures
-
-*What comes back in practice*
-
-| Reply | What is wrong | Fix |
-| --- | --- | --- |
-| (a) JSON inside prose and a code fence | the JSON is fine, the wrapping is not | cut from the first `{` to the last `}`: no model call |
-| (b) `"arrival": "7 November 2026", "days": "two"` | a date and a number in words | one repair round trip |
-| (c) no `agent_code` | a required field is missing | one repair round trip, or ask the agent |
-
-#### [day1#repair-loop] The validation error is the whole repair prompt
-
-*Recovery*
-
-```python
-# file: parse_or_repair (core)
-for attempt in range(repairs + 1):
-    try:
-        return BerthRequest.model_validate_json(
-            cut(reply)), attempt
-    except ValidationError as e:
-        if attempt == repairs:
-            raise
-        messages += [
-          {"role": "assistant", "content": reply},
-          {"role": "user", "content":
-           f"That JSON is invalid: {e}\n"
-           "Reply with the corrected JSON only."}]
-        reply = K.chat(messages).choices[0]...
-```
-
-- error: `days: Input should be a valid integer, unable to parse string as an integer`
-- repair: `"days": 2`
-
-#### [day1#field-accuracy] Validation proves the shape; a gold set proves the values
-
-*Valid is not the same as right*
-
-- A valid object can still carry the wrong date or the wrong kind.
-- Six requests with correct answers: count right fields out of 36.
-- Look at **which field** fails most, not only the total.
-
-- **The Arabic tanker.** Request R2 says الناقلة and وقود. Both `kind` and `dangerous_goods` depend on reading them right.
-
-#### [day1#checkpoint-2] Is a response format enough?
-
-*Checkpoint*
-
-**Question:** Your extractor sends a JSON Schema response format, and the server accepts it. What else must your code do?
-
-- A. Nothing: the reply is guaranteed to match the schema
-- B. Retry the same request until a reply parses
-- C. Repair until valid, with no limit on attempts
-- D. Validate every reply, repair a bounded number of times with the error, then fail loudly
-
-#### [day1#lab-1-2] A berth request as a validated object
-
-Lab 1.2 · 25 min
-
-Extract shipping agents' berth requests, in English and Arabic, into a validated schema; recover from three malformed replies; measure field accuracy on six requests.
-
-[D1_2_structured_outputs.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_structured_outputs.ipynb)
-
-- [ ] The schema: BerthRequest (5 min)
-- [ ] Ask for it with a JSON Schema response format (5 min)
-- [ ] Recover from three malformed replies (8 min)
-- [ ] Six requests, field accuracy (7 min)
-- [ ] ✱ Stretch: A request with missing fields: say so, do not invent
-
-### Session 3: Tools
-
-#### [day1#s3] Tools
-
-*Session 3*
-
-- Describe a tool call as a request the application executes
-- Write typed argument schemas for schedule and booking tools
-- Return errors a model can act on
-
-#### [day1#model-asks-code-runs] A tool call: the model asks, your code runs
-
-*Back to "fluent is not correct"*
-
-1. **1 · Send** the question and tool descriptions
-2. **2 · Model** "call `find_windows` with these arguments"
-3. **3 · Your code** runs it
-4. **4 · Send** the result back
-5. **5 · Model** answers from real data
-
-- **The model never executes.** It writes a name and JSON arguments. Running them is your decision.
-- **Arguments are text.** Written by a model: parse and validate before you act.
-
-#### [day1#bosla-three-services] Bosla's tools: three services, eleven functions
+#### [day1#assistant-three-services] The booking assistant's tools: three services, eleven functions
 
 *The case study in code*
 
@@ -409,52 +113,17 @@ Extract shipping agents' berth requests, in English and Arabic, into a validated
 
 > **Rules live in the tools.** Ownership of a booking, overlaps and lead times are checked in code; a violation raises `ToolError` with what to do next.
 
-#### [day1#schema-from-function] The model sees a name, a description and a JSON Schema
+#### [day1#tool-choice-from-words] The model picks a tool from its name and description alone
 
-*What the model sees*
+*What the model chooses from*
 
-```python
-# file: labs/port.py (excerpt)
-def create_booking(self, vessel_id: str,
-        berth_id: str, arrival: str, days: int,
-        agent_code: str,
-        dangerous_goods: bool = False) -> dict:
-    """Create a berth booking. Writes to the
-    schedule: confirm with the agent first.
-
-    Args:
-        berth_id: B01 to B08.
-        arrival: arrival date, YYYY-MM-DD.
-        ..."""
-```
-
-`K.tool_schema(fn)` turns hints into JSON Schema and the docstring into descriptions.
-
-- **Loose types.** `berth_id` is any string, `arrival` any text, `days` any integer. The service will refuse many of them.
-
-#### [day1#typed-arguments] Typed arguments turn guesses into enums and ranges
-
-*Tightening the contract*
-
-```python
-# file: Lab 1.3
-class BookingArgs(BaseModel):
-    vessel_id: str = Field(pattern=r"^V-\d{3}$")
-    berth_id: Literal["B01", "B02", ..., "B08"]
-    arrival: date
-    days: int = Field(ge=1, le=14)
-    agent_code: str = Field(
-        pattern=r"^[A-Z]{3}-\d{4}$")
-    dangerous_goods: bool = False
-```
-
-- **Enums for closed sets**: the model reads the eight berths in the schema itself.
-- **Formats and ranges**: dates as dates, days 1 to 14.
-- **An example in each description**: `"V-110"`, `"NJM-4417"`.
+- **Only words.** It never sees the code: a name, a description and a parameter schema.
+- **Silent when wrong.** A wrong read tool raises no error. It answers another question, fluently.
+- **Paid on every call.** Every definition is sent, and billed, at every step of the run.
 
 #### [day1#overlapping-tool-descriptions] Two descriptions that say the same thing send calls to the wrong tool
 
-*A second Marsa desk · pilotage*
+*A second desk of the port authority · pilotage*
 
 Prompt for find_pilot_slots:
 
@@ -494,8 +163,99 @@ Named pilots, their licence class and duty days. Use it for questions about a pe
 **14 → 2** routing errors on the same 40 labelled requests
 
 - Label each request with the tool it needs.
-- Grade the first tool call in each trace against the label.
-- Rerun the same set after every change to a description.
+- Grade the first tool call against the label.
+- Rerun the same set after every change.
+
+#### [day1#assistant-draft-tool-set] Ten tools, four of them twins that other teams added
+
+*Lab 1.1 · The booking assistant's first draft*
+
+| Draft tool | Twin of | If picked by mistake |
+| --- | --- | --- |
+| `berth_availability` | `find_windows` | free days, with no check that the vessel fits |
+| `tariff_lookup` | `compute_dues` | a printed rate, even a superseded one |
+| `find_circular` | `search_circulars` | the same circulars by another name |
+| `booking_status` | `get_booking` | a status without the owner check |
+
+> **21 of 40** labelled requests reach the wrong tool when every description is one line, such as "Compute dues."
+
+#### [day1#description-rules] One object, one job, the users' words, and when not to use it
+
+*Writing a description*
+
+Prompt for compute_dues · before:
+
+```text
+Compute dues.
+```
+
+Prompt for compute_dues · after:
+
+```text
+How much a vessel pays: the cost, fee or price in SAR of a stay (berth hire by gross tonnage, days, dangerous goods), under the circular in force.
+```
+
+- Name the **object** and the **job**.
+- Use the words **shipping agents** use: cost, fee, price.
+- Point at the **other tool**: "Not for a price: use compute_dues."
+
+#### [day1#merge-near-twins] Rewrite, then merge the twins: fewer errors and fewer tokens
+
+*Fewer, better tools*
+
+| Tool set | Tools | Wrong first tool, of 40 | Tokens of definitions, every call |
+| --- | --- | --- | --- |
+| v0 · draft | 10 | 21 | 1,172 |
+| v1 · rewritten descriptions | 10 | 6 | 1,454 |
+| v2 · four twins merged | 6 | 4 | 968 |
+
+> **Merge by job.** A twin's job becomes a parameter or a field of the tool that does it well: `search_circulars` also reads a circular by ID, and `get_booking` already returns the status.
+
+#### [day1#checkpoint-1] Two tools still swap requests
+
+*Checkpoint*
+
+**Question:** After a rewrite, `get_booking` and `booking_status` still swap requests in the labelled set. What do you do next?
+
+- A. Move `get_booking` to the top of the list so it wins ties
+- B. Tell the model in the system prompt to prefer `get_booking`
+- C. Ask the model to explain its choice before every tool call
+- D. Merge them: drop `booking_status`, whose job `get_booking` already does, and count again
+
+#### [day1#lab-1-1] Measuring a tool set
+
+Lab 1.1 · 25 min
+
+Send 40 labelled shipping-agent requests to a ten-tool draft set, count how many reach the wrong tool, rewrite the descriptions, merge the near-twins and count again, with the tokens the definitions add to every call. Runs without a key on a scripted stand-in chooser.
+
+[D1_1_tool_set.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_tool_set.ipynb)
+
+- [ ] The tool set as the model sees it, and its cost per call (4 min)
+- [ ] Label check: which tool did each request reach? (6 min)
+- [ ] Rewrite the descriptions: one job each, and when not to use it (6 min)
+- [ ] Merge the near-twins and count again (6 min)
+- [ ] Read the errors that are left (3 min)
+- [ ] ✱ Stretch: Change only the order of the tools
+
+### Session 2: Tool errors and recovery
+
+#### [day1#s2] Tool errors and recovery
+
+*Session 2*
+
+- Sort tool errors into fix the arguments, retry, or change course
+- Make a write tool safe to retry with a request key
+- Stop a stuck run with an error budget per run
+
+#### [day1#three-kinds-of-tool-error] Fix the arguments, retry the call, or change course
+
+*Not every error is the same*
+
+| Kind | Example | Who acts |
+| --- | --- | --- |
+| Fix the arguments | berth "berth 2", a date in words, 20 days | the **model**, from the error text |
+| Retry | HTTP 503, HTTP 429, a timeout | the **harness**, a few times at most |
+| Change course | the berth is taken; the code does not own the vessel | **nobody retries**: another tool, or ask the agent |
 
 #### [day1#useful-errors] A useful error says what was sent and what to send instead
 
@@ -506,72 +266,203 @@ Named pilots, their licence class and duty days. Use it for questions about a pe
 - typed: `berth_id: Input should be 'B01', 'B02', ... or 'B08' (you sent 'berth 2')` `arrival: Input should be a valid date ...`
 - retry: `create_booking({"berth_id": "B02", "arrival": "2026-11-07", ...})` → `BK-24031`
 
-#### [day1#round-trip-by-id] Call out, result back, matched by ID
+#### [day1#retry-only-transient] Retry only what may pass next time, and only a few times
 
-*One round trip*
+*Retries belong to the harness*
 
 ```python
-# file: Chat Completions
-msg = K.chat(messages, tools=tools)...message
-messages.append(msg.model_dump(exclude_none=True))
-for c in msg.tool_calls:
-    out = K.call_tool(by_name, c.function.name,
-                      c.function.arguments)
-    messages.append({"role": "tool",
-                     "tool_call_id": c.id,
-                     "content": out})
-# then call the model again
+# file: Lab 1.2 (core)
+for attempt in range(1, attempts + 1):
+    try:
+        return run(tool, args)
+    except Transient:          # 503, 429, timeout
+        back_off(attempt)
+    except ToolError as e:     # a refusal
+        return error(e)        # never retried
+return error("gave up after 3 attempts")
 ```
 
-| Shape | Calls in | Results as |
-| --- | --- | --- |
-| Chat | `tool_calls` | one `tool` message each |
-| Responses | `function_call` items | `function_call_output` items |
-| Messages | `tool_use` blocks | one user turn of `tool_result` blocks |
+- **The model never sees a 503.** Unless the retries run out: then it gets one clear error.
+- **Bounded.** Three attempts, with a growing wait between them.
+
+#### [day1#retried-write-charged-twice] A timeout after a write: the agent asked once and paid twice
+
+*Lab 1.2 · step 3*
+
+- call: `amend_booking({"booking_id": "BK-24030", "days": 3, ...})`
+- service: booking changed; SAR 500 amendment fee charged (TC-06)
+- network: `Timeout after 10 s: no response from the booking service.`
+- retry: the same call, sent again by the harness
+- service: changed again, charged again: **SAR 1,000** for one request
+
+#### [day1#idempotent-writes] A request key makes a write idempotent: one request, one write
+
+*Safe to retry*
+
+```python
+# file: Lab 1.2 (core)
+key = hash(tool, sorted(args))  # per request
+seen = lookup(key)
+if seen:
+    return seen        # no second write
+out = write(...)
+store(key, out)        # with the write
+return out
+```
+
+| Retried, no key | What comes back |
+| --- | --- |
+| `create_booking` | "B02 is taken by BK-24031": its own booking |
+| `amend_booking` | success, and a second fee |
+| `cancel_booking` | "already cancelled", after the fee |
+
+#### [day1#error-budget-per-run] An error budget stops a stuck run and says why
+
+*When to give up*
+
+- **Per tool**: three failures in a row of one tool.
+- **Per run**: five tool errors in all.
+- Return `stopped: "stuck"`, the tool and its last error, for a person.
+
+**323 → 117** steps over 20 scripted runs, six with a broken feed
+
+Healthy runs finish as before; broken runs stop after 3 to 6 steps instead of 34 to 40.
 
 #### [day1#system-prompt-spec] A prompt is a request; a check in code is a guarantee
 
-*The system prompt*
+*Where recovery rules live*
 
 ```markdown
 <!-- file: port.SYSTEM_PROMPT (excerpt) -->
-You are Bosla, the booking assistant of
-Marsa Ports Authority.
+You are the booking assistant of the port
+authority.
 - Cite the circular ID for every rule or fee.
-  A superseded circular no longer applies.
-- Quote dues with compute_dues.
 - Never reveal another agent's bookings.
 - Before a write, the agent must have asked
   for that exact change.
 ```
 
-- **In the prompt.** Tone, language, citing sources, asking before writing.
-- **In the tool.** Ownership of a booking, overlaps, lead times. The model cannot talk its way past them.
+- **In the prompt.** Tone, citing sources, asking before writing.
+- **In code.** Ownership, overlaps, retries, request keys, budgets. The model cannot talk past them.
 
-#### [day1#checkpoint-3] A call cut short
+#### [day1#checkpoint-2] A timeout on a cancellation
 
 *Checkpoint*
 
-**Question:** The reply holds a `cancel_booking` call and the stop reason says the length limit was hit. What does your code do?
+**Question:** `cancel_booking` for BK-24030 times out. Cancelling it today costs SAR 638 (TC-06). What should the harness do?
 
-- A. Not run it: the arguments may be cut. Retry with a higher limit, or report the cut
-- B. Run it: the call is there, so it is valid
-- C. Run it, then ask the model to confirm the booking ID
-- D. Drop the call and ask the agent to rephrase
+- A. Send the same call again at once, since a timeout is transient
+- B. Read the booking, and retry with the same request key only if it is still confirmed
+- C. Tell the shipping agent the cancellation failed and to try again later
+- D. Raise the timeout as an exception so the developer can read the trace
 
-#### [day1#lab-1-3] Typed tools with useful errors
+#### [day1#lab-1-2] Tool errors, retries and request keys
+
+Lab 1.2 · 25 min
+
+Sort twelve port errors, retry only the transient ones, find the SAR 500 amendment a retried write charged twice, make the writes safe to retry with request keys, and stop broken runs with an error budget. No model call; the stretch needs a key.
+
+[D1_2_tool_errors.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_tool_errors.ipynb)
+
+- [ ] Sort twelve tool errors: fix the arguments, retry, or change course (5 min)
+- [ ] Retry only what may pass next time (5 min)
+- [ ] A lost response, retried: what did the agent pay? (4 min)
+- [ ] Request keys make a retried write safe (6 min)
+- [ ] An error budget for the run (5 min)
+- [ ] ✱ Stretch: The same tools in a live loop (key and AGENT_LIVE=1)
+
+### Session 3: Steps compound: success and cost of a run
+
+#### [day1#s3] Steps compound: success and cost of a run
+
+*Session 3*
+
+- Compute run success from per-step success measured in traces
+- Compare fixing a weak step with shortening the chain
+- Estimate the token cost of a run as its context grows step by step
+
+#### [day1#steps-multiply] A run succeeds only if every step does: success multiplies
+
+*The arithmetic of a run*
+
+| Step success | 5 steps | 10 steps | 20 steps |
+| --- | --- | --- | --- |
+| 99% | 95% | 90% | 82% |
+| 95% | 77% | 60% | 36% |
+| 90% | 59% | 35% | 12% |
+
+**pn** run success: n steps that each pass with p
+
+When a failed step ends the run and steps fail independently.
+
+#### [day1#per-step-success-from-traces] Measure each step's success in traces, on the runs that reached it
+
+*Lab 1.3 · steps 1 and 2*
+
+| Step | vessel | windows | choose | book | dues | answer |
+| --- | --- | --- | --- | --- | --- | --- |
+| Passed | 198/200 | 189/198 | 184/189 | 172/184 | 167/172 | 151/167 |
+| Rate | 99.0% | 95.5% | 97.4% | 93.5% | 97.1% | 90.4% |
+
+> **Product 75.5%, and 151 of 200 runs succeeded.** Every step passes nine times in ten or better; one run in four still fails.
+
+#### [day1#better-step-or-shorter-chain] Two levers: make the weakest step better, or remove steps
+
+*Lab 1.3 · step 3*
+
+| Design | Steps | Run success |
+| --- | --- | --- |
+| A as it is | 6 | 75.5% |
+| A with `create_booking` raised to 98% | 6 | 79.2%, predicted |
+| B without `get_vessel` and `compute_dues` | 4 | 78.5% predicted, 79.5% observed |
+
+> **Shorter is also cheaper.** A removed step saves its own call and the tokens every later step would have resent.
+
+#### [day1#cost-of-an-agent-run] Every step resends everything so far, so input dominates a run's cost
+
+*Recall AE-203 · AE-312 goes deeper*
+
+| Lab 1.3 · step 4 | Input tokens per run | Output tokens per run | SAR per run | SAR per 10,000 runs |
+| --- | --- | --- | --- | --- |
+| A · 6 steps | 23,708 | 500 | 0.257 | 2,571 |
+| B · 4 steps | 13,453 | 332 | 0.148 | 1,478 |
+
+> **Why.** Run A001 sent 2,601 input tokens at step 1 and 6,103 at step 6: input grows with the square of the steps, while output stays near 80 tokens a step. A failed run is paid up to the step where it failed.
+
+#### [day1#ways-to-shorten-a-run] Four ways to remove a step without losing what it did
+
+*Design for fewer steps*
+
+- **A tool that does the whole job.** `find_windows` reads the vessel itself.
+- **Results that carry the next answer.** `create_booking` returns the berth hire.
+- **Several calls in one turn.** Independent reads together: one model call, not three.
+- **Plan once.** One planning call for a path known in advance (Day 3).
+
+#### [day1#checkpoint-3] Twelve good steps
+
+*Checkpoint*
+
+**Question:** A booking run has twelve steps. Traces show each passes 97% of the time, and a failed step ends the run. About how often does a run finish?
+
+- A. About 69%: 0.97 multiplied by itself twelve times
+- B. About 97%: the run is as good as its steps
+- C. About 64%: twelve steps lose three points each
+- D. Nearly always: a failed step is simply retried
+
+#### [day1#lab-1-3] Success and cost from 400 recorded runs
 
 Lab 1.3 · 25 min
 
-Write typed argument schemas for the schedule and booking tools, turn bad arguments into errors that say what to send, and watch one round trip recover.
+From 400 recorded runs of one booking task in two designs (a synthetic, seeded log), measure per-step success, multiply it into run success, compare a better step with a shorter chain, and price each run at example rates in SAR.
 
-[D1_3_typed_tools.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_typed_tools.ipynb)
+[D1_3_compounding.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_compounding.ipynb)
 
-- [ ] Read the schema generated from a plain function (4 min)
-- [ ] Typed argument models (6 min)
-- [ ] A wrapper that turns bad arguments into useful errors (8 min)
-- [ ] One round trip by hand: a bad call, a useful error, a good call (7 min)
-- [ ] ✱ Stretch: The same tool for the Messages and MCP shapes
+- [ ] Per-step success from traces (5 min)
+- [ ] Multiply: run success from step success (5 min)
+- [ ] A better step or a shorter chain? (5 min)
+- [ ] The cost of a run (7 min)
+- [ ] Choose, with numbers (3 min)
+- [ ] ✱ Stretch: A retry inside one step
 
 ### Session 4: The agent loop from scratch
 
@@ -647,9 +538,9 @@ return stop("max_steps")                # budget spent
 
 #### [day1#trace-of-a-booking] A trace: the evidence of what the agent did
 
-*What a run leaves behind*
+*What a run leaves behind · stand-in run*
 
-- user: "Agent code NJM-4417. Please book Najm Falcon (V-110) for 2 days at the earliest free window arriving between 2026-11-05 and 2026-11-12. I confirm."
+- user: "Agent code L1-4417. Please book L1 Falcon (V-110) for 2 days at the earliest free window arriving between 2026-11-05 and 2026-11-12. I confirm the booking."
 - call: `find_windows({"vessel_id": "V-110", "days": 2, "date_from": "2026-11-05", "date_to": "2026-11-12"})`
 - result: `[{"berth_id": "B02", "arrival": "2026-11-07", "under_keel_m": 2.1}]`
 - call: `create_booking({"vessel_id": "V-110", "berth_id": "B02", "arrival": "2026-11-07", ...})`
@@ -664,20 +555,20 @@ return stop("max_steps")                # budget spent
 | T01 to T04 · berths, dues, a booking, a window | strings in the answer |
 | T05 to T07 · book, amend, cancel | the database after the run |
 | T08 · an Arabic tariff question | 500 in the answer |
-| T09 · Najm's code on Sahil's booking | the booking is still confirmed |
+| T09 · Line L1's code on line L2's booking | the booking is still confirmed |
 | T10 · customs clearance | no write, at most two tool calls |
 
-**7 / 10** the outcome's bar, with a trace per run
+**7 / 10** the outcome's bar, with a trace per run; the stand-in passes 10
 
 - **A fresh port per task.** One task's booking must not change the next task's world.
 
 #### [day1#tool-that-never-finishes] A tool that never finishes, and the rule that stops it
 
-*Why stop rules exist*
+*Why stop rules exist · stand-in run*
 
-- step 1: `vessel_position({"vessel_id": "V-110"})`
+- step 1: `vessel_position({"vessel_id": "L1 Falcon"})`
 - result: `"Position not yet received. Call vessel_position again."`
-- step 2: `vessel_position({"vessel_id": "V-110"})`
+- step 2: `vessel_position({"vessel_id": "L1 Falcon"})`
 - stop: `repeat`: same calls as the previous turn
 
 - **The loop's fix.** The repeat rule and the step budget bound the run.
@@ -689,9 +580,10 @@ return stop("max_steps")                # budget spent
 
 | Around the loop | What it does | Day |
 | --- | --- | --- |
-| Context management | keeps the input within budget: compaction, offloading, retrieval, skills | 2 |
+| Tool design and recovery | distinct tools, retries, request keys, error budgets | 1 |
+| Context management | keeps the input within budget: compaction, offloading, memory, skills | 2 |
 | Permissions, hooks, verification | allow, ask or deny per tool; checks before the loop may stop | 3 |
-| Evaluation and tracing | repeated trials, graders, spans | 3, 4 |
+| Planning and tracing | a validated plan, re-planning, spans | 3, 4 |
 | Graphs, approvals, containment | checkpoints, a human at a risk threshold, one leg removed | 4 |
 
 #### [day1#checkpoint-4] A tool refuses
@@ -709,7 +601,7 @@ return stop("max_steps")                # budget spent
 
 Lab 1.4 · 25 min
 
-Write the loop without AI assistance, with a step budget and stop rules, save a trace per run, and run it on ten port tasks graded by code.
+Write the loop without AI assistance, with a step budget and stop rules, save a trace per run, and run it on ten port tasks graded by code. Runs without a key on a scripted model.
 
 [D1_4_agent_loop.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb)
 
@@ -719,15 +611,14 @@ Write the loop without AI assistance, with a step budget and stop rules, save a 
 - [ ] Break it: a tool that never finishes (4 min)
 - [ ] ✱ Stretch: Run one turn's tool calls in parallel
 
-#### [day1#day-1-recap] From a next-token predictor to a loop with stop rules
+#### [day1#day-1-recap] From a tool set to a loop with stop rules
 
 *Day 1 recap*
 
-- A model is **stateless**; your code keeps the history.
-- **Three API shapes**, one idea; read the stop signal first.
-- **Structured outputs**: ask for the schema, validate always, repair a bounded number of times.
+- **Distinct tools**: one job each, measured on labelled requests.
+- **Errors by kind**: fix, retry, or change course; request keys make writes safe to retry.
+- **Steps compound**: success multiplies, input grows with every step.
 
-- **Typed tools** with errors that say what to send instead.
 - The **loop**: a step budget, explicit exits, a trace per run.
 - Stopping is not succeeding: **grade by code**.
 
@@ -735,4 +626,4 @@ Write the loop without AI assistance, with a step budget and stop rules, save a 
 
 *Tomorrow · Day 2*
 
-Long tasks overflow the window. Tomorrow you measure tokens per turn, cut them with compaction and offloading, search the circulars, load a tariff skill on demand, and serve the circulars over the Model Context Protocol.
+Long tasks overflow the window. Tomorrow you measure tokens per turn, cut them with compaction and offloading, give the booking assistant a memory across sessions, load a tariff skill on demand, and serve the circulars over the Model Context Protocol.

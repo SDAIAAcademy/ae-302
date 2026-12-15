@@ -49,7 +49,7 @@ if "google.colab" in sys.modules:  # Colab secrets → env vars (Secrets panel, 
     try:
         from google.colab import userdata  # type: ignore
 
-        for _k in ("OPENROUTER_API_KEY", "HF_TOKEN"):
+        for _k in ("OPENROUTER_API_KEY", "HF_TOKEN", "AGENT_LIVE"):
             if not os.getenv(_k):
                 try:
                     os.environ[_k] = userdata.get(_k)
@@ -195,9 +195,17 @@ def chat(messages: list[dict], model: str | None = None, tools: list | None = No
 
     `tools` may be Python functions (converted with `tool_schema`) or ready tool dicts.
     On OpenRouter, `fallbacks=True` adds the FALLBACKS model list so a rate-limited free model is replaced.
+    Unless AGENT_LIVE=1, the scripted model of standin.py answers instead: no key, no network, the same answer each run.
     """
     from openai.types.chat import ChatCompletion
 
+    import standin  # noqa: PLC0415 - standin imports agentkit too
+
+    if standin.mode() == "stand-in":
+        specs = [t if isinstance(t, dict) else tool_schema(t) for t in tools or []]
+        resp = rebuild(ChatCompletion, standin.completion(messages, specs))
+        LEDGER.add(resp.usage)
+        return resp
     provider = provider or PROVIDER
     req = dict(model=model or MODEL, messages=messages, **kw)
     if tools:
@@ -327,7 +335,7 @@ class MCPBridge:
     """Run an MCP client on a background event loop so the synchronous `run_agent` loop can call MCP tools.
 
     `server` is anything `mcp.Client` accepts: an `MCPServer` object (in-process), `StdioServerParameters`
-    (launch a subprocess, e.g. `uv run servers/marsa_mcp.py`) or a Streamable HTTP URL.
+    (launch a subprocess, e.g. `uv run servers/port_mcp.py`) or a Streamable HTTP URL.
 
         with MCPBridge(server) as mcp:
             mcp.list_tools()               # mcp.types.Tool objects
@@ -362,9 +370,13 @@ class MCPBridge:
         import asyncio
 
         from mcp import Client
+        from mcp.client.stdio import StdioServerParameters, stdio_client
 
+        server = self.server
+        if isinstance(server, StdioServerParameters):  # a notebook's stderr may have no file descriptor (Windows)
+            server = stdio_client(server, errlog=_child_stderr())
         self._closed = asyncio.Event()
-        async with Client(self.server, **self.client_kw) as client:
+        async with Client(server, **self.client_kw) as client:
             ready.set_result(client)
             await self._closed.wait()
 
@@ -402,6 +414,15 @@ class MCPBridge:
     def agent_tools(self) -> list[Callable]:
         """Each MCP tool as a callable with `__tool_schema__`, usable in `run_agent` and `tool_schema`."""
         return [mcp_to_tool(t, self.call) for t in self.list_tools()]
+
+
+def _child_stderr():
+    """Where a server subprocess writes its log: the process's real stderr, or nowhere when it has no descriptor."""
+    try:
+        sys.__stderr__.fileno()
+        return sys.__stderr__
+    except (AttributeError, OSError, ValueError):
+        return open(os.devnull, "w")  # noqa: SIM115 - lives as long as the server
 
 
 def mcp_result_text(result: Any) -> str:

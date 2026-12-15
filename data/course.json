@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.0.4",
   "build": {
-    "at": "2026-12-14T18:27:24Z",
-    "version": "2027.2.0",
-    "commit": "cc524ae"
+    "at": "2026-12-15T11:36:17Z",
+    "version": "2027.3.0",
+    "commit": "eafb8cf"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,10 +15,10 @@
   "course": {
     "id": "ae-302",
     "code": "AE-302",
-    "version": "2027.2.0",
+    "version": "2027.3.0",
     "title": "Agentic Systems Engineering: Loops, Context and Harnesses",
     "tagline": "Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness",
-    "description": "Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional ports authority they write the loop from scratch, budget the context, add a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, gate bookings in a checkpointed state graph, and ship a traced, evaluated and contained agent behind an API.",
+    "description": "Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.",
     "track": "ai-engineering",
     "track_name": "AI Engineering Track",
     "level": 300,
@@ -31,7 +31,7 @@
       "AE-203 Building Applications on Language Models",
       "Writes typed Python and calls a web API that returns JSON",
       "Runs a container and reads its logs",
-      "Setup: a laptop CPU with uv, or Google Colab, and a key for a free hosted model (OpenRouter by default). Nothing downloads a model. Run 00_setup_check before Day 1; see labs/README.md."
+      "Setup: a laptop CPU with uv, or Google Colab. Every lab runs without a key on scripted stand-ins, the default; with AGENT_LIVE=1 and a key for a free hosted model (OpenRouter by default) the labs run on a model. Nothing downloads a model. Run 00_setup_check before Day 1; see labs/README.md."
     ],
     "url": "https://sdaiaacademy.github.io/ae-302/",
     "repo": "SDAIAAcademy/ae-302",
@@ -57,9 +57,9 @@
       },
       {
         "id": "LO2",
-        "text": "Apply compaction, offloading of tool results and staged loading of skills, and measure the effect on tokens and success, given long tasks that overflow a fixed context budget",
+        "text": "Apply compaction, offloading of tool results, staged loading of skills and a scoped memory across sessions, and measure the effect on tokens and success, given long tasks that overflow a fixed context budget and repeated sessions of one shipping agent",
         "level": "Applied",
-        "evidence": "a before-and-after table of tokens, cost and success"
+        "evidence": "a before-and-after table of tokens, cost and success, and a memory that passes a leak test across agent codes"
       },
       {
         "id": "LO3",
@@ -75,20 +75,32 @@
       },
       {
         "id": "LO5",
-        "text": "Evaluate the agent over repeated trials, including runs against a seeded prompt injection, given 20 tasks with five trials each and a circular carrying planted instructions",
+        "text": "Contain the agent against a seeded prompt injection and report its success over repeated runs with the provided evaluation script, given 20 tasks and a circular carrying planted instructions",
         "level": "Performance",
-        "evidence": "success in every and in any trial, cost per completed task, and a logged injection run in which exfiltration fails"
+        "evidence": "a logged injection run in which exfiltration fails, and the script's report of success in every and in any of five trials"
       },
       {
         "id": "LO6",
         "text": "Deliver the agent as a traced API service gated by a smoke evaluation in continuous integration, given a repository with a pipeline and a trace collector",
         "level": "Performance",
         "evidence": "a run that passes on the baseline and fails on a seeded regression, and a README stating tools, permissions and operating limits"
+      },
+      {
+        "id": "LO7",
+        "text": "Design an agent's tool set and its error handling, and estimate how per-step success and a growing context set the success and cost of a run, given overlapping port tools, a flaky booking service and recorded runs",
+        "level": "Applied",
+        "evidence": "a routing error rate before and after a redesign, a write charged once under retries, and a table of per-step success and cost per run"
+      },
+      {
+        "id": "LO8",
+        "text": "Design a plan-and-execute agent that validates its plan before running it, runs independent steps together and re-plans after a failed step, and compare it with the reactive loop on model calls and tokens, given five booking tasks",
+        "level": "Performance",
+        "evidence": "a validator that rejects a bad plan, a trace of waves and one re-plan, and a comparison table"
       }
     ],
     "case_study": {
-      "name": "Marsa Ports Authority",
-      "summary": "Marsa Ports Authority is a fictional Red Sea port authority with three services: a berth schedule, bilingual tariff circulars and a booking service with write actions. Participants build Bosla, its booking assistant, as a model in a loop calling typed tools: the loop from scratch, a context budget, a context file, a tariff skill and an MCP server over the circulars, an SDK comparison, a check of every booking against the schedule, evaluation over repeated trials, a booking graph that pauses for the duty harbour master at a risk threshold, an injection attack and its containment, and an API service gated in CI. All data is synthetic and generated with a fixed seed."
+      "name": "A port authority",
+      "summary": "The case organisation is a fictional port authority with three services: a berth schedule, bilingual tariff circulars and a booking service with write actions. Participants build its booking assistant as a model in a loop calling typed tools: a tool set safe to retry, the loop from scratch, a context budget, a memory across sessions, a context file, a tariff skill and an MCP server over the circulars, an SDK comparison, a check of every booking against the schedule, a plan that is checked before it runs, a booking graph that pauses for the duty harbour master at a risk threshold, an injection attack and its containment, and an API service gated in CI. All data is synthetic and generated with a fixed seed."
     },
     "days": [
       {
@@ -97,7 +109,7 @@
         "n": 1,
         "number": 1,
         "label": "Day 1",
-        "title": "From Model to Agent",
+        "title": "Tools and the Agent Loop",
         "subtitle": "",
         "shape": "4 sessions · 4 labs",
         "deck": "../slides/day1.html",
@@ -107,128 +119,136 @@
           {
             "n": 1,
             "label": "Session 1",
-            "title": "Three API shapes",
-            "summary": "What a language model is, and one model called through Chat Completions, Responses and Messages",
+            "title": "Designing a tool set",
+            "summary": "Overlapping tools that send calls to the wrong tool, merging near-twins, and routing measured on labelled requests",
             "outcomes": [
-              "Explain what a language model predicts and why its output varies",
-              "Call one open-weight model through three API shapes",
-              "Read stop reasons and token usage in each shape"
+              "Explain why overlapping tool descriptions cause wrong-tool selection",
+              "Rewrite tool descriptions and merge near-twin tools",
+              "Measure the routing error rate and the tokens tool definitions add to every call"
             ],
             "lo": [
-              "LO1"
+              "LO7"
             ],
             "minutes": 50,
             "lab": {
               "id": "1.1",
-              "title": "One model, three API shapes",
-              "summary": "Send one berth-hire question to one free open-weight model through Chat Completions, Responses and Messages, compare what each returns, and measure the Arabic token tax on a circular.",
+              "title": "Measuring a tool set",
+              "summary": "Send 40 labelled shipping-agent requests to a ten-tool draft set, count how many reach the wrong tool, rewrite the descriptions, merge the near-twins and count again, with the tokens the definitions add to every call. Runs without a key on a scripted stand-in chooser.",
               "minutes": 25,
-              "href": "../labs/D1_1_three_shapes.ipynb",
+              "href": "../labs/D1_1_tool_set.ipynb",
               "steps": [
                 {
-                  "text": "Chat Completions: one call, read every field",
+                  "text": "The tool set as the model sees it, and its cost per call",
+                  "minutes": 4
+                },
+                {
+                  "text": "Label check: which tool did each request reach?",
                   "minutes": 6
                 },
                 {
-                  "text": "Responses: the same question as items",
-                  "minutes": 5
+                  "text": "Rewrite the descriptions: one job each, and when not to use it",
+                  "minutes": 6
                 },
                 {
-                  "text": "Messages: the same question as content blocks",
-                  "minutes": 5
+                  "text": "Merge the near-twins and count again",
+                  "minutes": 6
                 },
                 {
-                  "text": "One table: text, stop reason, tokens per shape",
-                  "minutes": 5
-                },
-                {
-                  "text": "The Arabic token tax on one circular",
-                  "minutes": 4
+                  "text": "Read the errors that are left",
+                  "minutes": 3
                 }
               ],
-              "stretch": "Cut the answer short and read each shape's stop reason"
+              "stretch": "Change only the order of the tools"
             }
           },
           {
             "n": 2,
             "label": "Session 2",
-            "title": "Structured outputs",
-            "summary": "Turn free text into a typed object, and recover when the reply does not validate",
+            "title": "Tool errors and recovery",
+            "summary": "Errors the model can act on, retryable or not, write tools that are safe to retry, and an error budget per run",
             "outcomes": [
-              "Define a schema whose constraints catch wrong values",
-              "Request output under a JSON Schema response format",
-              "Recover from malformed replies with validation and repair"
+              "Sort tool errors into fix the arguments, retry, or change course",
+              "Make a write tool safe to retry with a request key",
+              "Stop a stuck run with an error budget per run"
             ],
             "lo": [
-              "LO1"
+              "LO7"
             ],
             "minutes": 50,
             "lab": {
               "id": "1.2",
-              "title": "A berth request as a validated object",
-              "summary": "Extract shipping agents' berth requests, in English and Arabic, into a validated schema; recover from three malformed replies; measure field accuracy on six requests.",
+              "title": "Tool errors, retries and request keys",
+              "summary": "Sort twelve port errors, retry only the transient ones, find the SAR 500 amendment a retried write charged twice, make the writes safe to retry with request keys, and stop broken runs with an error budget. No model call; the stretch needs a key.",
               "minutes": 25,
-              "href": "../labs/D1_2_structured_outputs.ipynb",
+              "href": "../labs/D1_2_tool_errors.ipynb",
               "steps": [
                 {
-                  "text": "The schema: BerthRequest",
+                  "text": "Sort twelve tool errors: fix the arguments, retry, or change course",
                   "minutes": 5
                 },
                 {
-                  "text": "Ask for it with a JSON Schema response format",
+                  "text": "Retry only what may pass next time",
                   "minutes": 5
                 },
                 {
-                  "text": "Recover from three malformed replies",
-                  "minutes": 8
+                  "text": "A lost response, retried: what did the agent pay?",
+                  "minutes": 4
                 },
                 {
-                  "text": "Six requests, field accuracy",
-                  "minutes": 7
+                  "text": "Request keys make a retried write safe",
+                  "minutes": 6
+                },
+                {
+                  "text": "An error budget for the run",
+                  "minutes": 5
                 }
               ],
-              "stretch": "A request with missing fields: say so, do not invent"
+              "stretch": "The same tools in a live loop (key and AGENT_LIVE=1)"
             }
           },
           {
             "n": 3,
             "label": "Session 3",
-            "title": "Tools",
-            "summary": "Typed tool schemas, and errors that tell the model what to send instead",
+            "title": "Steps compound: success and cost of a run",
+            "summary": "Per-step success multiplies over a run; shorter chains; what a run costs when the context is resent at every step",
             "outcomes": [
-              "Describe a tool call as a request the application executes",
-              "Write typed argument schemas for schedule and booking tools",
-              "Return errors a model can act on"
+              "Compute run success from per-step success measured in traces",
+              "Compare fixing a weak step with shortening the chain",
+              "Estimate the token cost of a run as its context grows step by step"
             ],
             "lo": [
-              "LO1"
+              "LO7"
             ],
             "minutes": 50,
             "lab": {
               "id": "1.3",
-              "title": "Typed tools with useful errors",
-              "summary": "Write typed argument schemas for the schedule and booking tools, turn bad arguments into errors that say what to send, and watch one round trip recover.",
+              "title": "Success and cost from 400 recorded runs",
+              "summary": "From 400 recorded runs of one booking task in two designs (a synthetic, seeded log), measure per-step success, multiply it into run success, compare a better step with a shorter chain, and price each run at example rates in SAR.",
               "minutes": 25,
-              "href": "../labs/D1_3_typed_tools.ipynb",
+              "href": "../labs/D1_3_compounding.ipynb",
               "steps": [
                 {
-                  "text": "Read the schema generated from a plain function",
-                  "minutes": 4
+                  "text": "Per-step success from traces",
+                  "minutes": 5
                 },
                 {
-                  "text": "Typed argument models",
-                  "minutes": 6
+                  "text": "Multiply: run success from step success",
+                  "minutes": 5
                 },
                 {
-                  "text": "A wrapper that turns bad arguments into useful errors",
-                  "minutes": 8
+                  "text": "A better step or a shorter chain?",
+                  "minutes": 5
                 },
                 {
-                  "text": "One round trip by hand: a bad call, a useful error, a good call",
+                  "text": "The cost of a run",
                   "minutes": 7
+                },
+                {
+                  "text": "Choose, with numbers",
+                  "minutes": 3
                 }
               ],
-              "stretch": "The same tool for the Messages and MCP shapes"
+              "stretch": "A retry inside one step"
             }
           },
           {
@@ -248,7 +268,7 @@
             "lab": {
               "id": "1.4",
               "title": "The agent loop from scratch",
-              "summary": "Write the loop without AI assistance, with a step budget and stop rules, save a trace per run, and run it on ten port tasks graded by code.",
+              "summary": "Write the loop without AI assistance, with a step budget and stop rules, save a trace per run, and run it on ten port tasks graded by code. Runs without a key on a scripted model.",
               "minutes": 25,
               "href": "../labs/D1_4_agent_loop.ipynb",
               "steps": [
@@ -304,7 +324,7 @@
             "lab": {
               "id": "2.1",
               "title": "Context as a budget",
-              "summary": "Measure tokens per turn on a long task, cut them by offloading tool results to files and by compaction, and build the before-and-after table of tokens, cost and success.",
+              "summary": "Measure tokens per turn on a long task, cut them by offloading tool results to files and by compaction, and build the before-and-after table of tokens, cost and success. Runs without a key on a scripted model.",
               "minutes": 25,
               "href": "../labs/D2_1_context_budget.ipynb",
               "steps": [
@@ -331,12 +351,12 @@
           {
             "n": 2,
             "label": "Session 2",
-            "title": "Retrieval for agents",
-            "summary": "Keyword and vector search over bilingual circulars, offered to the agent as tools",
+            "title": "Memory across sessions",
+            "summary": "What deserves a memory and what a tool should be asked again, a store scoped to the signed-in agent, capped recall, expiry and forgetting",
             "outcomes": [
-              "Score retrieval on the top hit, not only the top three",
-              "Build keyword search with Arabic normalisation and a vector search",
-              "Read from a trace which search tool the agent chose"
+              "Decide what an agent should remember and what it should read from a tool",
+              "Scope memory to the authenticated agent, never to a tool argument",
+              "Cap what is recalled, expire old memories and forget on request"
             ],
             "lo": [
               "LO2"
@@ -344,35 +364,39 @@
             "minutes": 50,
             "lab": {
               "id": "2.2",
-              "title": "Keyword and vector search over circulars",
-              "summary": "Score retrieval on twelve bilingual questions, build BM25 with Arabic normalisation and a character n-gram vector search, give both to the agent as tools and trace which it picks.",
+              "title": "A memory that survives sessions",
+              "summary": "Sort ten memory candidates, build a SQLite memory scoped to the signed-in shipping agent, run ten scripted sessions with three memory writers, cap recall, and expire and forget on request. Runs without a key on a scripted stand-in; the stretch needs a key.",
               "minutes": 25,
-              "href": "../labs/D2_2_retrieval.ipynb",
+              "href": "../labs/D2_2_memory.ipynb",
               "steps": [
                 {
-                  "text": "The eval and the baseline",
-                  "minutes": 4
+                  "text": "What deserves a memory?",
+                  "minutes": 5
                 },
                 {
-                  "text": "BM25 with Arabic normalisation",
+                  "text": "A store scoped to the signed-in agent",
                   "minutes": 7
                 },
                 {
-                  "text": "Vector search with character n-grams",
+                  "text": "Ten sessions: no memory, remember everything, remember preferences",
                   "minutes": 6
                 },
                 {
-                  "text": "Both as tools: which does the agent pick?",
-                  "minutes": 8
+                  "text": "Recall a capped few",
+                  "minutes": 4
+                },
+                {
+                  "text": "Expire and forget",
+                  "minutes": 3
                 }
               ],
-              "stretch": "When the corpus fits, skip retrieval"
+              "stretch": "Memory tools in a live loop (key and AGENT_LIVE=1)"
             }
           },
           {
             "n": 3,
             "label": "Session 3",
-            "title": "Memory, skills and context files",
+            "title": "Skills and context files",
             "summary": "What every session needs, what only some tasks need, and loading it in stages",
             "outcomes": [
               "Write a short context file for an agent",
@@ -386,7 +410,7 @@
             "lab": {
               "id": "2.3",
               "title": "A context file and a tariff skill",
-              "summary": "Write the context file into Bosla's prompt, parse two skills into an index, load a skill and its reference file on demand, and show the staged loading in a trace.",
+              "summary": "Write the context file into the booking assistant's prompt, parse two skills into an index, load a skill and its reference file on demand, and show the staged loading in a trace. Runs without a key on a scripted model.",
               "minutes": 25,
               "href": "../labs/D2_3_context_skills.ipynb",
               "steps": [
@@ -414,10 +438,10 @@
             "n": 4,
             "label": "Session 4",
             "title": "Model Context Protocol",
-            "summary": "A server over the circular store, discovered by the agent at run time",
+            "summary": "A standard tool server over the circular store, discovered at run time by any agent that speaks the protocol",
             "outcomes": [
-              "Build an MCP server with tools and resources",
-              "Pass a provided test client in-process and over stdio",
+              "Explain why a standard tool interface lets many agents share one server",
+              "Build an MCP server with tools and resources and pass a provided test client",
               "Connect an agent through capability discovery, with a trace"
             ],
             "lo": [
@@ -427,7 +451,7 @@
             "lab": {
               "id": "2.4",
               "title": "An MCP server over the circular store",
-              "summary": "Build an MCP server over the circulars, pass the provided test client, and connect Bosla to it through discovery with a trace of discovery and calls.",
+              "summary": "Build an MCP server over the circulars, pass the provided test client, and connect the booking assistant to it through discovery with a trace of discovery and calls. Runs without a key on a scripted model.",
               "minutes": 25,
               "href": "../labs/D2_4_mcp.ipynb",
               "steps": [
@@ -444,7 +468,7 @@
                   "minutes": 6
                 },
                 {
-                  "text": "Bosla discovers the server and uses it, with a trace",
+                  "text": "The booking assistant discovers the server and uses it, with a trace",
                   "minutes": 8
                 }
               ],
@@ -483,7 +507,7 @@
             "lab": {
               "id": "3.1",
               "title": "Remove one harness part",
-              "summary": "Run the reference Bosla on ten tasks, remove one harness part, run again, and record from the traces what broke.",
+              "summary": "Run the reference booking assistant on ten tasks, remove one harness part, run again, and record from the traces what broke. Runs without a key on a scripted model.",
               "minutes": 25,
               "href": "../labs/D3_1_harness_teardown.ipynb",
               "steps": [
@@ -524,12 +548,12 @@
             "lab": {
               "id": "3.2",
               "title": "An agent SDK against your own loop",
-              "summary": "Rebuild Bosla on the OpenAI Agents SDK with a free OpenRouter model, run the same ten tasks, and compare code size, traces and control with the own loop.",
+              "summary": "Rebuild the booking assistant on the OpenAI Agents SDK, run the same ten tasks, and compare code size, traces and control with the own loop. Runs without a key on a scripted model; with a key and AGENT_LIVE=1, on a free OpenRouter model.",
               "minutes": 25,
               "href": "../labs/D3_2_agents_sdk.ipynb",
               "steps": [
                 {
-                  "text": "Bosla on the SDK: model, tools, agent",
+                  "text": "The booking assistant on the SDK: model, tools, agent",
                   "minutes": 7
                 },
                 {
@@ -566,7 +590,7 @@
             "lab": {
               "id": "3.3",
               "title": "Verification inside the loop",
-              "summary": "Add a check of each booking against the schedule and the berth rules, and keep the loop going until the check passes or the budget ends.",
+              "summary": "Add a check of each booking against the schedule and the berth rules, and keep the loop going until the check passes or the budget ends. Runs without a key on a scripted booking assistant.",
               "minutes": 25,
               "href": "../labs/D3_3_loop_engineering.ipynb",
               "steps": [
@@ -593,42 +617,46 @@
           {
             "n": 4,
             "label": "Session 4",
-            "title": "Evaluating agents",
-            "summary": "Code and model graders, repeated trials, success in any and every trial, cost per completed task",
+            "title": "Planning and re-planning",
+            "summary": "Plan-and-execute against the reactive loop: a plan as data checked by code, independent steps run together, re-planning after a failed step",
             "outcomes": [
-              "Grade agent runs with code and model graders",
-              "Compute success in any and in every trial",
-              "Compute cost per completed task"
+              "Validate a plan with code before any step runs",
+              "Execute independent steps together and re-plan after a failed step",
+              "Compare model calls and tokens with the reactive loop"
             ],
             "lo": [
-              "LO5"
+              "LO8"
             ],
             "minutes": 50,
             "lab": {
               "id": "3.4",
-              "title": "Grading over five trials",
-              "summary": "Grade recorded runs of 20 tasks over five trials with code and model graders, compute success in any and every trial, and the cost per completed task.",
+              "title": "Plan, validate, execute, re-plan",
+              "summary": "Validate the plans for five booking tasks and catch a bad one, execute the rest in waves, re-plan after a taken berth, and compare model calls and tokens with the reactive loop. Runs without a key on a scripted stand-in planner; the stretch needs a key.",
               "minutes": 25,
-              "href": "../labs/D3_4_evals.ipynb",
+              "href": "../labs/D3_4_planning.ipynb",
               "steps": [
                 {
-                  "text": "A code grader for recorded runs",
+                  "text": "A plan is data: validate it before it runs",
                   "minutes": 6
                 },
                 {
-                  "text": "A model grader for the rubric tasks",
+                  "text": "Execute in waves",
                   "minutes": 6
                 },
                 {
-                  "text": "Success in any and in every trial",
-                  "minutes": 7
+                  "text": "Re-plan after a failed step",
+                  "minutes": 6
                 },
                 {
-                  "text": "Cost per completed task",
-                  "minutes": 6
+                  "text": "Count model calls: plan-and-execute or reactive?",
+                  "minutes": 5
+                },
+                {
+                  "text": "Read one plan for a mistake no check catches",
+                  "minutes": 2
                 }
               ],
-              "stretch": "Record your own five trials of three tasks"
+              "stretch": "A live planner (key and AGENT_LIVE=1)"
             }
           }
         ]
@@ -705,7 +733,7 @@
             "lab": {
               "id": "4.2",
               "title": "Two agents or one?",
-              "summary": "Split research and drafting between two agents and compare quality and cost with one agent on the same tasks.",
+              "summary": "Split research and drafting between two agents and compare quality and cost with one agent on the same tasks. Runs without a key on a scripted model.",
               "minutes": 25,
               "href": "../labs/D4_2_multi_agent.ipynb",
               "steps": [
@@ -746,7 +774,7 @@
             "lab": {
               "id": "4.3",
               "title": "A planted instruction, one leg removed",
-              "summary": "Plant an instruction in a circular, watch a booking list with contact data leak, then remove one leg until the attack fails, with a logged injection run.",
+              "summary": "Plant an instruction in a circular, watch a booking list with contact data leak, then remove one leg until the attack fails, with a logged injection run. Runs without a key on a scripted model.",
               "minutes": 25,
               "href": "../labs/D4_3_security.ipynb",
               "steps": [
@@ -787,7 +815,7 @@
             "lab": {
               "id": "4.4",
               "title": "Behind an API, traced, gated in CI",
-              "summary": "Serve Bosla behind an API with tracing, and gate it with a smoke evaluation that passes on the baseline and fails on a seeded regression.",
+              "summary": "Serve the booking assistant behind an API with tracing, and gate it with a smoke evaluation that passes on the baseline and fails on a seeded regression. Runs without a key on a scripted model.",
               "minutes": 25,
               "href": "../labs/D4_4_ship_it.ipynb",
               "steps": [
@@ -829,8 +857,8 @@
       }
     ],
     "capstone": {
-      "summary": "An individual research agent over the synthetic documents of Marsa Ports Authority, built on the course starter (labs/capstone/) or an own harness: at least three tools with one over MCP, a context rule, step and cost budgets, and a human approval on every write. It is evaluated on at least 15 tasks over five trials on two configurations, and contained by removing one leg of private data, untrusted content and exit path, with a logged injection run in which exfiltration fails.",
-      "submission": "A public repository whose README reports success over repeated trials (pass^5 and pass@5), cost per completed task and the containment design, with the per-run results, the injection log and timestamped agent transcripts committed. Then an eight-minute live defence: the participant runs the agent on a task the assessor supplies and explains one failure from its trace.",
+      "summary": "An individual research agent over the synthetic documents of the port authority of the case study, built on the course starter (labs/capstone/) or an own harness: at least three tools with one over MCP, a context rule, step and cost budgets, and a human approval on every write. It is run on at least 15 tasks over five trials on two configurations with the starter's evaluation script, and contained by removing one leg of private data, untrusted content and exit path, with a logged injection run in which exfiltration fails.",
+      "submission": "A public repository whose README reports the evaluation script's results over repeated trials (pass^5, pass@5 and cost per completed task), the tool set, the context and planning design, and the containment design, with the per-run results, the injection log and timestamped agent transcripts committed. Then an eight-minute live defence: the participant runs the agent on a task the assessor supplies and explains one failure from its trace.",
       "talk_minutes": 8,
       "qa_minutes": null,
       "rubric": [
@@ -843,7 +871,7 @@
           "weight": 20
         },
         {
-          "criterion": "Evaluation over trials",
+          "criterion": "Results over repeated trials",
           "weight": 20
         },
         {
@@ -936,8 +964,24 @@
             "url": "https://agents.md/"
           },
           {
-            "title": "Liu et al.: Lost in the Middle: How Language Models Use Long Contexts",
-            "url": "https://arxiv.org/abs/2307.03172"
+            "title": "Yao et al.: ReAct: Synergizing Reasoning and Acting in Language Models",
+            "url": "https://arxiv.org/abs/2210.03629"
+          },
+          {
+            "title": "Wang et al.: Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models",
+            "url": "https://arxiv.org/abs/2305.04091"
+          },
+          {
+            "title": "Kim et al.: An LLM Compiler for Parallel Function Calling",
+            "url": "https://arxiv.org/abs/2312.04511"
+          },
+          {
+            "title": "Packer et al.: MemGPT: Towards LLMs as Operating Systems",
+            "url": "https://arxiv.org/abs/2310.08560"
+          },
+          {
+            "title": "IETF HTTPAPI working group: The Idempotency-Key HTTP Header Field (Internet-Draft)",
+            "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
           }
         ]
       },

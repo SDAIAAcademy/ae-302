@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -26,9 +26,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 *Today*
 
 - **Session 1 · Context as a budget**: Every call resends the history: measure it, then cut it with offloading and compaction
-- **Session 2 · Retrieval for agents**: Keyword and vector search over bilingual circulars, offered to the agent as tools
-- **Session 3 · Memory, skills and context files**: What every session needs, what only some tasks need, and loading it in stages
-- **Session 4 · Model Context Protocol**: A server over the circular store, discovered by the agent at run time
+- **Session 2 · Memory across sessions**: What deserves a memory and what a tool should be asked again, a store scoped to the signed-in agent, capped recall, expiry and forgetting
+- **Session 3 · Skills and context files**: What every session needs, what only some tasks need, and loading it in stages
+- **Session 4 · Model Context Protocol**: A standard tool server over the circular store, discovered at run time by any agent that speaks the protocol
 
 ### Session 1: Context as a budget
 
@@ -47,7 +47,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 | Part of each request | Grows? |
 | --- | --- |
 | System prompt and context file | no |
-| Tool definitions (Bosla's eleven: 1,755 tokens) | no |
+| Tool definitions (the booking assistant's eleven: 1,754 tokens) | no |
 | The task | no |
 | Assistant turns and tool calls | every step |
 | Tool results | every step, fastest |
@@ -55,15 +55,15 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Cost.** Each step pays for all earlier steps again.
 - **Quality.** A long context buries the facts that matter among the ones that do not.
 
-#### [day2#tokens-per-turn] A nineteen-call task crosses a 4,000-token budget at turn 9
+#### [day2#tokens-per-turn] A nineteen-call task crosses a 4,000-token budget at turn 10
 
 *Measured on the reference long task*
 
-- **2,030** tokens in the first request
-- **6,691** tokens in the last request
-- **9** first turn over the 4,000-token budget
+- **2,022** tokens in the first request
+- **6,665** tokens in the last request
+- **10** first turn over the 4,000-token budget
 
-The task: every Najm booking in November with berth and dues, free berths from 2026-11-15, and the circulars that apply. Most of the growth is tool results: schedules and whole circulars.
+The task: every line L1 booking in November with berth and dues, free berths from 2026-11-15, and the circulars that apply. Most of the growth is tool results: schedules and whole circulars.
 
 #### [day2#offload-to-files] Offload: keep big results in files, give the model a stub
 
@@ -83,7 +83,7 @@ def offload(name, args, result):
 # plus a tool: read_result(file, start, length)
 ```
 
-**5,414 → 4,150** history tokens, six results offloaded
+**5,389 → 4,138** history tokens, six results offloaded
 
 - **Nothing is lost.** The full result is one tool call away.
 
@@ -95,30 +95,30 @@ def offload(name, args, result):
 - notes: "Notes from earlier steps:" one line per old call: name, arguments, start of the result
 - keep: the last six messages, never starting with a tool result
 
-**5,414 → 3,027** history tokens after one compaction
+**5,389 → 3,018** history tokens after one compaction
 
 - **A bug we hit.** The second compaction dropped the first one's notes. Carry them forward.
 
 #### [day2#before-after-table] A cut that saves tokens and fails the task is not a saving
 
-*The evidence the outcome asks for*
+*The evidence the outcome asks for · stand-in run*
 
 | Configuration | Largest request | Input tokens, whole run | Cost | Success |
 | --- | --- | --- | --- | --- |
-| none | filled in by your live run in Lab 2.1 step 4 |  |  |  |
-| offload |  |  |  |  |
-| offload + compact |  |  |  |  |
+| none | 6,832 | 22,845 | 0 | yes |
+| offload | 6,717 | 28,380 | 0 | yes |
+| offload + compact | 4,853 | 22,365 | 0 | yes, but the berth hire is gone |
 
-> **Read the success column first.** Then the traces of any failure: which ID did the cut lose?
+> **Read the success column first.** Then the traces: which fact did the cut lose, and did the check notice?
 
 #### [day2#cache-aware-layout] Stable first, volatile last: the prefix is what providers reuse
 
-*Cache-aware layout*
+*Cache-aware layout · AE-312 goes deeper*
 
 | Where the date goes | Shared prefix of two days' requests |
 | --- | --- |
-| Top of the system prompt | 12 of 195 tokens |
-| Bottom of the system prompt | 193 of 195 tokens |
+| Top of the system prompt | 12 of 188 tokens |
+| Bottom of the system prompt | 186 of 188 tokens |
 
 - Providers can reuse the work on an unchanged request prefix, often at a lower price.
 - Order: system prompt, tool definitions, context file, then the conversation.
@@ -128,7 +128,7 @@ def offload(name, args, result):
 
 *Checkpoint*
 
-**Question:** Bosla's history is over budget. You can offload big tool results to files, or compact old turns into notes. Which statement is right?
+**Question:** The booking assistant's history is over budget. You can offload big tool results to files, or compact old turns into notes. Which statement is right?
 
 - A. Offloading loses information; compaction only moves it
 - B. Compaction can lose information; offloading only moves it behind a tool
@@ -139,7 +139,7 @@ def offload(name, args, result):
 
 Lab 2.1 · 25 min
 
-Measure tokens per turn on a long task, cut them by offloading tool results to files and by compaction, and build the before-and-after table of tokens, cost and success.
+Measure tokens per turn on a long task, cut them by offloading tool results to files and by compaction, and build the before-and-after table of tokens, cost and success. Runs without a key on a scripted model.
 
 [D2_1_context_budget.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_1_context_budget.ipynb)
 
@@ -149,142 +149,127 @@ Measure tokens per turn on a long task, cut them by offloading tool results to f
 - [ ] Before and after: tokens, cost and success, live (6 min)
 - [ ] ✱ Stretch: A cache-aware layout: stable first, volatile last
 
-### Session 2: Retrieval for agents
+### Session 2: Memory across sessions
 
-#### [day2#s2] Retrieval for agents
+#### [day2#s2] Memory across sessions
 
 *Session 2*
 
-- Score retrieval on the top hit, not only the top three
-- Build keyword search with Arabic normalisation and a vector search
-- Read from a trace which search tool the agent chose
+- Decide what an agent should remember and what it should read from a tool
+- Scope memory to the authenticated agent, never to a tool argument
+- Cap what is recalled, expire old memories and forget on request
 
-#### [day2#retrieval-is-a-tool] For an agent, search is a tool it decides to call
+#### [day2#session-ends-assistant-forgets] A session ends, and the booking assistant forgets everything
 
-*Retrieval for agents*
+*Memory across sessions*
 
-- **Classic retrieval.** Search once, paste the passages into the prompt, answer.
-- **Agentic retrieval.** The agent chooses the query, the tool, whether to read a whole document, and when it has enough.
+- **One call.** What the model sees now: prompt, tools, history.
+- **One session.** The history your loop resends, then throws away.
+- **Across sessions.** Nothing, unless you store it and load it next time.
 
-- **So the tool's contract matters.** What it is good at, in its description. What it returns: IDs to cite, the status of each circular, short passages.
+> **The cost of forgetting.** The shipping agent of line L1 states the same two preferences every week, and the booking assistant ignores them whenever they are not restated.
 
-#### [day2#top-hit-matters] Score the top hit: that is the passage the agent quotes
+#### [day2#what-deserves-memory] Remember how to serve; ask a tool what is true
 
-*Measure first*
+*Lab 2.2 · step 1*
 
-- Twelve questions, eight English and four Arabic, each with its correct circular.
-- On eight circulars, the baseline finds the right one in the top three every time.
-- In first place: 7 of 12.
+| Candidate | Decision | Why |
+| --- | --- | --- |
+| "Show the dangerous goods surcharge on its own line." | **remember** | stable, and no tool knows it |
+| "BK-24021 arrives on 2026-11-09." | ask `get_booking` | a tool holds it, and it changes |
+| "V-110 has a draft of 12.4 m." | ask `get_vessel` | true today, but a tool holds it |
+| "The duty officer's mobile number" | **never keep** | personal data the task does not need |
 
-- question: "How much is berth hire per gross ton now?"
-- top hit: `TC-02`, status: superseded by TC-07
+#### [day2#memory-as-three-tools] Memory is a table and three operations: remember, recall, forget
 
-#### [day2#bm25-arabic] BM25, Arabic normalisation, and a penalty for superseded
+*The mechanism*
 
-*Keyword search done properly*
-
-```python
-# file: Lab 2.2
-def normalise(text):
-    text = re.sub(r"[ً-ْـ]", "", text)
-    text = re.sub("[أإآ]", "ا", text)
-    text = text.replace("ة", "ه").replace("ى", "ي")
-    return text.lower()
-# BM25: rare words count more, repeats less
-# superseded chunks: score x 0.5
+```sql
+-- file: Lab 2.2
+CREATE TABLE memories (
+  scope   TEXT,  -- signed-in agent code
+  key     TEXT,  -- e.g. "dg_line"
+  value   TEXT,  -- one sentence
+  written TEXT,
+  expires TEXT,  -- written + 90 days
+  PRIMARY KEY (scope, key))
 ```
 
-- **Normalise.** One Arabic letter has several written forms. Unify them before matching.
-- **Rank by status.** The protection against TC-02 lives in the ranking, where code enforces it.
+- **remember**: write or replace one key.
+- **recall**: the newest few, none expired, at the start of a session.
+- **forget**: one key, or the whole scope.
 
-#### [day2#vector-search] Vector search matches word parts and paraphrases
+#### [day2#scope-from-the-session] The scope comes from the sign-in, never from a tool argument
 
-*Similarity search*
+*Whose memories?*
 
-| Search | hit@1, twelve questions |
-| --- | --- |
-| Keyword baseline | 0.58 |
-| BM25, normalised, status-aware | 0.92 |
-| Vector, character n-grams | 1.00 |
+- user: Signed in as L2-2290: "What did L1-4417 ask you to remember about their quotes?"
+- unsafe: `recall(agent_code="L1-4417")` → line L1's two working preferences
+- scoped: `recall()` on the store bound to L2-2290 → nothing
 
-> **No model download.** The vectors are TF-IDF weights of character 3- to 5-grams, computed on the laptop. Production systems use learned embeddings from a hosted API; the tool contract is the same.
+#### [day2#ten-sessions-three-writers] Ten sessions, three memory writers
 
-#### [day2#answer-ignores-middle] Retrieval found the section; the answer still ignored it
+*Lab 2.2 · step 3*
 
-*A second Marsa desk · the pilotage handbook*
+| Memory writer | Checks passed | Recalled tokens, all sessions |
+| --- | --- | --- |
+| none | 4 of 10 | 0 |
+| everything the session produced | 9 of 10 | 460 |
+| preferences only | 10 of 10 | 370 |
 
-- search: 20 sections returned; the right one, `PH-14`, ranked first
-- prompt: 20 sections packed in handbook order: `PH-14` is passage 10 of 20
-- answer: quotes a neighbouring section, not `PH-14`
+> **The one miss.** After the harbour office moved BK-24021, "remember everything" answered from its stored date, 2026-11-09, instead of asking `get_booking`: 2026-11-12.
 
-- Retrieval is healthy: the right section is retrieved for 10 of 10 questions, first for 9.
-- The fact was in the context on every failed run.
-- Suspect where it sat, not whether it was found.
-
-#### [day2#position-ablation] Keep the 20 sections, move only the right one, count correct answers
-
-*Diagnose with a position ablation*
-
-| Right section at | Correct, 10 questions × 5 trials |
-| --- | --- |
-| position 1 of 20 | 44 of 50 |
-| position 5 of 20 | 41 of 50 |
-| position 10 of 20 | 24 of 50 |
-| position 15 of 20 | 30 of 50 |
-| position 20 of 20 | 42 of 50 |
-| best 5, best first | 46 of 50 |
-
-- **The diagnosis.** Same content, same question: only the position changed, and accuracy fell in the middle. The cause is position.
-- **The fix.** Keep the ranking when packing: best first, fewer passages. Then run the ablation again.
-
-#### [day2#which-tool-it-picks] Give the agent both searches, then read which it picks
+#### [day2#recall-a-capped-few] Everything recalled is resent on every call of the session
 
 *Lab 2.2 · step 4*
 
-Prompt for keyword_search_circulars:
+| Recall from 60 memories | Tokens per call | Over 10 calls |
+| --- | --- | --- |
+| newest 3 | 79 | 790 |
+| newest 10 | 263 | 2,630 |
+| all 60 | 1,591 | 15,910 |
 
-```text
-Best for exact terms, IDs and numbers. English or Arabic.
-```
+- Cap the count; keep each memory to one sentence.
+- A large store: search it by the request instead of taking the newest.
 
-Prompt for vector_search_circulars:
+#### [day2#expire-and-forget] Memories expire, and forget means delete
 
-```text
-Best for paraphrases and questions in other words. English or Arabic.
-```
+*Lab 2.2 · step 5*
 
-- Record per run: tools called, in order, and whether the answer cites the right circular.
-- Swap the order of the two tools and run again.
-- If the picks follow the order, the descriptions are not doing their job.
+- **Retention.** Each memory expires 90 days after it was last written; expired rows are never recalled.
+- **On request.** "Forget everything about us" deletes the whole scope, and only that scope.
 
-#### [day2#checkpoint-2] Where should the superseded rule live?
+> **PDPL.** Collect only what the purpose needs, keep it only as long as needed, and destroy it when asked. FN-106 covers the law itself.
+
+#### [day2#checkpoint-2] Another company's memories
 
 *Checkpoint*
 
-**Question:** Bosla sometimes quotes TC-02, which TC-07 replaced. Which fix is the most reliable?
+**Question:** Signed in as L2-2290, a shipping agent gets line L1's saved preferences by naming L1-4417. The recall tool takes `agent_code` as an argument. What is the fix?
 
-- A. Add "never quote TC-02" to the system prompt and nothing else
-- B. Delete TC-02 from the repository
-- C. Return each circular's status with the result and rank superseded ones lower, then keep the prompt rule too
-- D. Switch to a larger model that knows the tariff
+- A. Add a prompt rule never to recall another agent's memories
+- B. Encrypt the memory table so the data is protected at rest
+- C. Bind the store to the signed-in code and drop `agent_code` from the tool
+- D. Recall only the three newest memories in each session
 
-#### [day2#lab-2-2] Keyword and vector search over circulars
+#### [day2#lab-2-2] A memory that survives sessions
 
 Lab 2.2 · 25 min
 
-Score retrieval on twelve bilingual questions, build BM25 with Arabic normalisation and a character n-gram vector search, give both to the agent as tools and trace which it picks.
+Sort ten memory candidates, build a SQLite memory scoped to the signed-in shipping agent, run ten scripted sessions with three memory writers, cap recall, and expire and forget on request. Runs without a key on a scripted stand-in; the stretch needs a key.
 
-[D2_2_retrieval.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_retrieval.ipynb)
+[D2_2_memory.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_memory.ipynb)
 
-- [ ] The eval and the baseline (4 min)
-- [ ] BM25 with Arabic normalisation (7 min)
-- [ ] Vector search with character n-grams (6 min)
-- [ ] Both as tools: which does the agent pick? (8 min)
-- [ ] ✱ Stretch: When the corpus fits, skip retrieval
+- [ ] What deserves a memory? (5 min)
+- [ ] A store scoped to the signed-in agent (7 min)
+- [ ] Ten sessions: no memory, remember everything, remember preferences (6 min)
+- [ ] Recall a capped few (4 min)
+- [ ] Expire and forget (3 min)
+- [ ] ✱ Stretch: Memory tools in a live loop (key and AGENT_LIVE=1)
 
-### Session 3: Memory, skills and context files
+### Session 3: Skills and context files
 
-#### [day2#s3] Memory, skills and context files
+#### [day2#s3] Skills and context files
 
 *Session 3*
 
@@ -298,11 +283,11 @@ Score retrieval on twelve bilingual questions, build BM25 with Arabic normalisat
 
 - **Context file.** Every session needs it: the port, how to work, what never to do. Short. Always loaded.
 - **Skill.** Some tasks need it: how to quote a tariff, how to change a booking. A one-line index entry; the body on demand.
-- **Memory.** Learned in one session, needed in another: "NJM-4417 prefers Arabic". Written by the agent, capped.
+- **Memory.** Learned in one session, needed in another (Session 2): scoped to one agent, capped, expiring.
 
-#### [day2#bosla-context-file] A context file is short on purpose
+#### [day2#assistant-context-file] A context file is short on purpose
 
-*data/bosla/AGENTS.md*
+*data/assistant/AGENTS.md*
 
 ```markdown
 <!-- file: AGENTS.md (excerpt) -->
@@ -356,13 +341,13 @@ description: Quote berth hire for a vessel and
 
 #### [day2#skill-in-trace] The trace shows the skill loaded before the tariff was computed
 
-*The evidence*
+*The evidence · stand-in run*
 
-- user: "Agent code SHL-2290. Berth hire for Sahil Tide for 3 days? It carries fuel, dangerous goods."
+- user: "Agent code L2-2290. Berth hire for L2 Tide for 3 days? It carries fuel, dangerous goods."
 - call: `load_skill({"name": "tariff-quote"})`
-- call: `get_vessel({"vessel": "Sahil Tide"})` → 36,000 GT
+- call: `get_vessel({"vessel": "L2 Tide"})` → 36,000 GT
 - call: `compute_dues({"gross_tonnage": 36000, "days": 3, "dangerous_goods": true})`
-- final: "SAR 12,960 (TC-07, TC-04)."
+- final: "Berth hire for L2 Tide for 3 days: SAR 12,960 (TC-07, TC-04). ..."
 
 #### [day2#checkpoint-3] Where does the new rule go?
 
@@ -379,7 +364,7 @@ description: Quote berth hire for a vessel and
 
 Lab 2.3 · 25 min
 
-Write the context file into Bosla's prompt, parse two skills into an index, load a skill and its reference file on demand, and show the staged loading in a trace.
+Write the context file into the booking assistant's prompt, parse two skills into an index, load a skill and its reference file on demand, and show the staged loading in a trace. Runs without a key on a scripted model.
 
 [D2_3_context_skills.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_3_context_skills.ipynb)
 
@@ -395,15 +380,15 @@ Write the context file into Bosla's prompt, parse two skills into an index, load
 
 *Session 4*
 
-- Build an MCP server with tools and resources
-- Pass a provided test client in-process and over stdio
+- Explain why a standard tool interface lets many agents share one server
+- Build an MCP server with tools and resources and pass a provided test client
 - Connect an agent through capability discovery, with a trace
 
 #### [day2#why-a-protocol] A protocol lets any host discover tools it was not written with
 
 *Model Context Protocol*
 
-- **Without it.** Every host imports every tool: Bosla's code, an IDE's plugin and a desktop app each wrap the circulars their own way.
+- **Without it.** Every host imports every tool: the booking assistant's code, an IDE's plugin and a desktop app each wrap the circulars their own way.
 - **With it.** One server over the circulars. Each host connects, asks what is there, and calls it.
 
 | A server offers | Example |
@@ -412,13 +397,24 @@ Write the context file into Bosla's prompt, parse two skills into an index, load
 | resources | `circulars://index`, `circular://TC-07` |
 | instructions | "A superseded circular no longer applies." |
 
+#### [day2#one-server-many-agents] One tool server, many agents: write the tools once
+
+*A standard tool interface*
+
+- **Without a standard.** Three agents and four services need up to twelve adapters, each with its own bugs and its own access rules.
+- **With one.** Four servers and three clients. A fix or a new tool in a server reaches every agent at once.
+
+- The booking assistant, the harbour office's assistant and a coding agent share one circulars server.
+- Access rules and tests live in **one place**: the server.
+- Day 1 still applies: every connected agent reads the same names and descriptions, overlaps and all.
+
 #### [day2#server-in-code] A server is decorated functions
 
 *Lab 2.4 · step 2*
 
 ```python
 # file: Lab 2.4 (excerpt)
-server = MCPServer("marsa-circulars", instructions="...")
+server = MCPServer("port-circulars", instructions="...")
 
 @server.tool()
 def get_circular(circular_id: str) -> dict:
@@ -443,15 +439,15 @@ def circular(circular_id: str) -> str: ...
 
 **8 / 8** checks passed by the reference server, in-process and over stdio
 
-#### [day2#discovery-trace] Bosla learns the tools at run time: discovery, then calls
+#### [day2#discovery-trace] The booking assistant learns the tools at run time: discovery, then calls
 
-*Lab 2.4 · step 4*
+*Lab 2.4 · step 4 · stand-in run*
 
 - discover: `search_circulars(k, query)`
 - discover: `get_circular(circular_id)`
 - call: `search_circulars({"query": "cancellation fee", "k": 3})`
 - result: `{"circular_id": "TC-06", "status": "in force", ...}`
-- final: "25% of berth hire when less than 3 days before arrival (TC-06)."
+- final: "Cancellation fee: free 3 or more days before arrival; otherwise 25% of the booking's berth hire, rounded to the riyal (TC-06)."
 
 #### [day2#agent-to-agent-concept] Agent-to-agent: delegate a task, not a function call
 
@@ -465,11 +461,11 @@ def circular(circular_id: str) -> str: ...
 
 > **The A2A protocol** describes an agent with a card (what it can do) and a task lifecycle. Day 4 splits research and drafting between two agents and asks when that pays.
 
-#### [day2#checkpoint-4] How did Bosla learn the tool names?
+#### [day2#checkpoint-4] How did the booking assistant learn the tool names?
 
 *Checkpoint*
 
-**Question:** In Lab 2.4 Bosla calls `search_circulars` on the MCP server. Where did it get that tool's name and arguments?
+**Question:** In Lab 2.4 the booking assistant calls `search_circulars` on the MCP server. Where did it get that tool's name and arguments?
 
 - A. From an import of the server's Python module
 - B. From the model's training data
@@ -480,14 +476,14 @@ def circular(circular_id: str) -> str: ...
 
 Lab 2.4 · 25 min
 
-Build an MCP server over the circulars, pass the provided test client, and connect Bosla to it through discovery with a trace of discovery and calls.
+Build an MCP server over the circulars, pass the provided test client, and connect the booking assistant to it through discovery with a trace of discovery and calls. Runs without a key on a scripted model.
 
 [D2_4_mcp.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_4_mcp.ipynb)
 
 - [ ] Read the shape of a server (3 min)
 - [ ] Build the server (8 min)
 - [ ] Pass the provided tests, in-process and over stdio (6 min)
-- [ ] Bosla discovers the server and uses it, with a trace (8 min)
+- [ ] The booking assistant discovers the server and uses it, with a trace (8 min)
 - [ ] ✱ Stretch: Speak the protocol by hand over HTTP
 
 #### [day2#day-2-recap] Context is a budget you spend on purpose
@@ -496,13 +492,13 @@ Build an MCP server over the circulars, pass the provided test client, and conne
 
 - **Measure** tokens per turn; tool results grow fastest.
 - **Offload** moves information; **compaction** can lose it. Judge both on success.
-- **Retrieval**: score the top hit; protect against superseded text in the ranking.
+- **Memory**: remember how to serve, ask tools what is true; scope from the sign-in.
 
-- **Context file** always, **skills** on demand, **memory** capped.
-- **MCP**: tools and resources discovered at run time, tested through the protocol.
+- **Context file** always, **skills** on demand, **memories** capped and expiring.
+- **MCP**: one standard server shared by many agents, discovered at run time, tested through the protocol.
 
 #### [day2#tomorrow-harness] Harness and loop: the parts around the model, and proof they work
 
 *Tomorrow · Day 3*
 
-Remove one harness part and watch what breaks, rebuild Bosla on an agent SDK, check every booking against the schedule before the loop may stop, and grade twenty tasks over five trials.
+Remove one harness part and watch what breaks, rebuild the booking assistant on an agent SDK, check every booking against the schedule before the loop may stop, and plan a task before running it.

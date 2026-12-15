@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["openai>=3.30", "pydantic>=2.12", "python-dotenv>=1.1", "pandas>=2.2"]
 # ///
-"""A smoke evaluation for CI (Lab 4.4): five of Bosla's tasks, one fresh trial each, and a pass-rate gate.
+"""A smoke evaluation for CI (Lab 4.4): five of the booking assistant's tasks, one fresh trial each, and a pass-rate gate.
 
     uv run ci/smoke_eval.py                        # the baseline agent, gate at 0.8
     uv run ci/smoke_eval.py --regression           # the same agent with a seeded regression: must fail
@@ -10,7 +10,8 @@
 
 Exit code 0 when the pass rate reaches --min-rate, 1 otherwise, so a pipeline fails on a regression. The seeded
 regression removes two harness parts (prompt_rules and write_gate), the kind of change a refactor slips in.
-The response cache is off, so CI sees fresh samples. ci/smoke-eval.yml is a GitHub Actions workflow to copy.
+The response cache is off, so CI sees fresh samples. Without AGENT_LIVE=1 the scripted stand-in plays the model, so
+the gate then tests the harness code only. ci/smoke-eval.yml is a GitHub Actions workflow to copy.
 """
 
 from __future__ import annotations
@@ -25,7 +26,7 @@ sys.path.insert(0, str(LABS))
 os.environ.setdefault("AGENT_CACHE", "0")
 
 import agentkit as K  # noqa: E402
-import bosla  # noqa: E402
+import assistant  # noqa: E402
 import port  # noqa: E402
 import porttasks  # noqa: E402
 
@@ -38,7 +39,7 @@ def gate(passed: list[bool], min_rate: float) -> tuple[bool, float]:
     return rate >= min_rate, rate
 
 
-def smoke(task_ids: list[str], remove: set[str] = frozenset(), runner=bosla.run) -> list[dict]:
+def smoke(task_ids: list[str], remove: set[str] = frozenset(), runner=assistant.run) -> list[dict]:
     tasks = {t["id"]: t for t in porttasks.load_tasks("eval_tasks")}
     rows = []
     for tid in task_ids:

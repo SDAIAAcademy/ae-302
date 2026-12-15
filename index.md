@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.2.0"
+version: "2027.3.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-302/index.html"
@@ -13,7 +13,7 @@ AI Engineering Track · 4 teaching days + capstone day · 26 hours · Level 300
 
 Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness
 
-Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional ports authority they write the loop from scratch, budget the context, add a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, gate bookings in a checkpointed state graph, and ship a traced, evaluated and contained agent behind an API.
+Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.
 
 **Who it is for:** Practitioners: developers and engineers who already build applications on language models and now need agents that are measured, contained and shipped.
 
@@ -21,29 +21,29 @@ Participants build an agent as a model in a loop calling typed tools inside a sa
 
 ## The case study
 
-**Marsa Ports Authority.** Marsa Ports Authority is a fictional Red Sea port authority with three services: a berth schedule, bilingual tariff circulars and a booking service with write actions. Participants build Bosla, its booking assistant, as a model in a loop calling typed tools: the loop from scratch, a context budget, a context file, a tariff skill and an MCP server over the circulars, an SDK comparison, a check of every booking against the schedule, evaluation over repeated trials, a booking graph that pauses for the duty harbour master at a risk threshold, an injection attack and its containment, and an API service gated in CI. All data is synthetic and generated with a fixed seed.
+**A port authority.** The case organisation is a fictional port authority with three services: a berth schedule, bilingual tariff circulars and a booking service with write actions. Participants build its booking assistant as a model in a loop calling typed tools: a tool set safe to retry, the loop from scratch, a context budget, a memory across sessions, a context file, a tariff skill and an MCP server over the circulars, an SDK comparison, a check of every booking against the schedule, a plan that is checked before it runs, a booking graph that pauses for the duty harbour master at a risk threshold, an injection attack and its containment, and an API service gated in CI. All data is synthetic and generated with a fixed seed.
 
 ## The course
 
-### Day 1: From Model to Agent
+### Day 1: Tools and the Agent Loop
 
 Slides: https://sdaiaacademy.github.io/ae-302/slides/day1.md
 
-- **Session 1: Three API shapes**
-  - Explain what a language model predicts and why its output varies
-  - Call one open-weight model through three API shapes
-  - Read stop reasons and token usage in each shape
-  - [Lab 1.1: One model, three API shapes (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_three_shapes.ipynb)
-- **Session 2: Structured outputs**
-  - Define a schema whose constraints catch wrong values
-  - Request output under a JSON Schema response format
-  - Recover from malformed replies with validation and repair
-  - [Lab 1.2: A berth request as a validated object (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_structured_outputs.ipynb)
-- **Session 3: Tools**
-  - Describe a tool call as a request the application executes
-  - Write typed argument schemas for schedule and booking tools
-  - Return errors a model can act on
-  - [Lab 1.3: Typed tools with useful errors (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_typed_tools.ipynb)
+- **Session 1: Designing a tool set**
+  - Explain why overlapping tool descriptions cause wrong-tool selection
+  - Rewrite tool descriptions and merge near-twin tools
+  - Measure the routing error rate and the tokens tool definitions add to every call
+  - [Lab 1.1: Measuring a tool set (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_tool_set.ipynb)
+- **Session 2: Tool errors and recovery**
+  - Sort tool errors into fix the arguments, retry, or change course
+  - Make a write tool safe to retry with a request key
+  - Stop a stuck run with an error budget per run
+  - [Lab 1.2: Tool errors, retries and request keys (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_tool_errors.ipynb)
+- **Session 3: Steps compound: success and cost of a run**
+  - Compute run success from per-step success measured in traces
+  - Compare fixing a weak step with shortening the chain
+  - Estimate the token cost of a run as its context grows step by step
+  - [Lab 1.3: Success and cost from 400 recorded runs (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_compounding.ipynb)
 - **Session 4: The agent loop from scratch**
   - Write an agent loop without a framework or AI assistance
   - Bound it with a step budget and explicit stop rules
@@ -59,19 +59,19 @@ Slides: https://sdaiaacademy.github.io/ae-302/slides/day2.md
   - Offload large tool results to files the agent can page through
   - Compact old turns into notes without losing what the answer needs
   - [Lab 2.1: Context as a budget (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_1_context_budget.ipynb)
-- **Session 2: Retrieval for agents**
-  - Score retrieval on the top hit, not only the top three
-  - Build keyword search with Arabic normalisation and a vector search
-  - Read from a trace which search tool the agent chose
-  - [Lab 2.2: Keyword and vector search over circulars (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_retrieval.ipynb)
-- **Session 3: Memory, skills and context files**
+- **Session 2: Memory across sessions**
+  - Decide what an agent should remember and what it should read from a tool
+  - Scope memory to the authenticated agent, never to a tool argument
+  - Cap what is recalled, expire old memories and forget on request
+  - [Lab 2.2: A memory that survives sessions (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_memory.ipynb)
+- **Session 3: Skills and context files**
   - Write a short context file for an agent
   - Package a procedure as a skill with an index line
   - Show staged loading of a skill in a trace
   - [Lab 2.3: A context file and a tariff skill (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_3_context_skills.ipynb)
 - **Session 4: Model Context Protocol**
-  - Build an MCP server with tools and resources
-  - Pass a provided test client in-process and over stdio
+  - Explain why a standard tool interface lets many agents share one server
+  - Build an MCP server with tools and resources and pass a provided test client
   - Connect an agent through capability discovery, with a trace
   - [Lab 2.4: An MCP server over the circular store (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_4_mcp.ipynb)
 
@@ -94,11 +94,11 @@ Slides: https://sdaiaacademy.github.io/ae-302/slides/day3.md
   - Keep the loop running while the check fails, within a budget
   - Compare outcomes with and without verification
   - [Lab 3.3: Verification inside the loop (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb)
-- **Session 4: Evaluating agents**
-  - Grade agent runs with code and model graders
-  - Compute success in any and in every trial
-  - Compute cost per completed task
-  - [Lab 3.4: Grading over five trials (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_evals.ipynb)
+- **Session 4: Planning and re-planning**
+  - Validate a plan with code before any step runs
+  - Execute independent steps together and re-plan after a failed step
+  - Compare model calls and tokens with the reactive loop
+  - [Lab 3.4: Plan, validate, execute, re-plan (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_planning.ipynb)
 
 ### Day 4: Graph and Production
 
@@ -131,26 +131,28 @@ Slides: https://sdaiaacademy.github.io/ae-302/slides/day5.md
 
 ## Capstone
 
-An individual research agent over the synthetic documents of Marsa Ports Authority, built on the course starter (labs/capstone/) or an own harness: at least three tools with one over MCP, a context rule, step and cost budgets, and a human approval on every write. It is evaluated on at least 15 tasks over five trials on two configurations, and contained by removing one leg of private data, untrusted content and exit path, with a logged injection run in which exfiltration fails.
+An individual research agent over the synthetic documents of the port authority of the case study, built on the course starter (labs/capstone/) or an own harness: at least three tools with one over MCP, a context rule, step and cost budgets, and a human approval on every write. It is run on at least 15 tasks over five trials on two configurations with the starter's evaluation script, and contained by removing one leg of private data, untrusted content and exit path, with a logged injection run in which exfiltration fails.
 
-**What you submit:** A public repository whose README reports success over repeated trials (pass^5 and pass@5), cost per completed task and the containment design, with the per-run results, the injection log and timestamped agent transcripts committed. Then an eight-minute live defence: the participant runs the agent on a task the assessor supplies and explains one failure from its trace.
+**What you submit:** A public repository whose README reports the evaluation script's results over repeated trials (pass^5, pass@5 and cost per completed task), the tool set, the context and planning design, and the containment design, with the per-run results, the injection log and timestamped agent transcripts committed. Then an eight-minute live defence: the participant runs the agent on a task the assessor supplies and explains one failure from its trace.
 
 **Rubric:**
 
 - Working agent: 25%
 - Context and harness design: 20%
-- Evaluation over trials: 20%
+- Results over repeated trials: 20%
 - Containment: 20%
 - Reproducibility: 15%
 
 ## Outcomes
 
 - **LO1** Implement a tool-calling agent loop without a framework, with typed tool schemas, a step budget and explicit completion criteria, given three synthetic port services and ten tasks (Applied) Evidence: a loop that completes at least seven tasks, with a trace per run
-- **LO2** Apply compaction, offloading of tool results and staged loading of skills, and measure the effect on tokens and success, given long tasks that overflow a fixed context budget (Applied) Evidence: a before-and-after table of tokens, cost and success
+- **LO2** Apply compaction, offloading of tool results, staged loading of skills and a scoped memory across sessions, and measure the effect on tokens and success, given long tasks that overflow a fixed context budget and repeated sessions of one shipping agent (Applied) Evidence: a before-and-after table of tokens, cost and success, and a memory that passes a leak test across agent codes
 - **LO3** Implement a protocol server over a document store and connect the agent to it through capability discovery, given the port's circulars and a provided test client (Applied) Evidence: a server that passes the provided tests, with a trace of discovery and calls
 - **LO4** Design a checkpointed state-graph agent with a human approval gate at a defined risk threshold, given booking changes, some of which affect safety or fees (Performance) Evidence: a graph that pauses, resumes after approval and survives a restart, with a test per path
-- **LO5** Evaluate the agent over repeated trials, including runs against a seeded prompt injection, given 20 tasks with five trials each and a circular carrying planted instructions (Performance) Evidence: success in every and in any trial, cost per completed task, and a logged injection run in which exfiltration fails
+- **LO5** Contain the agent against a seeded prompt injection and report its success over repeated runs with the provided evaluation script, given 20 tasks and a circular carrying planted instructions (Performance) Evidence: a logged injection run in which exfiltration fails, and the script's report of success in every and in any of five trials
 - **LO6** Deliver the agent as a traced API service gated by a smoke evaluation in continuous integration, given a repository with a pipeline and a trace collector (Performance) Evidence: a run that passes on the baseline and fails on a seeded regression, and a README stating tools, permissions and operating limits
+- **LO7** Design an agent's tool set and its error handling, and estimate how per-step success and a growing context set the success and cost of a run, given overlapping port tools, a flaky booking service and recorded runs (Applied) Evidence: a routing error rate before and after a redesign, a write charged once under retries, and a table of per-step success and cost per run
+- **LO8** Design a plan-and-execute agent that validates its plan before running it, runs independent steps together and re-plans after a failed step, and compare it with the reactive loop on model calls and tokens, given five booking tasks (Performance) Evidence: a validator that rejects a bad plan, a trace of waves and one re-plan, and a comparison table
 
 ## Tools
 
@@ -167,7 +169,7 @@ An individual research agent over the synthetic documents of Marsa Ports Authori
 - AE-203 Building Applications on Language Models
 - Writes typed Python and calls a web API that returns JSON
 - Runs a container and reads its logs
-- Setup: a laptop CPU with uv, or Google Colab, and a key for a free hosted model (OpenRouter by default). Nothing downloads a model. Run 00_setup_check before Day 1; see labs/README.md.
+- Setup: a laptop CPU with uv, or Google Colab. Every lab runs without a key on scripted stand-ins, the default; with AGENT_LIVE=1 and a key for a free hosted model (OpenRouter by default) the labs run on a model. Nothing downloads a model. Run 00_setup_check before Day 1; see labs/README.md.
 
 ## Sources
 
@@ -177,7 +179,11 @@ An individual research agent over the synthetic documents of Marsa Ports Authori
 - [Anthropic: Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents)
 - [Anthropic: Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
 - [AGENTS.md, the context-file convention](https://agents.md/)
-- [Liu et al.: Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172)
+- [Yao et al.: ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)
+- [Wang et al.: Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models](https://arxiv.org/abs/2305.04091)
+- [Kim et al.: An LLM Compiler for Parallel Function Calling](https://arxiv.org/abs/2312.04511)
+- [Packer et al.: MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560)
+- [IETF HTTPAPI working group: The Idempotency-Key HTTP Header Field (Internet-Draft)](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
 
 ### Harnesses, SDKs and evaluation
 
@@ -205,4 +211,4 @@ An individual research agent over the synthetic documents of Marsa Ports Authori
 
 SDAIA Academy · AI Engineering Track · Agentic Systems Engineering: Loops, Context and Harnesses
 
-Course version 2027.2.0 · engine 1.0.4 · built 2026-12-14 · commit cc524ae
+Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit eafb8cf

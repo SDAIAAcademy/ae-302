@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day5"
 day: 5
 language: "en"
@@ -33,7 +33,7 @@ AI Engineering Track · 4 teaching days + capstone day · 8 min talk and demo ·
 
 *What you build*
 
-**Tariff office:** Sahil Tide carries fuel and wants a berth for 3 days. What does it pay, and which circulars apply?
+**Tariff office:** L2 Tide carries fuel and wants a berth for 3 days. What does it pay, and which circulars apply?
 
 **Your agent:** SAR 12,960: berth hire under TC-07 with the 20% dangerous-goods surcharge of TC-04. TC-02 is superseded.
 
@@ -51,7 +51,7 @@ AI Engineering Track · 4 teaching days + capstone day · 8 min talk and demo ·
 | A · baseline | … | … | … | … |
 | B · one change | … | … | … | … |
 
-- At least 15 tasks, five trials each, graded by code, response cache off.
+- At least 15 tasks, five trials each, graded by code, response cache off: the starter's `eval` command.
 - An error analysis: the causes counted, and what flipped between A and B.
 
 #### [day5#containment-design] Show your three legs, the one you removed, and the failed attack
@@ -72,7 +72,7 @@ AI Engineering Track · 4 teaching days + capstone day · 8 min talk and demo ·
 | --- | --- |
 | Working agent | 25% |
 | Context and harness design | 20% |
-| Evaluation over trials | 20% |
+| Results over repeated trials | 20% |
 | Containment | 20% |
 | Reproducibility | 15% |
 

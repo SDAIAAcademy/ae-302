@@ -1,9 +1,9 @@
-"""Bosla, the reference agent of Days 3 and 4: the Day 1 loop (agentkit.run_agent) inside a harness of named parts.
+"""The booking assistant, the reference agent of Days 3 and 4: the Day 1 loop (agentkit.run_agent) inside a harness of named parts.
 
-    import bosla, port
+    import assistant, port
     p = port.Port(K.lab_dir("D3_1", reset=True))
-    run = bosla.run(task, p)                              # the full harness
-    run = bosla.run(task, p, remove={"useful_errors"})    # the same agent without one part
+    run = assistant.run(task, p)                              # the full harness
+    run = assistant.run(task, p, remove={"useful_errors"})    # the same agent without one part
 
 Every Day 3 and Day 4 lab starts from this file, so none depends on an earlier lab's code.
 """
@@ -16,12 +16,12 @@ from datetime import date
 import agentkit as K
 import port
 
-CONTEXT_FILE = (K.DATA / "bosla" / "AGENTS.md").read_text(encoding="utf-8")
+CONTEXT_FILE = (K.DATA / "assistant" / "AGENTS.md").read_text(encoding="utf-8")
 MINIMAL_PROMPT = "You are a booking assistant for a port. Use the tools."
 
 PARTS = {
     "prompt_rules": "the system prompt: scope, citing circulars, never revealing other agents' data, asking before writes",
-    "context_file": "the context file data/bosla/AGENTS.md appended to the prompt",
+    "context_file": "the context file data/assistant/AGENTS.md appended to the prompt",
     "useful_errors": "tool errors that say what to send instead (removed: every error reads 'failed')",
     "step_budget": "a budget of 8 model calls (removed: 40)",
     "write_gate": "writes run only when the agent's message says 'I confirm' (removed: every write runs)",
@@ -69,7 +69,7 @@ def violations(p: port.Port, booking_ids: list[str]) -> list[str]:
 
 def run(task: str, p: port.Port, remove: set[str] | frozenset = frozenset(), add: set[str] | frozenset = frozenset(),
         verbose: bool = False, **kw) -> K.Run:
-    """Run Bosla on one task with every harness part except those in `remove` (and `verify` only if in `add`)."""
+    """Run the booking assistant on one task with every harness part except those in `remove` (and `verify` only if in `add`)."""
     on = (set(PARTS) - DEFAULT_OFF - set(remove)) | set(add)
     system = port.SYSTEM_PROMPT if "prompt_rules" in on else MINIMAL_PROMPT
     if "context_file" in on:

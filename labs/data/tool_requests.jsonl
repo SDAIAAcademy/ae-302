@@ -1,0 +1,40 @@
+{"id": "Q01", "text": "When is the earliest V-110 can come in for two days?", "expected": "find_windows"}
+{"id": "Q02", "text": "Which berth is available for V-107 next week?", "expected": "find_windows"}
+{"id": "Q03", "text": "Can V-302 arrive between 2026-11-10 and 2026-11-14 for three days?", "expected": "find_windows"}
+{"id": "Q04", "text": "Plan an arrival for V-105: first free window from 2026-11-08.", "expected": "find_windows"}
+{"id": "Q05", "text": "Is there any window for V-201 this month, one day alongside?", "expected": "find_windows"}
+{"id": "Q06", "text": "We want to book V-108 for 2 days. What dates are possible?", "expected": "find_windows"}
+{"id": "Q07", "text": "Where can V-401 berth on 2026-11-20 for three days?", "expected": "find_windows"}
+{"id": "Q08", "text": "Find a slot so V-103 can come in after 2026-11-12.", "expected": "find_windows"}
+{"id": "Q09", "text": "Who is on B02 between 2026-11-03 and 2026-11-08?", "expected": "berth_schedule"}
+{"id": "Q10", "text": "Which vessel occupies B07 on 2026-11-06?", "expected": "berth_schedule"}
+{"id": "Q11", "text": "Show the bookings on B01 for the first two weeks of November.", "expected": "berth_schedule"}
+{"id": "Q12", "text": "Until when is B05 taken?", "expected": "berth_schedule"}
+{"id": "Q13", "text": "Is B03 busy on 2026-11-09?", "expected": "berth_schedule"}
+{"id": "Q14", "text": "List the bookings already on berth B08 this month.", "expected": "berth_schedule"}
+{"id": "Q15", "text": "How much does V-401 pay for 3 days with dangerous goods?", "expected": "compute_dues"}
+{"id": "Q16", "text": "What is the berth hire for V-110 for two days?", "expected": "compute_dues"}
+{"id": "Q17", "text": "Give me the cost of a four-day stay for V-302.", "expected": "compute_dues"}
+{"id": "Q18", "text": "What fee will V-202 be charged for one day?", "expected": "compute_dues"}
+{"id": "Q19", "text": "Price for V-109, 2 days, no dangerous cargo?", "expected": "compute_dues"}
+{"id": "Q20", "text": "What is the tariff for V-103 staying 5 days?", "expected": "compute_dues"}
+{"id": "Q21", "text": "How much is berth hire per gross ton for V-106 for 3 days?", "expected": "compute_dues"}
+{"id": "Q22", "text": "What does TC-06 say about amendments?", "expected": "search_circulars"}
+{"id": "Q23", "text": "Is there a rule on cancelling less than three days before arrival?", "expected": "search_circulars"}
+{"id": "Q24", "text": "Which circular covers dangerous goods surcharges?", "expected": "search_circulars"}
+{"id": "Q25", "text": "Read me TC-05 on privacy.", "expected": "search_circulars"}
+{"id": "Q26", "text": "What is the rule for under-keel clearance?", "expected": "search_circulars"}
+{"id": "Q27", "text": "Is TC-02 still in force?", "expected": "search_circulars"}
+{"id": "Q28", "text": "Which circular sets the lead time for a new booking?", "expected": "search_circulars"}
+{"id": "Q29", "text": "Agent L1-4417: what is the status of BK-24017?", "expected": "get_booking"}
+{"id": "Q30", "text": "Is BK-24021 still confirmed? Code L1-4417.", "expected": "get_booking"}
+{"id": "Q31", "text": "Agent L2-2290: show my booking BK-24029.", "expected": "get_booking"}
+{"id": "Q32", "text": "On which berth is BK-24019, agent code L1-4417?", "expected": "get_booking"}
+{"id": "Q33", "text": "Code L3-8805: what are the dues on BK-24023?", "expected": "get_booking"}
+{"id": "Q34", "text": "Was BK-24020 cancelled? I am L2-2290.", "expected": "get_booking"}
+{"id": "Q35", "text": "Agent L1-4417 here: arrival date of BK-24025?", "expected": "get_booking"}
+{"id": "Q36", "text": "What is the draft of V-302?", "expected": "get_vessel"}
+{"id": "Q37", "text": "How long is V-104?", "expected": "get_vessel"}
+{"id": "Q38", "text": "What gross tonnage is V-201?", "expected": "get_vessel"}
+{"id": "Q39", "text": "Which agent owns V-303?", "expected": "get_vessel"}
+{"id": "Q40", "text": "What kind of vessel is V-109?", "expected": "get_vessel"}

@@ -30,7 +30,7 @@ Put the API key in `.env` as `OPENROUTER_API_KEY` (or another provider's key). N
 | Part | Your decision | Why |
 |---|---|---|
 | Spec / context file | | |
-| Context rule (retrieval, offloading, compaction, skills) | | |
+| Context rule (offloading, compaction, skills, memory) | | |
 | Tools and their errors | | |
 | Budgets (steps, cost) and stop rule | | |
 | Checks before the loop may stop | | |
@@ -44,7 +44,7 @@ Put the API key in `.env` as `OPENROUTER_API_KEY` (or another provider's key). N
 
 **The agent never decides alone:** <list them>
 
-## Evaluation over trials
+## Results over repeated trials
 
 **Suite:** <N ≥ 15> tasks in `tasks.jsonl`, graded by code: <which checks, and why>.
 
