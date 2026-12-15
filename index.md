@@ -205,4 +205,4 @@ An individual research agent over the synthetic documents of Marsa Ports Authori
 
 SDAIA Academy · AI Engineering Track · Agentic Systems Engineering: Loops, Context and Harnesses
 
-Course version 2027.2.0 · engine 1.0.3 · built 2026-12-14 · commit cc524ae
+Course version 2027.2.0 · engine 1.0.4 · built 2026-12-14 · commit cc524ae
