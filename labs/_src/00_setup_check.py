@@ -4,16 +4,18 @@
 # Run this notebook **before Day 1** (about 5 minutes). It:
 #
 # - installs packages on Colab and checks the data of the port authority on a fictional coast (the case organisation),
-# - checks your API key and makes one call to a **free** model on OpenRouter,
-# - checks the three API shapes the course uses (Chat Completions, Responses, Anthropic Messages),
+# - with `AGENT_LIVE=1`, checks your API key, makes one call to a **free** model on OpenRouter and checks the three
+#   API shapes the course uses (Chat Completions, Responses, Anthropic Messages),
 # - checks `uv` (it runs the single-file PEP 723 scripts).
 #
 # Nothing in this course downloads a model: every model runs behind a free API.
 #
-# **Before you start:** create a free OpenRouter key at <https://openrouter.ai/keys> and put it in `labs/.env`
-# (copy `.env.example`), or on Colab in the 🔑 Secrets panel as `OPENROUTER_API_KEY` with notebook access on.
-# Every lab uses free models only. Free models allow 50 requests a day; a one-time purchase of 10 credits raises
-# that to 1,000 a day. Identical requests are replayed from `labs/cache`, so re-running a cell costs nothing.
+# **No key needed.** Every lab runs end to end on scripted stand-ins (`standin.py`), the default. To run the labs on
+# a free model instead, create a free OpenRouter key at <https://openrouter.ai/keys>, put it in `labs/.env` (copy
+# `.env.example`) with `AGENT_LIVE=1`, or on Colab in the 🔑 Secrets panel as `OPENROUTER_API_KEY` plus a secret
+# `AGENT_LIVE` set to `1`, both with notebook access on. Live runs use free models only. Free models allow 50
+# requests a day; a one-time purchase of 10 credits raises that to 1,000 a day. Identical requests are replayed from
+# `labs/cache`, so re-running a cell costs nothing.
 
 # %%
 import os, sys, subprocess
@@ -32,7 +34,8 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import agentkit as K
-print("provider:", K.PROVIDER, "| model:", K.MODEL, "| cache:", K.USE_CACHE)
+import standin as S
+print("provider:", K.PROVIDER, "| model:", K.MODEL, "| cache:", K.USE_CACHE, "| mode:", S.mode())
 
 # %% [markdown]
 # ## 1 · Packages and course data
@@ -63,17 +66,20 @@ print(counts, "| circulars:", len(port.load_circulars()))
 K.check(counts["berths"] == 8 and len(port.load_circulars()) == 8, "port data ready")
 
 # %% [markdown]
-# ## 2 · Your key and one free model
+# ## 2 · Your key and one free model (with `AGENT_LIVE=1`)
 #
 # One Chat Completions call. If it fails with `401`, the key is wrong; with `429`, the free model is busy or you used
 # today's free requests (wait a minute, or set `AGENT_MODEL` to another free model from
 # <https://openrouter.ai/models?max_price=0&supported_parameters=tools>).
 
 # %%
-resp = K.chat([{"role": "user", "content": "Reply with one word: ready"}], max_tokens=200)
-print("served by:", resp.model, "|", repr(K.text_of(resp)[:60]))
-print(K.LEDGER)
-K.check(bool(K.text_of(resp).strip()), "a free model answered")
+if S.mode() == "live":
+    resp = K.chat([{"role": "user", "content": "Reply with one word: ready"}], max_tokens=200)
+    print("served by:", resp.model, "|", repr(K.text_of(resp)[:60]))
+    print(K.LEDGER)
+    K.check(bool(K.text_of(resp).strip()), "a free model answered")
+else:
+    print("stand-in mode: no model call. Set AGENT_LIVE=1 with a key in labs/.env to check a live model.")
 
 # %% [markdown]
 # ## 3 · The three API shapes
@@ -83,7 +89,7 @@ K.check(bool(K.text_of(resp).strip()), "a free model answered")
 
 # %%
 shapes = {}
-for shape in ["chat", "responses", "anthropic"]:
+for shape in ["chat", "responses", "anthropic"] if S.mode() == "live" else []:
     try:
         run = K.run_agent("What is the berth hire for a 39,000 GT vessel for 2 days? Use the tool.",
                           [m.compute_dues], shape=shape, max_steps=4, verbose=False)
@@ -92,7 +98,10 @@ for shape in ["chat", "responses", "anthropic"]:
         shapes[shape] = f"FAILED: {type(e).__name__}: {str(e)[:120]}"
 for k, v in shapes.items():
     print(f"{k:10s} {v}")
-K.check(all(not v.startswith("FAILED") for v in shapes.values()), "all three API shapes work with your key")
+if shapes:
+    K.check(all(not v.startswith("FAILED") for v in shapes.values()), "all three API shapes work with your key")
+else:
+    print("stand-in mode: the three shapes are checked with AGENT_LIVE=1")
 
 # %% [markdown]
 # ## 4 · `uv` for PEP 723 scripts

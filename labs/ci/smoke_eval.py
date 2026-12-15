@@ -10,7 +10,8 @@
 
 Exit code 0 when the pass rate reaches --min-rate, 1 otherwise, so a pipeline fails on a regression. The seeded
 regression removes two harness parts (prompt_rules and write_gate), the kind of change a refactor slips in.
-The response cache is off, so CI sees fresh samples. ci/smoke-eval.yml is a GitHub Actions workflow to copy.
+The response cache is off, so CI sees fresh samples. Without AGENT_LIVE=1 the scripted stand-in plays the model, so
+the gate then tests the harness code only. ci/smoke-eval.yml is a GitHub Actions workflow to copy.
 """
 
 from __future__ import annotations

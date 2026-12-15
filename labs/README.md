@@ -2,27 +2,27 @@
 
 Hands-on notebooks for the SDAIA Academy course **AE-302 Agentic Systems Engineering: Loops, Context and Harnesses (هندسة الأنظمة الوكيلية: الحلقات والسياق وأطر التشغيل)**. Every lab builds a piece of the **booking assistant** (مساعد حجز الأرصفة) of **a port authority on a fictional coast** (هيئة موانئ على ساحل خيالي, the case organisation), which runs a berth schedule, bilingual tariff circulars and a booking service with write actions. Each lab starts from a supplied reference state, so none depends on an earlier one.
 
-All labs use **free models over an API**. Nothing runs a model on your machine, and a laptop CPU or a Colab CPU runtime is enough. Labs 1.1, 1.2, 1.3, 2.2, 3.3 and 3.4 also run end to end **without a key**: they use scripted stand-ins (`standin.py`) or recorded runs, print which one ran, and switch to the free model when a key is set (`AGENT_STANDIN=1` forces the stand-in).
+Every lab runs end to end **without a key**, and that is the default: the model's part is played by scripted stand-ins (`standin.py`) or recorded runs, and each notebook prints which one ran. The stand-ins are scripts, not models: their numbers describe the script. To run the labs on **free models over an API**, set `AGENT_LIVE=1` with a key (below). Nothing runs a model on your machine, and a laptop CPU or a Colab CPU runtime is enough.
 
 ## Quick start
 
-**1 · Get a free OpenRouter key.** Create one at <https://openrouter.ai/keys>. Free models (IDs ending in `:free`) allow 50 requests a day and 20 a minute. A one-time purchase of 10 credits raises the limit to 1,000 free-model requests a day; the credits are not spent by free models. Identical requests are replayed from `labs/cache/`, so re-running a cell costs nothing.
+**1 · Optional: get a free OpenRouter key** for the live path. Create one at <https://openrouter.ai/keys>. Free models (IDs ending in `:free`) allow 50 requests a day and 20 a minute. A one-time purchase of 10 credits raises the limit to 1,000 free-model requests a day; the credits are not spent by free models. Identical requests are replayed from `labs/cache/`, so re-running a cell costs nothing.
 
 **2a · Google Colab**
 1. Open a notebook from the [course page](https://sdaiaacademy.github.io/ae-302/), or directly: `https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/<notebook>.ipynb`.
-2. In the 🔑 **Secrets** panel add `OPENROUTER_API_KEY` and turn on notebook access.
+2. For the live path, in the 🔑 **Secrets** panel add `OPENROUTER_API_KEY` and `AGENT_LIVE` (value `1`) and turn on notebook access. Without them the labs run on the stand-ins.
 3. Run the first cell. It clones this repository and installs `requirements-colab.txt`.
 
 **2b · Local**
 ```bash
 git clone https://github.com/SDAIAAcademy/ae-302
 cd ae-302/labs
-cp .env.example .env           # then paste your key into .env
+cp .env.example .env           # optional: your key and AGENT_LIVE=1 for the live path
 uv sync                        # creates .venv from pyproject.toml (uv.lock pins every version)
 uv run python port_data.py     # optional: rebuilds data/port.sqlite (committed)
 uv run jupyter lab
 ```
-Run `00_setup_check.ipynb` once before Day 1. It checks your key against all three API shapes and checks `uv`.
+Run `00_setup_check.ipynb` once before Day 1. It checks the course data and `uv`, and with `AGENT_LIVE=1` your key against all three API shapes.
 
 **Standalone programs** (the MCP server, the CI smoke evaluation) are single-file [PEP 723](https://peps.python.org/pep-0723/) scripts that declare their own dependencies. Run them with `uv run <file>.py`.
 
@@ -36,18 +36,21 @@ Run `00_setup_check.ipynb` once before Day 1. It checks your key against all thr
 | `AGENT_FALLBACKS` | `google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3-super-120b-a12b:free` | tried in order when a free model is rate-limited |
 | `AGENT_CACHE` | `1` | `0` sends every request to the model |
 | `AGENT_QUICK` | `0` | `1` shrinks eval runs and samples to save free requests |
-| `AGENT_STANDIN` | `0` | `1` makes Labs 1.1, 2.2, 3.3 and 3.4 use their scripted stand-in even when a key is set |
+| `AGENT_LIVE` | `0` | `1` sends the labs' model calls to the provider (needs a key); `0` runs every lab on the scripted stand-ins |
+| `AGENT_STANDIN` | `0` | `1` forces the stand-ins even when `AGENT_LIVE=1` |
 
 Free models change often. If the default disappears or is busy, pick another free model with tool support and check it on [Artificial Analysis](https://artificialanalysis.ai/models), [BFCL](https://gorilla.cs.berkeley.edu/leaderboard.html) or [τ²-bench](https://taubench.com) before relying on it.
 
-**Any other engine** that serves the OpenAI and/or Anthropic API shapes works with `AGENT_PROVIDER=custom`: vLLM, SGLang, llama.cpp, Ollama, LM Studio or LiteLLM. Set `LLM_BASE_URL` (OpenAI shape, ending in `/v1`), `LLM_ANTHROPIC_BASE_URL` (Messages shape), `LLM_API_KEY` and `LLM_MODEL`. A small Qwen or Gemma model is enough for local experiments; the labs are tuned for the free API models.
+**Any other engine** that serves the OpenAI and/or Anthropic API shapes works with `AGENT_PROVIDER=custom` and `AGENT_LIVE=1`: vLLM, SGLang, llama.cpp, Ollama, LM Studio or LiteLLM. Set `LLM_BASE_URL` (OpenAI shape, ending in `/v1`), `LLM_ANTHROPIC_BASE_URL` (Messages shape), `LLM_API_KEY` and `LLM_MODEL`. A small Qwen or Gemma model is enough for local experiments; the labs are tuned for the free API models.
 
 ## Notebooks
+
+The last column names what the live path (`AGENT_LIVE=1`) uses; on the default stand-in path no notebook calls a provider.
 
 | Day | Session | Notebook | API shapes |
 |---|---|---|---|
 | 0 | Setup | [`00_setup_check.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/00_setup_check.ipynb) | all three |
-| 1 | Measuring a tool set | [`D1_1_tool_set.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_tool_set.ipynb) | none needed (stand-in chooser); Chat Completions with a key |
+| 1 | Measuring a tool set | [`D1_1_tool_set.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_tool_set.ipynb) | none needed (stand-in chooser); Chat Completions when live |
 | 1 | Tool errors, retries and request keys | [`D1_2_tool_errors.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_tool_errors.ipynb) | none (stretch: Chat Completions) |
 | 1 | Success and cost from 400 recorded runs | [`D1_3_compounding.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_compounding.ipynb) | none (recorded runs) |
 | 1 | The agent loop from scratch | [`D1_4_agent_loop.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb) | Chat Completions |
@@ -102,7 +105,7 @@ Planted problems, for the trainer: TC-02 is superseded by TC-07 (52,000 GT for 3
 | Helper | What it does |
 |---|---|
 | `client()`, `anthropic_client()` | OpenAI and Anthropic SDK clients pointed at the configured provider |
-| `chat(messages, tools=...)` | one cached, retried Chat Completions call with free-model fallbacks |
+| `chat(messages, tools=...)` | one cached, retried Chat Completions call with free-model fallbacks; the scripted model answers unless `AGENT_LIVE=1` |
 | `tool_schema(fn, shape)` | a tool definition from a typed, documented Python function, for `chat`, `responses`, `anthropic` or `mcp` |
 | `call_tool(tools, name, args)` | runs a tool call; returns JSON, or a JSON error the model can recover from |
 | `run_agent(task, tools, shape=...)` | the course's reference agent loop over all three API shapes, with budgets, permissions and hooks |
@@ -112,7 +115,7 @@ Planted problems, for the trainer: TC-02 is superseded by TC-07 (52,000 GT for 3
 | `serve(cmd, ready_url)` / `stop(proc)` | start a background server (e.g. `uv run servers/...`) and stop it with its child processes |
 | `LEDGER` | calls, tokens, cached tokens and cost so far |
 
-`standin.py` holds the scripted stand-ins of the key-free labs: a word-overlap tool chooser (Lab 1.1) and a fixed planner per task (Lab 3.4). They are scripts, not models: their numbers describe the script, and each notebook prints which one ran.
+`standin.py` holds the scripted stand-ins: a word-overlap tool chooser (Lab 1.1), the booking assistant of Lab 3.3, a fixed planner per task (Lab 3.4), and `ScriptedModel`, which answers every `chat` call unless `AGENT_LIVE=1` (Labs 1.4 to 4.4, and the Agents SDK of Lab 3.2 through `async_client()`). The scripted model follows a rule only when the rule is in its prompt, obeys instructions it reads in tool results, repeats a call whose error says only "failed", and keeps short notes of the fields a question names: each on purpose, so that every lab's mechanism shows. They are scripts, not models: their numbers describe the script, and each notebook prints which one ran.
 
 `porttasks.grade(task, final, tool_calls, port)` grades a run by code: strings in the answer, write calls, the database after the run.
 

@@ -9,10 +9,10 @@
 # **Reference state.** Ten draft tools over the port services, 40 requests from shipping agents, each labelled with
 # the tool it needs. Nothing from another lab.
 #
-# **Which chooser runs.** Without a key, a **scripted stand-in** picks the tool whose name and description share the
+# **Which chooser runs.** By default, a **scripted stand-in** picks the tool whose name and description share the
 # most words with the request, weighting words few tools use. It is not a model, but it fails for the reason a model
-# fails: it cannot tell apart two descriptions written in the same words. With `OPENROUTER_API_KEY` set (and
-# `AGENT_STANDIN` not `1`), each request goes to the free model once and its first tool call is read instead.
+# fails: it cannot tell apart two descriptions written in the same words. With `AGENT_LIVE=1` and a key in
+# `labs/.env`, each request goes to the free model once and its first tool call is read instead.
 #
 # **Tasks**
 # - [ ] 1 · The tool set as the model sees it, and its cost per call (4')

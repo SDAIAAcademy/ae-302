@@ -8,6 +8,10 @@
 # **Reference state.** `assistant.py` (the reference agent and its named parts), the ten tasks of
 # `data/tasks/day1_tasks.jsonl`, a fresh port database per task. Nothing from Days 1 and 2.
 #
+# **No key?** The booking assistant runs on the scripted model (`standin.ScriptedModel`). It follows a rule only
+# when the rule is in its prompt, and it repeats a call whose error says only "failed", so a removed part shows in
+# the results. They show the method, not how a given model behaves: set `AGENT_LIVE=1` with a key to measure one.
+#
 # **Tasks**
 # - [ ] 1 · Map the parts, and predict (4')
 # - [ ] 2 · Baseline: the full harness on ten tasks (6')
@@ -32,7 +36,8 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import agentkit as K
-print("provider:", K.PROVIDER, "| model:", K.MODEL)
+import standin as S
+print("provider:", K.PROVIDER, "| model:", K.MODEL if S.mode() == "live" else "scripted stand-in", "| mode:", S.mode())
 
 # %%
 import pandas as pd

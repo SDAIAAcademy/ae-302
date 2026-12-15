@@ -8,6 +8,10 @@
 #
 # **Reference state.** `assistant.py`, `port.py`, the twenty evaluation tasks. Nothing from Lab 4.1.
 #
+# **No key?** Both agents run on the scripted model (`standin.ScriptedModel`). Asked for short notes, it keeps only
+# the fields whose names the question uses, and it follows only the rules in its own prompt: two ways a handover
+# loses facts. Set `AGENT_LIVE=1` with a key to measure a free model.
+#
 # **Tasks**
 # - [ ] 1 · The researcher: read tools, notes out (6')
 # - [ ] 2 · The drafter: notes in, reply out, no tools (5')
@@ -32,7 +36,8 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import agentkit as K
-print("provider:", K.PROVIDER, "| model:", K.MODEL)
+import standin as S
+print("provider:", K.PROVIDER, "| model:", K.MODEL if S.mode() == "live" else "scripted stand-in", "| mode:", S.mode())
 
 # %%
 import pandas as pd

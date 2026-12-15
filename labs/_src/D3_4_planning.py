@@ -8,9 +8,9 @@
 #
 # **Reference state.** A fresh copy of the port database. Five booking tasks, P1 to P5.
 #
-# **Which planner runs.** Without a key, a **scripted stand-in planner** (`standin.plan_for`, `standin.replan`)
-# returns a fixed plan per task, including one bad plan for your validator to catch. With `OPENROUTER_API_KEY` set
-# (and `AGENT_STANDIN` not `1`), the stretch asks the free model for a plan in the same schema.
+# **Which planner runs.** By default, a **scripted stand-in planner** (`standin.plan_for`, `standin.replan`)
+# returns a fixed plan per task, including one bad plan for your validator to catch. With `AGENT_LIVE=1` and a
+# key in `labs/.env`, the stretch asks the free model for a plan in the same schema.
 #
 # **Tasks**
 # - [ ] 1 · A plan is data: validate it before it runs (6')
@@ -291,7 +291,7 @@ if S.mode() == "live":
         steps = [s.model_dump() for s in plan.steps]
         print(task, validate(steps) or "valid", json.dumps(steps)[:300])
 else:
-    print("stand-in mode: no key, so the live planner is skipped")
+    print("stand-in mode (AGENT_LIVE is not 1), so the live planner is skipped")
 # END SOLUTION
 
 # %% [markdown]

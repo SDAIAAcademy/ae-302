@@ -7,6 +7,9 @@
 #
 # **Reference state.** `assistant.py` (the own-loop agent), `port.py`, the ten Day 1 tasks. Nothing from Lab 3.1.
 #
+# **No key?** `sdk_client()` points the SDK at the scripted model (`standin.async_client`), so the SDK's own loop
+# runs unchanged and offline. Set `AGENT_LIVE=1` with a key to use OpenRouter.
+#
 # **Tasks**
 # - [ ] 1 · The booking assistant on the SDK: model, tools, agent (7')
 # - [ ] 2 · The same ten tasks, graded the same way (6')
@@ -31,7 +34,8 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import agentkit as K
-print("provider:", K.PROVIDER, "| model:", K.MODEL)
+import standin as S
+print("provider:", K.PROVIDER, "| model:", K.MODEL if S.mode() == "live" else "scripted stand-in", "| mode:", S.mode())
 
 # %%
 import asyncio
@@ -50,6 +54,13 @@ set_tracing_disabled(True)  # the SDK exports traces to OpenAI's dashboard by de
 TASKS = porttasks.load_tasks("day1_tasks")
 
 
+def sdk_client() -> AsyncOpenAI:
+    """The client the SDK sends its Chat Completions requests to: the scripted model unless AGENT_LIVE=1."""
+    if S.mode() == "stand-in":
+        return S.async_client()
+    return AsyncOpenAI(base_url=K.PROVIDERS[K.PROVIDER]["base_url"], api_key=K.api_key(), default_headers=K.headers())
+
+
 def run_sync(coro):
     """Run a coroutine from a notebook (which already has an event loop) or from a script."""
     with ThreadPoolExecutor(1) as pool:
@@ -62,14 +73,14 @@ def run_sync(coro):
 # The SDK speaks the Responses API to OpenAI by default. For any other provider, wrap an `AsyncOpenAI` client in
 # `OpenAIChatCompletionsModel`. `function_tool` reads the same type hints and docstrings as `K.tool_schema`.
 #
-# ✏️ **Exercise** · Write `make_sdk_agent(p)`: the model for OpenRouter, every port tool through `function_tool`,
-# and an `Agent` named "Booking assistant" with the reference prompt plus the context file as instructions.
+# ✏️ **Exercise** · Write `make_sdk_agent(p)`: the model (`sdk_client()` wrapped in `OpenAIChatCompletionsModel`;
+# read `sdk_client` to see how the SDK is pointed at OpenRouter), every port tool through `function_tool`, and an
+# `Agent` named "Booking assistant" with the reference prompt plus the context file as instructions.
 
 # %%
 def make_sdk_agent(p: port.Port) -> Agent:
     # BEGIN SOLUTION
-    client = AsyncOpenAI(base_url=K.PROVIDERS[K.PROVIDER]["base_url"], api_key=K.api_key(), default_headers=K.headers())
-    model = OpenAIChatCompletionsModel(model=K.MODEL, openai_client=client)
+    model = OpenAIChatCompletionsModel(model=K.MODEL, openai_client=sdk_client())
     tools = [function_tool(t) for t in p.tools()]
     return Agent(name="Booking assistant", instructions=port.SYSTEM_PROMPT + "\n\n" + assistant.CONTEXT_FILE, model=model, tools=tools)
     # END SOLUTION

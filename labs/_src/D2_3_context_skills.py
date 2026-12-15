@@ -9,6 +9,9 @@
 # **Reference state.** `data/assistant/AGENTS.md` (the context file) and two skills in `data/assistant/skills/`
 # (`tariff-quote`, `booking-change`), a fresh port database. Nothing from earlier labs.
 #
+# **No key?** Step 4 runs on the scripted model (`standin.ScriptedModel`): it loads the skill whose description
+# matches the question, then follows it. Set `AGENT_LIVE=1` with a key to see whether a free model does the same.
+#
 # **Tasks**
 # - [ ] 1 · The context file in the system prompt (5')
 # - [ ] 2 · Parse the skills and build the index (6')
@@ -33,7 +36,8 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import agentkit as K
-print("provider:", K.PROVIDER, "| model:", K.MODEL)
+import standin as S
+print("provider:", K.PROVIDER, "| model:", K.MODEL if S.mode() == "live" else "scripted stand-in", "| mode:", S.mode())
 
 # %%
 import port

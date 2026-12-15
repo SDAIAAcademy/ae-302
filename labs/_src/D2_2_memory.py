@@ -10,8 +10,8 @@
 #
 # **Which agent runs.** Ten scripted sessions of one shipping agent are answered by a **scripted stand-in** for the
 # booking assistant: it uses the tools, follows every preference it finds in its context, and, like many models, trusts
-# a fact in its context over calling a tool again. With `OPENROUTER_API_KEY` set (and `AGENT_STANDIN` not `1`), the
-# stretch runs one session with the free model and real memory tools.
+# a fact in its context over calling a tool again. With `AGENT_LIVE=1` and a key in `labs/.env`, the stretch runs
+# one session with the free model and real memory tools.
 #
 # **Tasks**
 # - [ ] 1 · What deserves a memory? (5')
@@ -348,7 +348,7 @@ if S.mode() == "live":
                     system=port.SYSTEM_PROMPT, max_steps=6, use_cache=False)
     print(live_store.recall())
 else:
-    print("stand-in mode: no key, so the live loop is skipped")
+    print("stand-in mode (AGENT_LIVE is not 1), so the live loop is skipped")
 # END SOLUTION
 
 # %% [markdown]

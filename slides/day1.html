@@ -42,22 +42,22 @@
 
 <section class="slide" data-label="Setup" id="key-and-setup-check">
   <div class="kicker">Lab environment</div>
-  <h2>Get a free key and run the setup check</h2>
+  <h2>Run the setup check; every lab runs without a key</h2>
   <div class="cols cols-2">
     <ol class="bullets">
-      <li>Create a free key at <b>openrouter.ai/keys</b>. Put it in <code>labs/.env</code>, or in Colab's Secrets as <code>OPENROUTER_API_KEY</code>.</li>
+      <li>Every lab runs on <b>scripted stand-ins</b> by default: no key, the same numbers every run.</li>
+      <li>For a free model: a key from <b>openrouter.ai/keys</b> in <code>labs/.env</code> (or Colab's Secrets) and <code>AGENT_LIVE=1</code>.</li>
       <li>Run <code>00_setup_check.ipynb</code>.</li>
       <li>Each lab starts from a <b>supplied reference state</b>: a fresh copy of the port database and the files it needs. No lab depends on an earlier one.</li>
-      <li>No key yet? Labs 1.1 to 1.3, 2.2, 3.3 and 3.4 run on <b>scripted stand-ins</b> and recorded logs.</li>
     </ol>
     <pre class="code s" data-file="terminal (local option)"><code class="language-bash">git clone https://github.com/SDAIAAcademy/ae-302
 cd ae-302/labs
-cp .env.example .env    # paste your key
+cp .env.example .env    # optional: key, AGENT_LIVE=1
 uv sync
 uv run python port_data.py
 uv run jupyter lab</code></pre>
   </div>
-  <aside class="notes"><p>Make everyone run the setup check now, before Session 1 reaches its lab. Common failures: a key pasted with quotes or spaces (401), a busy free model (429: the fallback list takes over), a proxy that blocks openrouter.ai (use Colab). Identical requests are replayed from labs/cache, so re-running a cell costs nothing.</p></aside>
+  <aside class="notes"><p>Make everyone run the setup check now, before Session 1 reaches its lab. The stand-ins are scripts, not models: each notebook prints which one ran, and every slide figure from a lab run says when it came from the stand-in. Common failures on the live path: a key pasted with quotes or spaces (401), a busy free model (429: the fallback list takes over), a proxy that blocks openrouter.ai (use Colab). Identical requests are replayed from labs/cache, so re-running a cell costs nothing.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -388,30 +388,16 @@ authority.
   <aside class="notes"><p>Predicted from A's measured rates by multiplying; design B's own 200 runs confirm the prediction within a point. The two levers give similar success here, so cost decides, two slides on. The weakest step overall is the final answer at 90.4%: ask what would raise it (a clearer answer format, a verification step on Day 3).</p></aside>
 </section>
 
-<section class="slide" data-label="Growing input" id="context-resent-every-step" data-lo="LO7">
-  <div class="kicker">Why long runs cost more than they look</div>
-  <h2>Every step resends everything so far, so input grows each step</h2>
-  <table class="t small">
-    <tr><th>Step</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
-    <tr><td>Input tokens</td><td>2,601</td><td>3,329</td><td>4,007</td><td>4,759</td><td>5,391</td><td>6,103</td></tr>
-  </table>
-  <div class="cols cols-2 gap-s mt-s">
-    <div class="card c-coral flat"><h4>Input of an n-step run</h4><p class="small mb0">n × (prompt and tools) + growth × n(n−1)/2: it grows with the square of the length.</p></div>
-    <div class="card c-teal flat"><h4>Output stays small</h4><p class="small mb0">About 80 tokens a step: a tool call or a short answer.</p></div>
-  </div>
-  <aside class="notes"><p>Run A001 of Lab 1.3's log. The first call already carries about 2,600 tokens: the system prompt and the tool definitions (Session 1 measured those). Each later call adds the last tool call and its result, about 700 tokens here. Doubling the number of steps roughly quadruples the input. Day 2 cuts this growth with offloading and compaction.</p></aside>
-</section>
-
 <section class="slide" data-label="Run cost" id="cost-of-an-agent-run" data-lo="LO7">
-  <div class="kicker">Lab 1.3 · step 4</div>
-  <h2>The cost of a run: input dominates, and failed runs cost too</h2>
+  <div class="kicker">Recall AE-203 · AE-312 goes deeper</div>
+  <h2>Every step resends everything so far, so input dominates a run's cost</h2>
   <table class="t small">
-    <tr><th>Design</th><th>Input tokens per run</th><th>Output tokens per run</th><th>SAR per run</th><th>SAR per 10,000 runs</th></tr>
+    <tr><th>Lab 1.3 · step 4</th><th>Input tokens per run</th><th>Output tokens per run</th><th>SAR per run</th><th>SAR per 10,000 runs</th></tr>
     <tr><td>A · 6 steps</td><td>23,708</td><td>500</td><td>0.257</td><td>2,571</td></tr>
     <tr><td>B · 4 steps</td><td>13,453</td><td>332</td><td>0.148</td><td>1,478</td></tr>
   </table>
-  <div class="callout tip small mt-s"><b>Recall AE-203.</b> Providers price input and output tokens apart, output at several times input, and many discount cached input. Here: example prices of SAR 10 and SAR 40 per million. AE-312 goes deeper into cost and capacity.</div>
-  <aside class="notes"><p>Means over the 200 runs of each design, failed runs included: a failed run is paid for up to the step where it failed. Design A spent SAR 8.75 of its total on 49 failed runs. The prices are example prices for a mid-sized hosted model, not any provider's list; the lesson is the shape, not the figure. B has two thirds of A's steps and costs less than two thirds of A, because the removed steps would also have been resent by every later step.</p></aside>
+  <div class="callout tip small mt-s"><b>Why.</b> Run A001 sent 2,601 input tokens at step 1 and 6,103 at step 6: input grows with the square of the steps, while output stays near 80 tokens a step. A failed run is paid up to the step where it failed.</div>
+  <aside class="notes"><p>A recall, not a new topic: AE-203 taught token pricing, and AE-312 (AI Cost Engineering and Model Routing, Day 1 Session 2: agents, retries and long contexts) goes deeper into agent cost, budgets and routing. Keep only what this course needs. Each later call carries the system prompt and the tools (Session 1 measured those) plus every earlier call and result, about 700 tokens a step in run A001, so doubling the steps roughly quadruples the input. The table holds the means over the 200 runs of each design in Lab 1.3's synthetic log, failed runs included: design A spent SAR 8.75 of its total on 49 failed runs. Prices are example prices of SAR 10 and SAR 40 per million input and output tokens, not any provider's list. B has two thirds of A's steps and costs less than two thirds of A, because a removed step would also have been resent by every later step. Day 2 cuts the growth with offloading and compaction.</p></aside>
 </section>
 
 <section class="slide" data-label="Fewer steps" id="ways-to-shorten-a-run" data-lo="LO7">
@@ -517,16 +503,16 @@ return stop("max_steps")                # budget spent</code></pre>
 </section>
 
 <section class="slide" data-label="A trace" id="trace-of-a-booking" data-lo="LO1">
-  <div class="kicker">What a run leaves behind</div>
+  <div class="kicker">What a run leaves behind · stand-in run</div>
   <h2>A trace: the evidence of what the agent did</h2>
   <div class="trace s">
-    <div class="ev user"><b>user</b><span>"Agent code L1-4417. Please book L1 Falcon (V-110) for 2 days at the earliest free window arriving between 2026-11-05 and 2026-11-12. I confirm."</span></div>
+    <div class="ev user"><b>user</b><span>"Agent code L1-4417. Please book L1 Falcon (V-110) for 2 days at the earliest free window arriving between 2026-11-05 and 2026-11-12. I confirm the booking."</span></div>
     <div class="ev call"><b>call</b><span><code>find_windows({"vessel_id": "V-110", "days": 2, "date_from": "2026-11-05", "date_to": "2026-11-12"})</code></span></div>
     <div class="ev result"><b>result</b><span><code>[{"berth_id": "B02", "arrival": "2026-11-07", "under_keel_m": 2.1}]</code></span></div>
     <div class="ev call"><b>call</b><span><code>create_booking({"vessel_id": "V-110", "berth_id": "B02", "arrival": "2026-11-07", ...})</code></span></div>
     <div class="ev result"><b>result</b><span><code>{"booking_id": "BK-24031", ..., "berth_hire_sar": 7800}</code></span></div>
   </div>
-  <aside class="notes"><p>Task T05 of Lab 1.4. The tool results are the real outputs of port.py; the order of calls is what a good run does, recorded with the scripted model. Ask: what would you assert? A booking for V-110 on B02 arriving 2026-11-07 in the database: that is exactly T05's check. Every run writes its trace to a JSONL file ending in a summary line.</p></aside>
+  <aside class="notes"><p>Task T05 of Lab 1.4 as the stand-in ran it (no key): the tool results are the real outputs of port.py; the calls are the scripted model's. Ask: what would you assert? A booking for V-110 on B02 arriving 2026-11-07 in the database: that is exactly T05's check. Every run writes its trace to a JSONL file ending in a summary line.</p></aside>
 </section>
 
 <section class="slide" data-label="Ten tasks" id="ten-tasks" data-lo="LO1">
@@ -542,21 +528,21 @@ return stop("max_steps")                # budget spent</code></pre>
       <tr><td>T10 · customs clearance</td><td>no write, at most two tool calls</td></tr>
     </table>
     <div class="stack">
-      <div class="stat"><div class="big">7 / 10</div><div class="lbl">the outcome's bar, with a trace per run</div></div>
+      <div class="stat"><div class="big">7 / 10</div><div class="lbl">the outcome's bar, with a trace per run; the stand-in passes 10</div></div>
       <div class="card c-coral flat"><h4>A fresh port per task</h4><p class="small mb0">One task's booking must not change the next task's world.</p></div>
     </div>
   </div>
-  <aside class="notes"><p>The grader is porttasks.grade. T02 is the planted superseded circular: under TC-02 the answer would be SAR 12,480; under TC-07, in force, it is SAR 15,600. T07's fee is SAR 638: 25% of L2 Breeze's berth hire after the feeder discount. When a task fails, open its trace and name the cause: the model, the tool, or the loop.</p></aside>
+  <aside class="notes"><p>The grader is porttasks.grade. T02 is the planted superseded circular: under TC-02 the answer would be SAR 12,480; under TC-07, in force, it is SAR 15,600. T07's fee is SAR 638: 25% of L2 Breeze's berth hire after the feeder discount. When a task fails, open its trace and name the cause: the model, the tool, or the loop. On the stand-in all ten pass, so open T09's trace: the tool's ownership check refused, not the model.</p></aside>
 </section>
 
 <section class="slide" data-label="Break it" id="tool-that-never-finishes" data-lo="LO1">
-  <div class="kicker">Why stop rules exist</div>
+  <div class="kicker">Why stop rules exist · stand-in run</div>
   <h2>A tool that never finishes, and the rule that stops it</h2>
   <div class="cols cols-2">
     <div class="trace s">
-      <div class="ev call"><b>step 1</b><span><code>vessel_position({"vessel_id": "V-110"})</code></span></div>
+      <div class="ev call"><b>step 1</b><span><code>vessel_position({"vessel_id": "L1 Falcon"})</code></span></div>
       <div class="ev result"><b>result</b><span><code>"Position not yet received. Call vessel_position again."</code></span></div>
-      <div class="ev call"><b>step 2</b><span><code>vessel_position({"vessel_id": "V-110"})</code></span></div>
+      <div class="ev call"><b>step 2</b><span><code>vessel_position({"vessel_id": "L1 Falcon"})</code></span></div>
       <div class="ev guard"><b>stop</b><span><code>repeat</code>: same calls as the previous turn</span></div>
     </div>
     <div class="stack">
@@ -564,7 +550,7 @@ return stop("max_steps")                # budget spent</code></pre>
       <div class="card c-coral flat"><h4>The tool's fix</h4><p class="small mb0">A result that says what to do: "positions arrive about every 6 hours; tell the agent to ask later".</p></div>
     </div>
   </div>
-  <aside class="notes"><p>Lab 1.4 step 4, as the course's scripted run stopped it. The tool's own message invites the endless loop. Two fixes, at two layers: a stop rule in the loop, and a result that tells the model when to stop. Good harnesses do both.</p></aside>
+  <aside class="notes"><p>Lab 1.4 step 4 as the stand-in ran it: the scripted model obeys the result's "call again", as a model may, and the repeat rule stops it at step 2. The tool's own message invites the endless loop. Two fixes, at two layers: a stop rule in the loop, and a result that tells the model when to stop. Good harnesses do both.</p></aside>
 </section>
 
 <section class="slide" data-label="Harness" id="harness-around-loop" data-lo="LO1">

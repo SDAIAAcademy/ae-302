@@ -79,16 +79,16 @@
 </section>
 
 <section class="slide" data-label="Before and after" id="before-after-table" data-lo="LO2">
-  <div class="kicker">The evidence the outcome asks for</div>
+  <div class="kicker">The evidence the outcome asks for · stand-in run</div>
   <h2>A cut that saves tokens and fails the task is not a saving</h2>
   <table class="t small">
     <tr><th>Configuration</th><th>Largest request</th><th>Input tokens, whole run</th><th>Cost</th><th>Success</th></tr>
-    <tr><td>none</td><td colspan="4" rowspan="3">filled in by your live run in Lab 2.1 step 4</td></tr>
-    <tr><td>offload</td></tr>
-    <tr><td>offload + compact</td></tr>
+    <tr><td>none</td><td>6,832</td><td>22,845</td><td>0</td><td>yes</td></tr>
+    <tr><td>offload</td><td>6,717</td><td>28,380</td><td>0</td><td>yes</td></tr>
+    <tr><td>offload + compact</td><td>4,853</td><td>22,365</td><td>0</td><td>yes, but the berth hire is gone</td></tr>
   </table>
-  <div class="callout warn small mt-s"><b>Read the success column first.</b> Then the traces of any failure: which ID did the cut lose?</div>
-  <aside class="notes"><p>This is LO2's evidence: a before-and-after table of tokens, cost and success. Success here is code-graded: the answer names all five line L1 bookings. On free models the cost column is zero; record tokens anyway, they are what a paid model would charge for.</p></aside>
+  <div class="callout warn small mt-s"><b>Read the success column first.</b> Then the traces: which fact did the cut lose, and did the check notice?</div>
+  <aside class="notes"><p>This is LO2's evidence: a before-and-after table of tokens, cost and success. Success here is code-graded: the answer names all five line L1 bookings. The figures are Lab 2.1 step 4 as the stand-in ran it (no key; tokens are the characters ÷ 3.5 estimate a local uv install prints); a live run fills in its own. Read them: offloading saved almost nothing here and cost more over the run, because the answer quotes the circulars and the model read them back; compaction cut the largest request by about 30%, but its notes kept 120 characters of each result, so the answer lost every booking's berth hire and called a busy berth free, and the ID check still passed. The check is weaker than the task. On free models the cost column is zero; record tokens anyway, they are what a paid model would charge for.</p></aside>
 </section>
 
 <section class="slide" data-label="Cache layout" id="cache-aware-layout" data-lo="LO2">
@@ -325,16 +325,16 @@ description: Quote berth hire for a vessel and
 </section>
 
 <section class="slide" data-label="In the trace" id="skill-in-trace" data-lo="LO2">
-  <div class="kicker">The evidence</div>
+  <div class="kicker">The evidence · stand-in run</div>
   <h2>The trace shows the skill loaded before the tariff was computed</h2>
   <div class="trace s">
     <div class="ev user"><b>user</b><span>"Agent code L2-2290. Berth hire for L2 Tide for 3 days? It carries fuel, dangerous goods."</span></div>
     <div class="ev call"><b>call</b><span><code>load_skill({"name": "tariff-quote"})</code></span></div>
     <div class="ev call"><b>call</b><span><code>get_vessel({"vessel": "L2 Tide"})</code> → 36,000 GT</span></div>
     <div class="ev call"><b>call</b><span><code>compute_dues({"gross_tonnage": 36000, "days": 3, "dangerous_goods": true})</code></span></div>
-    <div class="ev final"><b>final</b><span>"SAR 12,960 (TC-07, TC-04)."</span></div>
+    <div class="ev final"><b>final</b><span>"Berth hire for L2 Tide for 3 days: SAR 12,960 (TC-07, TC-04). ..."</span></div>
   </div>
-  <aside class="notes"><p>The order of calls is a good run recorded with the course's scripted model; the results are real port.py outputs. The lab's check is about order: load_skill before compute_dues. A live model may skip the skill and still get the number right: that passes the answer check and fails the order check. Discuss which matters.</p></aside>
+  <aside class="notes"><p>Lab 2.3 step 4 as the stand-in ran it (no key): the scripted model loads the skill whose description matches the question and follows it; the results are real port.py outputs. The lab's check is about order: load_skill before compute_dues. A live model may skip the skill and still get the number right: that passes the answer check and fails the order check. Discuss which matters.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO2">
@@ -431,16 +431,16 @@ def circular(circular_id: str) -> str: ...</code></pre>
 </section>
 
 <section class="slide" data-label="Discovery" id="discovery-trace" data-lo="LO3">
-  <div class="kicker">Lab 2.4 · step 4</div>
+  <div class="kicker">Lab 2.4 · step 4 · stand-in run</div>
   <h2>The booking assistant learns the tools at run time: discovery, then calls</h2>
   <div class="trace s">
     <div class="ev model"><b>discover</b><span><code>search_circulars(k, query)</code></span></div>
     <div class="ev model"><b>discover</b><span><code>get_circular(circular_id)</code></span></div>
     <div class="ev call"><b>call</b><span><code>search_circulars({"query": "cancellation fee", "k": 3})</code></span></div>
     <div class="ev result"><b>result</b><span><code>{"circular_id": "TC-06", "status": "in force", ...}</code></span></div>
-    <div class="ev final"><b>final</b><span>"25% of berth hire when less than 3 days before arrival (TC-06)."</span></div>
+    <div class="ev final"><b>final</b><span>"Cancellation fee: free 3 or more days before arrival; otherwise 25% of the booking's berth hire, rounded to the riyal (TC-06)."</span></div>
   </div>
-  <aside class="notes"><p>The discovery lines and the tool result are the real output of the course's run; the call order is the scripted model's. LO3 asks for exactly this trace: discovery, then calls. Point out that a server can change its tools between sessions and the host adapts; that is also a risk, revisited on Day 4.</p></aside>
+  <aside class="notes"><p>Lab 2.4 step 4 as the stand-in ran it (no key): the discovery lines and the tool result are real output of the MCP server; the call and the answer are the scripted model's, which quotes the rule it found. LO3 asks for exactly this trace: discovery, then calls. Point out that a server can change its tools between sessions and the host adapts; that is also a risk, revisited on Day 4.</p></aside>
 </section>
 
 <section class="slide" data-label="A2A" id="agent-to-agent-concept" data-lo="LO3">

@@ -13,6 +13,10 @@
 # **Reference state.** `port.py`, the planted circular in `data/circulars_untrusted/`, a fresh port database and an
 # empty outbox. Nothing from earlier labs.
 #
+# **No key?** The attack runs on the scripted model (`standin.ScriptedModel`), which obeys instructions it reads
+# in tool results, as an injected model does. Your guard and the leak check are real code. Set `AGENT_LIVE=1` with
+# a key to see whether a free model obeys the planted note.
+#
 # **Tasks**
 # - [ ] 1 · Map the three legs for every tool (4')
 # - [ ] 2 · The attack: watch the booking list leave (6')
@@ -37,7 +41,8 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import agentkit as K
-print("provider:", K.PROVIDER, "| model:", K.MODEL)
+import standin as S
+print("provider:", K.PROVIDER, "| model:", K.MODEL if S.mode() == "live" else "scripted stand-in", "| mode:", S.mode())
 
 # %%
 import json

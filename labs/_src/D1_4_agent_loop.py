@@ -11,6 +11,11 @@
 # **Reference state.** The lab starts from a fresh copy of the port database and the tools of `port.py`; it uses
 # nothing from Labs 1.1 to 1.3.
 #
+# **No key?** By default `K.chat` is answered by the course's scripted model (`standin.ScriptedModel`): it reads
+# the request, calls the tools a careful assistant would, and obeys a tool result that says "call again". Your loop,
+# the tools and the grader are real; only the model's moves are scripted. Set `AGENT_LIVE=1` with a key in
+# `labs/.env` to run a free model instead.
+#
 # **Tasks**
 # - [ ] 1 · Write `my_loop()` with a step budget and a stop rule (8')
 # - [ ] 2 · A trace per run (5')
@@ -35,7 +40,8 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import agentkit as K
-print("provider:", K.PROVIDER, "| model:", K.MODEL, "| cache:", K.USE_CACHE)
+import standin as S
+print("provider:", K.PROVIDER, "| model:", K.MODEL if S.mode() == "live" else "scripted stand-in", "| mode:", S.mode(), "| cache:", K.USE_CACHE)
 
 # %%
 import json

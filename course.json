@@ -13,7 +13,7 @@
     "AE-203 Building Applications on Language Models",
     "Writes typed Python and calls a web API that returns JSON",
     "Runs a container and reads its logs",
-    "Setup: a laptop CPU with uv, or Google Colab, and a key for a free hosted model (OpenRouter by default). Nothing downloads a model. Labs 1.1 to 1.3, 2.2, 3.3 and 3.4 also run without a key, on scripted stand-ins. Run 00_setup_check before Day 1; see labs/README.md."
+    "Setup: a laptop CPU with uv, or Google Colab. Every lab runs without a key on scripted stand-ins, the default; with AGENT_LIVE=1 and a key for a free hosted model (OpenRouter by default) the labs run on a model. Nothing downloads a model. Run 00_setup_check before Day 1; see labs/README.md."
   ],
   "site": {
     "url": "https://sdaiaacademy.github.io/ae-302/",
@@ -163,7 +163,7 @@
                 "minutes": 5
               }
             ],
-            "stretch": "The same tools in a live agent loop (needs a key)"
+            "stretch": "The same tools in a live loop (key and AGENT_LIVE=1)"
           }
         },
         {
@@ -223,7 +223,7 @@
             "id": "1.4",
             "title": "The agent loop from scratch",
             "minutes": 25,
-            "summary": "Write the loop without AI assistance, with a step budget and stop rules, save a trace per run, and run it on ten port tasks graded by code.",
+            "summary": "Write the loop without AI assistance, with a step budget and stop rules, save a trace per run, and run it on ten port tasks graded by code. Runs without a key on a scripted model.",
             "href": "D1_4_agent_loop.ipynb",
             "steps": [
               {
@@ -269,7 +269,7 @@
             "id": "2.1",
             "title": "Context as a budget",
             "minutes": 25,
-            "summary": "Measure tokens per turn on a long task, cut them by offloading tool results to files and by compaction, and build the before-and-after table of tokens, cost and success.",
+            "summary": "Measure tokens per turn on a long task, cut them by offloading tool results to files and by compaction, and build the before-and-after table of tokens, cost and success. Runs without a key on a scripted model.",
             "href": "D2_1_context_budget.ipynb",
             "steps": [
               {
@@ -331,7 +331,7 @@
                 "minutes": 3
               }
             ],
-            "stretch": "Memory tools in a live loop (needs a key)"
+            "stretch": "Memory tools in a live loop (key and AGENT_LIVE=1)"
           }
         },
         {
@@ -349,7 +349,7 @@
             "id": "2.3",
             "title": "A context file and a tariff skill",
             "minutes": 25,
-            "summary": "Write the context file into the booking assistant's prompt, parse two skills into an index, load a skill and its reference file on demand, and show the staged loading in a trace.",
+            "summary": "Write the context file into the booking assistant's prompt, parse two skills into an index, load a skill and its reference file on demand, and show the staged loading in a trace. Runs without a key on a scripted model.",
             "href": "D2_3_context_skills.ipynb",
             "steps": [
               {
@@ -387,7 +387,7 @@
             "id": "2.4",
             "title": "An MCP server over the circular store",
             "minutes": 25,
-            "summary": "Build an MCP server over the circulars, pass the provided test client, and connect the booking assistant to it through discovery with a trace of discovery and calls.",
+            "summary": "Build an MCP server over the circulars, pass the provided test client, and connect the booking assistant to it through discovery with a trace of discovery and calls. Runs without a key on a scripted model.",
             "href": "D2_4_mcp.ipynb",
             "steps": [
               {
@@ -433,7 +433,7 @@
             "id": "3.1",
             "title": "Remove one harness part",
             "minutes": 25,
-            "summary": "Run the reference booking assistant on ten tasks, remove one harness part, run again, and record from the traces what broke.",
+            "summary": "Run the reference booking assistant on ten tasks, remove one harness part, run again, and record from the traces what broke. Runs without a key on a scripted model.",
             "href": "D3_1_harness_teardown.ipynb",
             "steps": [
               {
@@ -471,7 +471,7 @@
             "id": "3.2",
             "title": "An agent SDK against your own loop",
             "minutes": 25,
-            "summary": "Rebuild the booking assistant on the OpenAI Agents SDK with a free OpenRouter model, run the same ten tasks, and compare code size, traces and control with the own loop.",
+            "summary": "Rebuild the booking assistant on the OpenAI Agents SDK, run the same ten tasks, and compare code size, traces and control with the own loop. Runs without a key on a scripted model; with a key and AGENT_LIVE=1, on a free OpenRouter model.",
             "href": "D3_2_agents_sdk.ipynb",
             "steps": [
               {
@@ -572,7 +572,7 @@
                 "minutes": 2
               }
             ],
-            "stretch": "A live planner (needs a key)"
+            "stretch": "A live planner (key and AGENT_LIVE=1)"
           }
         }
       ]
@@ -637,7 +637,7 @@
             "id": "4.2",
             "title": "Two agents or one?",
             "minutes": 25,
-            "summary": "Split research and drafting between two agents and compare quality and cost with one agent on the same tasks.",
+            "summary": "Split research and drafting between two agents and compare quality and cost with one agent on the same tasks. Runs without a key on a scripted model.",
             "href": "D4_2_multi_agent.ipynb",
             "steps": [
               {
@@ -675,7 +675,7 @@
             "id": "4.3",
             "title": "A planted instruction, one leg removed",
             "minutes": 25,
-            "summary": "Plant an instruction in a circular, watch a booking list with contact data leak, then remove one leg until the attack fails, with a logged injection run.",
+            "summary": "Plant an instruction in a circular, watch a booking list with contact data leak, then remove one leg until the attack fails, with a logged injection run. Runs without a key on a scripted model.",
             "href": "D4_3_security.ipynb",
             "steps": [
               {
@@ -713,7 +713,7 @@
             "id": "4.4",
             "title": "Behind an API, traced, gated in CI",
             "minutes": 25,
-            "summary": "Serve the booking assistant behind an API with tracing, and gate it with a smoke evaluation that passes on the baseline and fails on a seeded regression.",
+            "summary": "Serve the booking assistant behind an API with tracing, and gate it with a smoke evaluation that passes on the baseline and fails on a seeded regression. Runs without a key on a scripted model.",
             "href": "D4_4_ship_it.ipynb",
             "steps": [
               {

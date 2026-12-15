@@ -9,6 +9,9 @@
 # **Reference state.** `assistant.py`, `port.py`, the twenty evaluation tasks, `ci/smoke_eval.py` and the workflow
 # template `ci/smoke-eval.yml`. Nothing from earlier labs.
 #
+# **No key?** The service runs the booking assistant on the scripted model (`standin.ScriptedModel`), so the smoke
+# gate's numbers are the stand-in's. Set `AGENT_LIVE=1` with a key to gate a free model and watch its baseline move.
+#
 # **Tasks**
 # - [ ] 1 · The endpoint: key, budget, a fresh port per session (8')
 # - [ ] 2 · Spans: one per request, one per tool call (7')
@@ -33,7 +36,8 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import agentkit as K
-print("provider:", K.PROVIDER, "| model:", K.MODEL)
+import standin as S
+print("provider:", K.PROVIDER, "| model:", K.MODEL if S.mode() == "live" else "scripted stand-in", "| mode:", S.mode())
 
 # %%
 import functools

@@ -10,8 +10,8 @@
 #
 # **No key?** The lab runs on a scripted booking assistant (`standin.BookingStandIn`): it books what the agent's
 # message asks for and, after a "Verification failed" message, moves the booking to the first window from
-# `find_windows`. The port, the tools and your check are real; only the model's moves are scripted. With a key
-# (and `AGENT_STANDIN` unset) the same cells run the model.
+# `find_windows`. The port, the tools and your check are real; only the model's moves are scripted. With
+# `AGENT_LIVE=1` and a key in `labs/.env`, the same cells run the model.
 #
 # **Tasks**
 # - [ ] 1 · The planted problem, by hand (4')
@@ -114,7 +114,7 @@ K.check(len(check_bookings(p, [made["booking_id"]])) == 1 and check_bookings(p, 
 # or amended (`assistant.touched(run, p)`); if `check_bookings` finds problems and the run stopped with `done`, continue
 # the same conversation with a user message that starts "Verification failed." and lists them; at most `rounds`
 # times. Record each continuation as a `guard` event in the trace. Pass `**kw` on to both calls: it carries `shape`,
-# the scripted stand-in when there is no key.
+# the scripted stand-in unless `AGENT_LIVE=1`.
 
 # %%
 def verified_run(task: str, p: port.Port, rounds: int = 2, **kw) -> K.Run:

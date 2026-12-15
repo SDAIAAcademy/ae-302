@@ -307,7 +307,7 @@ K.check(steps_with < steps_without and all(b[1].startswith("stuck") for _, b in 
 # ## ✱ Stretch · A live loop (needs a key)
 #
 # With a key, give `K.run_agent` the keyed write tools behind a hop that loses the first response, and read the
-# trace: does the model retry with the same key? Without a key this cell only says so.
+# trace: does the model retry with the same key? Without `AGENT_LIVE=1` this cell only says so.
 
 # %%
 # BEGIN SOLUTION
@@ -331,7 +331,7 @@ if S.mode() == "live":
                       system=port.SYSTEM_PROMPT, max_steps=5, use_cache=False)
     print(q.sql("SELECT action, detail FROM audit_log"))
 else:
-    print("stand-in mode: no key, so the live loop is skipped")
+    print("stand-in mode (AGENT_LIVE is not 1), so the live loop is skipped")
 # END SOLUTION
 
 # %% [markdown]

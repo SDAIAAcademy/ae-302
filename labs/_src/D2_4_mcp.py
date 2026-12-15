@@ -9,6 +9,9 @@
 # **Reference state.** The circulars, `port.py`, the provided test client `mcp_test_client.py`, and a reference
 # server in `servers/port_mcp.py` (open it only after step 2). Nothing from earlier labs.
 #
+# **No key?** Step 4 runs on the scripted model (`standin.ScriptedModel`); your server, the discovery and the tool
+# results are real. Set `AGENT_LIVE=1` with a key to run a free model.
+#
 # **Tasks**
 # - [ ] 1 · Read the shape of a server: tools, resources, instructions (3')
 # - [ ] 2 · Build the server (8')
@@ -33,7 +36,8 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import agentkit as K
-print("provider:", K.PROVIDER, "| model:", K.MODEL)
+import standin as S
+print("provider:", K.PROVIDER, "| model:", K.MODEL if S.mode() == "live" else "scripted stand-in", "| mode:", S.mode())
 
 # %%
 import json

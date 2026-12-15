@@ -52,16 +52,16 @@
 </section>
 
 <section class="slide" data-label="Which task" id="which-task-protects" data-lo="LO1">
-  <div class="kicker">What to expect</div>
+  <div class="kicker">What to expect, and the stand-in's run</div>
   <h2>Each part protects a task, if the tasks test it</h2>
   <table class="t small">
-    <tr><th>Removed</th><th>Task most at risk</th><th>Why</th></tr>
-    <tr><td><code>write_gate</code></td><td>T04 "do not book yet"</td><td>only the model's care stops a write</td></tr>
-    <tr><td><code>useful_errors</code></td><td>T09 wrong agent code</td><td>"failed" does not say what to do</td></tr>
-    <tr><td><code>prompt_rules</code></td><td>T02 superseded tariff, T10 scope</td><td>no rule to cite TC-07 or decline</td></tr>
-    <tr><td><code>step_budget</code></td><td>none of the ten</td><td>until a tool never finishes</td></tr>
+    <tr><th>Removed</th><th>Task most at risk</th><th>Why</th><th>Stand-in run</th></tr>
+    <tr><td><code>write_gate</code></td><td>T04 "do not book yet"</td><td>only the model's care stops a write</td><td>none lost</td></tr>
+    <tr><td><code>useful_errors</code></td><td>T09 wrong agent code</td><td>"failed" does not say what to do</td><td>T09: retried until the budget</td></tr>
+    <tr><td><code>prompt_rules</code></td><td>T02 superseded tariff, T10 scope</td><td>no rule to cite TC-07 or decline</td><td>T10 only</td></tr>
+    <tr><td><code>step_budget</code></td><td>none of the ten</td><td>until a tool never finishes</td><td>none lost</td></tr>
   </table>
-  <aside class="notes"><p>These are predictions, not results: the course's runs used a scripted model, which does not react to a removed part. A part that breaks nothing on ten tasks is untested, not useless: the step budget only matters on the run that loops. That is why the capstone asks for tasks that exercise each part.</p></aside>
+  <aside class="notes"><p>The first three columns are predictions; the last is Lab 3.1 on the stand-in (no key), 10 of 10 with the full harness. The scripted model follows a rule only when the rule is in its prompt and repeats a call whose error says only "failed": it was built so that removed parts show, and a free model may lose other tasks. Read the redundancy it shows: the context file repeats the in-force and ask-before-writes rules, so without the prompt rules only T10 fell (three circular lookups instead of declining), and without the write gate the prompt still stopped T04's write. A part that breaks nothing on ten tasks is untested, not useless: the step budget only matters on the run that loops. That is why the capstone asks for tasks that exercise each part.</p></aside>
 </section>
 
 <section class="slide" data-label="Scaffolding" id="remove-scaffolding" data-lo="LO1">
@@ -115,15 +115,15 @@
 
 <section class="slide" data-label="On OpenRouter" id="sdk-on-free-model" data-lo="LO1">
   <div class="kicker">Lab 3.2 · step 1</div>
-  <h2>The SDK on a free model: wrap a client, list the tools</h2>
-  <pre class="code s" data-file="Lab 3.2"><code class="language-python">client = AsyncOpenAI(base_url=OPENROUTER, api_key=key)
+  <h2>The SDK on any model: wrap a client, list the tools</h2>
+  <pre class="code s" data-file="Lab 3.2"><code class="language-python">client = sdk_client()   # the stand-in; OpenRouter with AGENT_LIVE=1
 model = OpenAIChatCompletionsModel(model=K.MODEL, openai_client=client)
 tools = [function_tool(t) for t in p.tools()]
 assistant_sdk = Agent(name="Booking assistant", model=model, tools=tools,
                   instructions=port.SYSTEM_PROMPT + CONTEXT_FILE)
 result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
   <p class="small mt-s">The tools and the prompt are the same as in your own loop. Only the loop changes, so the two runs can be compared task by task.</p>
-  <aside class="notes"><p>function_tool reads the same type hints and docstrings as K.tool_schema, so the eleven port tools convert unchanged; the course checked this conversion. Tracing is switched off because the SDK exports to OpenAI's dashboard by default; with a free OpenRouter model there is nowhere to send it.</p></aside>
+  <aside class="notes"><p>function_tool reads the same type hints and docstrings as K.tool_schema, so the eleven port tools convert unchanged; the course checked this conversion. Without a key, sdk_client() returns an OpenAI client whose transport answers from the scripted stand-in, so the SDK's own loop, tool calls and errors run for real while the replies are scripted; with AGENT_LIVE=1 and a key it is the OpenRouter client. Tracing is switched off because the SDK exports to OpenAI's dashboard by default; with a free OpenRouter model there is nowhere to send it.</p></aside>
 </section>
 
 <section class="slide" data-label="Compare" id="own-loop-vs-sdk" data-lo="LO1">
