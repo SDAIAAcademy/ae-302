@@ -24,7 +24,7 @@
       <div class="card c-purple flat"><h4>Quality</h4><p class="small mb0">A long context buries the facts that matter among the ones that do not.</p></div>
     </div>
   </div>
-  <aside class="notes"><p>The 1,754 tokens are measured on the course's tools with the open tokenizer. Make the point that the budget is not only the model's maximum window: it is a number you choose, for cost and for quality, and this lab sets it at 4,000 tokens per request.</p></aside>
+  <aside class="notes"><p>The 1,754 tokens are measured on the course's tools with the open tokenizer; a local uv install without the tokenizers package prints the characters ÷ 3.5 estimate of agentkit.count_tokens instead, 1,797. Make the point that the budget is not only the model's maximum window: it is a number you choose, for cost and for quality, and this lab sets it at 4,000 tokens per request.</p></aside>
 </section>
 
 <section class="slide" data-label="Per turn" id="tokens-per-turn" data-lo="LO2">
@@ -36,7 +36,7 @@
     <div class="stat"><div class="big">10</div><div class="lbl">first turn over the 4,000-token budget</div></div>
   </div>
   <p class="small mt">The task: every line L1 booking in November with berth and dues, free berths from 2026-11-15, and the circulars that apply. Most of the growth is tool results: schedules and whole circulars.</p>
-  <aside class="notes"><p>These numbers come from Lab 2.1 step 1 on the supplied reference history (data/reference/long_task_history.json): real tool results from port.py in a fixed call order, counted with the open tokenizer. A live model will call in another order and the numbers will move; the shape of the curve will not.</p></aside>
+  <aside class="notes"><p>These numbers come from Lab 2.1 step 1 on the supplied reference history (data/reference/long_task_history.json): real tool results from port.py in a fixed call order, counted with the open tokenizer (the characters ÷ 3.5 estimate of agentkit.count_tokens gives 2,089 and 5,568, first over budget at turn 13). The offloading and compaction figures that follow are counted the same way. A live model will call in another order and the numbers will move; the shape of the curve will not.</p></aside>
 </section>
 
 <section class="slide" data-label="Offload" id="offload-to-files" data-lo="LO2">
@@ -97,8 +97,8 @@
   <div class="cols cols-2">
     <table class="t small">
       <tr><th>Where the date goes</th><th>Shared prefix of two days' requests</th></tr>
-      <tr><td>Top of the system prompt</td><td>12 of 195 tokens</td></tr>
-      <tr><td>Bottom of the system prompt</td><td>193 of 195 tokens</td></tr>
+      <tr><td>Top of the system prompt</td><td>12 of 188 tokens</td></tr>
+      <tr><td>Bottom of the system prompt</td><td>186 of 188 tokens</td></tr>
     </table>
     <ul class="bullets small">
       <li>Providers can reuse the work on an unchanged request prefix, often at a lower price.</li>
@@ -106,7 +106,7 @@
       <li>Compaction rewrites the middle: do it rarely, not every turn.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Numbers from Lab 2.1's stretch, counted with the open tokenizer. Whether and how much a provider discounts cached input differs by provider and changes: check the provider's page before quoting a price. The layout rule holds everywhere.</p></aside>
+  <aside class="notes"><p>Numbers from Lab 2.1's stretch, counted with the open tokenizer (the characters ÷ 3.5 estimate gives 5 of 212 and 212 of 212). Whether and how much a provider discounts cached input differs by provider and changes: check the provider's page before quoting a price. The layout rule holds everywhere.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO2">
@@ -198,7 +198,7 @@
     <tr><td>preferences only</td><td>10 of 10</td><td>370</td></tr>
   </table>
   <div class="callout warn small mt-s"><b>The one miss.</b> After the harbour office moved BK-24021, "remember everything" answered from its stored date, 2026-11-09, instead of asking <code>get_booking</code>: 2026-11-12.</div>
-  <aside class="notes"><p>The stand-in booking assistant follows every preference in its context and, like many models, trusts a fact in its context over calling a tool again. That is the failure to watch for with a real model too: a stored fact looks authoritative and goes stale silently. The rule from step 1 prevents it by never storing the fact.</p></aside>
+  <aside class="notes"><p>The recalled tokens are the characters ÷ 3.5 estimate of agentkit.count_tokens (with the tokenizers package, the open tokenizer counts 551 and 377). The stand-in booking assistant follows every preference in its context and, like many models, trusts a fact in its context over calling a tool again. That is the failure to watch for with a real model too: a stored fact looks authoritative and goes stale silently. The rule from step 1 prevents it by never storing the fact.</p></aside>
 </section>
 
 <section class="slide" data-label="Cap recall" id="recall-a-capped-few" data-lo="LO2">
@@ -216,7 +216,7 @@
       <li>A large store: search it by the request instead of taking the newest.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Counted with the open tokenizer in agentkit.count_tokens on the lab's month of 60 notes. Tie it to Session 1: recalled memories sit in the prompt and are resent at every step, like the tool definitions measured on Day 1.</p></aside>
+  <aside class="notes"><p>Estimated on the lab's month of 60 notes as the characters ÷ 3.5 estimate of agentkit.count_tokens, which a local uv install prints; with the tokenizers package installed, the open tokenizer counts 100, 331 and 2,031 per call. Tie it to Session 1: recalled memories sit in the prompt and are resent at every step, like the tool definitions measured on Day 1.</p></aside>
 </section>
 
 <section class="slide" data-label="Forget" id="expire-and-forget" data-lo="LO2">
@@ -321,7 +321,7 @@ description: Quote berth hire for a vessel and
     <div class="stat"><div class="big">75</div><div class="lbl">tokens for the index of two skills</div></div>
     <div class="stat"><div class="big">508</div><div class="lbl">tokens for every body and file in the prompt</div></div>
   </div>
-  <aside class="notes"><p>Measured in Lab 2.3 step 3. With two skills the saving is small; with forty it decides whether the agent fits its budget. read_skill_file must refuse paths that leave the skill's folder: a skill is untrusted text from wherever it came from.</p></aside>
+  <aside class="notes"><p>Measured in Lab 2.3 step 3 with the open tokenizer (the characters ÷ 3.5 estimate of agentkit.count_tokens gives 101 and 421). With two skills the saving is small; with forty it decides whether the agent fits its budget. read_skill_file must refuse paths that leave the skill's folder: a skill is untrusted text from wherever it came from.</p></aside>
 </section>
 
 <section class="slide" data-label="In the trace" id="skill-in-trace" data-lo="LO2">

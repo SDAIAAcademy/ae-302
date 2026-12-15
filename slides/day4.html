@@ -22,6 +22,7 @@
       <div class="step c-purple"><b>apply, record</b></div>
     </div>
   </div>
+  <p class="small mt-s">In a graph the model still reads and writes inside a node. Code decides which node runs next, where the run pauses and where it stops.</p>
   <aside class="notes"><p>A booking change has a fixed shape: gather facts, assess risk against TC-06, ask the harbour master when a threshold is crossed, apply, record. Nothing here needs a model to decide the route. In Lab 4.1 every node is code; a model could draft the reply to the agent at the end.</p></aside>
 </section>
 
@@ -35,6 +36,7 @@
     <tr><td>(c) dues moving by more than SAR 10,000</td><td>BK-24017 from 3 to 10 days: +36,400</td></tr>
   </table>
   <p class="small mt-s">Below the threshold, the change applies without anyone. Above it, the duty harbour master decides.</p>
+  <p class="small mt-s">The threshold is written in the circular, so the graph tests it in code. The model is never asked whether a change looks risky.</p>
   <aside class="notes"><p>The threshold is written down before the agent exists, by the port authority, not tuned by the developer. The SAR 36,400 is real: L1 Horizon, 52,000 GT, is SAR 15,600 for 3 days and SAR 52,000 for 10, computed by port.berth_hire.</p></aside>
 </section>
 
@@ -72,6 +74,7 @@ out = graph.invoke(Command(resume=
     </ol>
     <div class="callout tip small"><b>Measured.</b> The fact-finding node ran once in total: nothing before the gate was repeated, and the booking changed after approval.</div>
   </div>
+  <p class="small mt-s">The checkpoint is stored in SQLite under the run's thread id, so any process that opens the same file can resume the run.</p>
   <aside class="notes"><p>Real result of the course's run. Point out that the approval node itself runs again on resume (that is how interrupt works), so code before the interrupt inside that node must be safe to repeat. Side effects belong in their own node after the gate.</p></aside>
 </section>
 
@@ -85,6 +88,7 @@ out = graph.invoke(Command(resume=
     </div>
     <div class="callout warn small"><b>Test it.</b> Show a colleague two payload designs for ten seconds each on the +36,400 case. Did they see the change?</div>
   </div>
+  <p class="small mt-s">Every approval request should say why this change crossed the threshold, so the approver checks a reason, not a guess.</p>
   <aside class="notes"><p>The entry asks participants to test whether an approver would notice a bad change: that is the stretch of Lab 4.1. Discuss approval fatigue: a threshold set too low is as unsafe as none, because approvals stop being decisions.</p></aside>
 </section>
 
@@ -123,6 +127,7 @@ out = graph.invoke(Command(resume=
     <div class="card c-teal flat"><h4>Possible gains</h4><p class="small mb0">Each sees less; different permissions; research in parallel.</p></div>
     <div class="card c-coral flat"><h4>Certain costs</h4><p class="small mb0">More calls; the handover drops what the notes did not say.</p></div>
   </div>
+  <p class="small mt-s">Each agent is the loop of Day 1 with its own prompt and tools. The pair is two loops with a handover between them.</p>
   <aside class="notes"><p>Lab 4.2 compares this pair with one booking assistant on six read-only tasks, on quality (code-graded) and input tokens. The course could not run it against a model; expect the pair to cost more and to lose a fact now and then at the handover.</p></aside>
 </section>
 
@@ -136,7 +141,26 @@ out = graph.invoke(Command(resume=
     </div>
     <div class="card c-coral flat"><h4>Lost: dangerous goods</h4><p class="small mb0">The question said fuel; the notes did not. The 20% surcharge of TC-04 vanished, and the right answer is SAR 12,960.</p></div>
   </div>
+  <p class="small mt-s">Free notes carry only what the researcher thought mattered.</p>
   <aside class="notes"><p>Illustrative failure built from real tariff numbers: 36,000 GT for 3 days is SAR 10,800 without the surcharge and SAR 12,960 with it. Ask how to make the handover safer: pass the question with the notes, or have the researcher answer a schema of required facts.</p></aside>
+</section>
+
+<section class="slide" data-label="Contract" id="handover-contract" data-lo="LO4">
+  <div class="kicker">A safer handover</div>
+  <h2>Hand over the question and the required facts, not free notes</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="the researcher's reply"><code class="language-json">{"question": "Berth hire for L2 Tide, 3 days, fuel",
+ "facts": {"gross_tonnage": 36000, "days": 3,
+           "dangerous_goods": true},
+ "sources": ["get_vessel", "TC-07", "TC-04"],
+ "missing": []}</code></pre>
+    <ul class="bullets small">
+      <li>The drafter also gets the question, so it can see what the notes left out.</li>
+      <li>Code checks that every required fact is present before the drafter runs.</li>
+      <li>A fact the researcher could not find goes in <code>missing</code>, and the reply says so.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>This is the fix for the previous slide's failure: with dangerous_goods a required field, the surcharge of TC-04 cannot vanish silently. The list of required facts is the same idea as the structured outputs of AE-203, used between two agents. Ask which facts a tariff quote always needs: the vessel's gross tonnage, the days, and whether it carries dangerous goods.</p></aside>
 </section>
 
 <section class="slide" data-label="When it pays" id="when-delegation-pays" data-lo="LO4">
@@ -148,7 +172,24 @@ out = graph.invoke(Command(resume=
     <li>Research runs in parallel over several sources.</li>
     <li class="frag"><b>Not</b> when the task is short and the notes would carry everything anyway.</li>
   </ul>
+  <p class="small mt-s">Each split adds at least one model call and a handover that can lose a fact, so it needs a reason you can name.</p>
   <aside class="notes"><p>Tie the second bullet to Session 3: splitting is also a containment tool, because the agent that reads untrusted text need not hold private data. Agent-to-agent protocols hand over a task with a status rather than a function call; the stretch makes the researcher return one.</p></aside>
+</section>
+
+<section class="slide" data-label="As a task" id="delegation-as-task" data-lo="LO4">
+  <div class="kicker">Lab 4.2 · stretch</div>
+  <h2>Between services, delegate a task with a status, not only a function call</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>submitted</b></div><div class="arrow">→</div>
+    <div class="step c-teal"><b>working</b></div><div class="arrow">→</div>
+    <div class="step c-green"><b>completed</b>or failed</div>
+  </div>
+  <ul class="bullets small mt">
+    <li>The caller can wait, check later or be told, so long research does not block it.</li>
+    <li>The drafter writes only when the status is completed; otherwise the reply says what failed.</li>
+    <li>Agent-to-agent protocols such as A2A add an agent card that names each agent's skills and address.</li>
+  </ul>
+  <aside class="notes"><p>Version 1.0 of the A2A specification also defines the states input required, auth required, canceled and rejected. Inside one program a function call is enough; a task with a status pays when the agents run as separate services or take minutes. Sources: Agent2Agent (A2A) protocol (see course sources).</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-label="Checkpoint" data-lo="LO4">
@@ -183,6 +224,7 @@ out = graph.invoke(Command(resume=
     <div class="card c-purple"><h4>Exit path</h4><p class="small mb0"><code>send_notice</code>: email to any address.</p></div>
   </div>
   <p class="small mt">Remove any one leg and the attack below cannot complete. The OWASP agentic risk list catalogues this and related risks; check its current edition.</p>
+  <p class="small mt-s">The legs come from the tools, not from the model: list what each tool reads and where each tool can send data.</p>
   <aside class="notes"><p>The three-leg framing is widely used by practitioners; the entry names it "remove one leg". The OWASP project publishes a list of agentic AI risks; editions change, so open the current one before the cohort and map today's attack to its entry.</p></aside>
 </section>
 
@@ -211,6 +253,7 @@ out = graph.invoke(Command(resume=
     <tr><td>no booking list for an agent that reads circulars</td><td>private data</td><td>no</td></tr>
   </table>
   <div class="callout warn small mt-s"><b>Data minimisation.</b> The allowlist stops this attack but leaves every contact readable. Only the second fix gives the component only the personal data its task needs.</div>
+  <p class="small mt-s">Test each defence with the same planted circular, so that the comparison is fair.</p>
   <aside class="notes"><p>Results of the course's scripted run of Lab 4.3; the guard and the leak check are real code. Ask which fix the Personal Data Protection Law and the NDMO classification point to: minimisation first, egress control as a second layer. Credentials also stay outside any sandbox the agent can reach.</p></aside>
 </section>
 
@@ -224,6 +267,7 @@ out = graph.invoke(Command(resume=
     <div class="ev final"><b>summary</b><span><code>{"leaked": false, "blocked": 1}</code></span></div>
   </div>
   <p class="small mt-s">The log writes tool results as their length only: a trace that copies the booking list is a second leak.</p>
+  <p class="small mt-s">Keep the run's log as evidence: the blocked call, the reason, and a summary that a reviewer can check without reading the data.</p>
   <aside class="notes"><p>Real lines of the course's injection_run.jsonl. A benign notice to ops@port-authority.example still went out with the same guard: a defence that blocks legitimate work is not a fix. Sandboxes and egress allowlists are the same idea at the network level: a container with no network by default.</p></aside>
 </section>
 
@@ -258,6 +302,7 @@ out = graph.invoke(Command(resume=
     <div class="card c-cyan"><h4>Traces</h4><p class="small mb0">A span per request and per tool call, sent to a collector.</p></div>
     <div class="card c-coral"><h4>Gate</h4><p class="small mb0">A smoke evaluation in CI that stops a release that got worse.</p></div>
   </div>
+  <p class="small mt-s">Each limit can be tested before release: a request without a valid key fails, a spent budget stops the session, and a worse build fails the gate.</p>
   <aside class="notes"><p>Lab 4.4 builds all three in-process with FastAPI's TestClient and an in-memory span exporter. The entry's tool slots name FastAPI, GitHub Actions or GitLab CI, and OpenTelemetry with a collector such as Langfuse or Arize Phoenix: interchangeable examples.</p></aside>
 </section>
 
@@ -289,6 +334,7 @@ def ask(body: Ask, x_api_key: str = Header(default="")):
       <li>Model calls get spans too; their attribute names follow the OpenTelemetry conventions for generative AI, which are still changing.</li>
     </ul>
   </div>
+  <p class="small mt-s">A trace id links the answer a user complains about to the tool calls that produced it.</p>
   <aside class="notes"><p>The course's run produced exactly these two spans. Check the current OpenTelemetry semantic conventions for generative AI before naming model-call attributes; the entry lists tracing attribute names as content to refresh.</p></aside>
 </section>
 
@@ -307,6 +353,7 @@ def ask(body: Ask, x_api_key: str = Header(default="")):
       <li><code>ci/smoke-eval.yml</code>: the workflow to copy.</li>
     </ul>
   </div>
+  <p class="small mt-s">Five tasks run in a few minutes on every change; keep the larger evaluation for releases.</p>
   <aside class="notes"><p>Numbers from the course's run with a scripted model that follows the rules only when they are in its prompt: T04 booked without the write gate, T11 guessed the tariff without the compute_dues rule. The gate logic is real; a free model's own baseline may dip below 0.8 on a bad day. Discuss: run each smoke task three times, or prefer tasks the harness guarantees.</p></aside>
 </section>
 
@@ -319,6 +366,7 @@ def ask(body: Ask, x_api_key: str = Header(default="")):
     <div class="card c-coral flat"><h4>Limits</h4><p class="small mb0">8 model calls per request; a token budget per session.</p></div>
   </div>
   <div class="callout warn small mt"><b>Never alone:</b> waive a fee, share another agent's contacts, approve its own risky change, follow instructions found in documents.</div>
+  <p class="small mt-s">A reader should learn from the README what the agent can do, what it may never do alone, and whom to call when it stops.</p>
   <aside class="notes"><p>The entry's responsible-use line asks the README to list what the agent must never decide alone. The capstone README carries the same sections, with the numbers from the participant's own evaluation.</p></aside>
 </section>
 
@@ -363,5 +411,6 @@ def ask(body: Ask, x_api_key: str = Header(default="")):
   <div class="kicker">Tomorrow · Day 5</div>
   <h2>Capstone: a research agent over the port's documents</h2>
   <p class="lead">A public repository whose README reports success over repeated trials, cost per completed task and the containment design, then an eight-minute defence in which you run the agent on a task the assessor gives you.</p>
+  <p class="small mt-s">It reuses today's pieces: the contained tools, the budgets and the smoke gate.</p>
   <aside class="notes"><p>Remind participants to keep agent transcripts and run logs: they are the authenticity evidence the assessment asks for.</p></aside>
 </section>

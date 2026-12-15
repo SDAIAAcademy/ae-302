@@ -183,7 +183,7 @@ uv run jupyter lab</code></pre>
     <tr><td>v2 · four twins merged</td><td>6</td><td>4</td><td>968</td></tr>
   </table>
   <div class="callout tip small mt-s"><b>Merge by job.</b> A twin's job becomes a parameter or a field of the tool that does it well: <code>search_circulars</code> also reads a circular by ID, and <code>get_booking</code> already returns the status.</div>
-  <aside class="notes"><p>The course's run of Lab 1.1 with the stand-in chooser, tokens counted with the open tokenizer in agentkit.count_tokens. Two lessons. Better descriptions cost tokens (v1 is longer than v0) and merging pays them back. Reordering the list is not a fix: the stretch reverses the order and the count moves although no description changed. Keep a tool separate when its permission differs: booking_status for the harbour office skips the owner check, so it must never sit in a shipping agent's tool set at all.</p></aside>
+  <aside class="notes"><p>The course's run of Lab 1.1 with the stand-in chooser. The token column is the characters ÷ 3.5 estimate of agentkit.count_tokens, which is what a local uv install prints (its lock file has no tokenizers package); with tokenizers installed, the open tokenizer counts 1,179, 1,408 and 939. Compare the rows, not the absolute numbers. Two lessons. Better descriptions cost tokens (v1 is longer than v0) and merging pays them back. Reordering the list is not a fix: the stretch reverses the order and the count moves although no description changed. Keep a tool separate when its permission differs: booking_status for the harbour office skips the owner check, so it must never sit in a shipping agent's tool set at all.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO7">

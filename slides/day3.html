@@ -47,6 +47,7 @@
     <div class="step c-purple"><b>4 · Explain</b>from paired traces</div>
   </div>
   <div class="callout tip small mt"><b>Each table removes a different part.</b> The room's results together are the map of what each part protects on these tasks.</div>
+  <p class="small mt-s">Change one part at a time. If two parts change together, a drop in passes cannot be traced to either of them.</p>
   <aside class="notes"><p>Assign parts to tables before the lab. Collect one line per table at the end on the whiteboard: part, tasks lost, why. The prediction step matters: participants who predicted wrong learn the most.</p></aside>
 </section>
 
@@ -121,6 +122,7 @@ tools = [function_tool(t) for t in p.tools()]
 assistant_sdk = Agent(name="Booking assistant", model=model, tools=tools,
                   instructions=port.SYSTEM_PROMPT + CONTEXT_FILE)
 result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
+  <p class="small mt-s">The tools and the prompt are the same as in your own loop. Only the loop changes, so the two runs can be compared task by task.</p>
   <aside class="notes"><p>function_tool reads the same type hints and docstrings as K.tool_schema, so the eleven port tools convert unchanged; the course checked this conversion. Tracing is switched off because the SDK exports to OpenAI's dashboard by default; with a free OpenRouter model there is nowhere to send it.</p></aside>
 </section>
 
@@ -186,6 +188,7 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
       <div class="card c-coral flat"><h4>The service said yes</h4><p class="small mb0">It checks length and overlaps, not depth. The circular asks the assistant to check.</p></div>
     </div>
   </div>
+  <p class="small mt-s">A check in code turns the circular's rule into a test that the loop must pass before it may stop.</p>
   <aside class="notes"><p>The planted problem, reproduced by hand in Lab 3.3 step 1: create_booking accepts V-108 at B03; B03 is 13.0 m deep and L1 Coral draws 12.2 m. The booking's hire is SAR 6,600. Ask: who would have caught this without a check? Nobody until the ship arrived.</p></aside>
 </section>
 
@@ -203,6 +206,7 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
       <div class="ev error"><b>problem</b><span><code>BK-24031: under-keel clearance at B03 is 0.8 m, below 1.0 m (TC-03). Amend to a berth from find_windows, or cancel.</code></span></div>
     </div>
   </div>
+  <p class="small mt-s">Each problem names the booking, the rule, the circular and the next step, so the model can act on it.</p>
   <aside class="notes"><p>Each problem names the booking, the rule, the circular and what to do: a useful error, like Day 1's. The check runs on the bookings this run created or amended, read from the audit log, not on the whole schedule.</p></aside>
 </section>
 
@@ -309,6 +313,7 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
     <tr><td>P1 · a booking</td><td><code>find_windows</code></td><td><code>create_booking</code></td></tr>
   </table>
   <div class="callout tip small mt-s"><b>Waves set the wait.</b> A run waits for its slowest tool in each wave, not for every tool in turn.</div>
+  <p class="small mt-s">A write runs in a wave of its own, after the reads it depends on.</p>
   <aside class="notes"><p>A wave is every step whose dependencies are done. Reads in a wave run in threads in the lab; a write always runs on its own, so a failure cannot leave two writes half done. Kim et al.'s LLM Compiler (in the sources) builds the same dependency graph to call functions in parallel.</p></aside>
 </section>
 
