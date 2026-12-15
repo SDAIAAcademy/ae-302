@@ -8,6 +8,11 @@
 #
 # **Reference state.** `assistant.py`, a fresh port database. Nothing from Labs 3.1 or 3.2.
 #
+# **No key?** The lab runs on a scripted booking assistant (`standin.BookingStandIn`): it books what the agent's
+# message asks for and, after a "Verification failed" message, moves the booking to the first window from
+# `find_windows`. The port, the tools and your check are real; only the model's moves are scripted. With a key
+# (and `AGENT_STANDIN` unset) the same cells run the model.
+#
 # **Tasks**
 # - [ ] 1 · The planted problem, by hand (4')
 # - [ ] 2 · Write the check (8')
@@ -32,7 +37,11 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import agentkit as K
-print("provider:", K.PROVIDER, "| model:", K.MODEL)
+import standin as S
+
+MODE = S.mode()
+SHAPE = S.BookingStandIn() if MODE == "stand-in" else "chat"  # who plays the model in steps 3 and 4
+print("provider:", K.PROVIDER, "| model:", K.MODEL if MODE == "live" else "scripted stand-in", "| mode:", MODE)
 
 # %%
 from datetime import date
@@ -104,12 +113,13 @@ K.check(len(check_bookings(p, [made["booking_id"]])) == 1 and check_bookings(p, 
 # ✏️ **Exercise** · Write `verified_run(task, p, rounds=2)`: run `assistant.run`; collect the bookings this run created
 # or amended (`assistant.touched(run, p)`); if `check_bookings` finds problems and the run stopped with `done`, continue
 # the same conversation with a user message that starts "Verification failed." and lists them; at most `rounds`
-# times. Record each continuation as a `guard` event in the trace.
+# times. Record each continuation as a `guard` event in the trace. Pass `**kw` on to both calls: it carries `shape`,
+# the scripted stand-in when there is no key.
 
 # %%
-def verified_run(task: str, p: port.Port, rounds: int = 2) -> K.Run:
+def verified_run(task: str, p: port.Port, rounds: int = 2, **kw) -> K.Run:
     # BEGIN SOLUTION
-    r = assistant.run(task, p)
+    r = assistant.run(task, p, **kw)
     for _ in range(rounds):
         problems = check_bookings(p, assistant.touched(r, p))
         if not problems or r.stopped != "done":
@@ -118,7 +128,7 @@ def verified_run(task: str, p: port.Port, rounds: int = 2) -> K.Run:
         trace = r.trace + [K.Event("guard", note)]
         history = [m for m in r.state if m.get("role") != "system"]
         nxt = K.run_agent(note, p.tools(), system=port.SYSTEM_PROMPT + "\n\n" + assistant.CONTEXT_FILE, history=history,
-                          max_steps=8, permission=assistant.write_gate(task), verbose=False)
+                          max_steps=8, permission=assistant.write_gate(task), verbose=False, **kw)
         nxt.trace, nxt.tool_calls = trace + nxt.trace, r.tool_calls + nxt.tool_calls
         r = nxt
     return r
@@ -137,7 +147,7 @@ results = {}
 for name, runner in [("without", assistant.run), ("with", verified_run)]:
     # BEGIN SOLUTION
     q = port.Port(K.lab_dir(f"D3_3/{name}", reset=True))
-    r = runner(TASK, q)
+    r = runner(TASK, q, shape=SHAPE)
     mine = assistant.touched(r, q)
     results[name] = {"bookings": q.sql("SELECT booking_id, berth_id, status FROM bookings WHERE vessel_id = 'V-108' "
                                        "AND created = '2026-11-01'"), "problems": check_bookings(q, mine),
@@ -145,6 +155,7 @@ for name, runner in [("without", assistant.run), ("with", verified_run)]:
     # END SOLUTION
 for name, res in results.items():
     print(name, res)
+print("final answer, with verification:", r.final)
 K.check(results["with"]["problems"] == [], "with verification, the run ends with no rule broken")
 
 # %% [markdown]

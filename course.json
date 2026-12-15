@@ -13,7 +13,7 @@
     "AE-203 Building Applications on Language Models",
     "Writes typed Python and calls a web API that returns JSON",
     "Runs a container and reads its logs",
-    "Setup: a laptop CPU with uv, or Google Colab, and a key for a free hosted model (OpenRouter by default). Nothing downloads a model. Labs 1.1 to 1.3, 2.2 and 3.4 also run without a key, on scripted stand-ins. Run 00_setup_check before Day 1; see labs/README.md."
+    "Setup: a laptop CPU with uv, or Google Colab, and a key for a free hosted model (OpenRouter by default). Nothing downloads a model. Labs 1.1 to 1.3, 2.2, 3.3 and 3.4 also run without a key, on scripted stand-ins. Run 00_setup_check before Day 1; see labs/README.md."
   ],
   "site": {
     "url": "https://sdaiaacademy.github.io/ae-302/",
@@ -510,7 +510,7 @@
             "id": "3.3",
             "title": "Verification inside the loop",
             "minutes": 25,
-            "summary": "Add a check of each booking against the schedule and the berth rules, and keep the loop going until the check passes or the budget ends.",
+            "summary": "Add a check of each booking against the schedule and the berth rules, and keep the loop going until the check passes or the budget ends. Runs without a key on a scripted booking assistant.",
             "href": "D3_3_loop_engineering.ipynb",
             "steps": [
               {

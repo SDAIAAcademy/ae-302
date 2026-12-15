@@ -48,10 +48,10 @@
       <li>Create a free key at <b>openrouter.ai/keys</b>. Put it in <code>labs/.env</code>, or in Colab's Secrets as <code>OPENROUTER_API_KEY</code>.</li>
       <li>Run <code>00_setup_check.ipynb</code>.</li>
       <li>Each lab starts from a <b>supplied reference state</b>: a fresh copy of the port database and the files it needs. No lab depends on an earlier one.</li>
-      <li>No key yet? Labs 1.1 to 1.3 run on <b>scripted stand-ins</b> and recorded logs.</li>
+      <li>No key yet? Labs 1.1 to 1.3, 2.2, 3.3 and 3.4 run on <b>scripted stand-ins</b> and recorded logs.</li>
     </ol>
     <pre class="code s" data-file="terminal (local option)"><code class="language-bash">git clone https://github.com/SDAIAAcademy/ae-302
-cd agentic-ai/labs
+cd ae-302/labs
 cp .env.example .env    # paste your key
 uv sync
 uv run python port_data.py

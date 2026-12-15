@@ -1,9 +1,10 @@
-"""Scripted stand-ins for the labs that must run without a model key (Labs 1.1, 1.2, 2.2 and 3.4).
+"""Scripted stand-ins for the labs that must run without a model key (Labs 1.1, 1.2, 2.2, 3.3 and 3.4).
 
     import standin as S
     S.mode()                                   # "live" with a working key, else "stand-in"
     S.first_tool(request, tool_specs)          # the tool a model would call first
     S.plan_for(task_id) / S.replan(task_id, failed_step, error)
+    K.run_agent(task, tools, shape=S.BookingStandIn())   # Lab 3.3: a scripted booking assistant
 
 What a stand-in is: a short, deterministic script that follows the step a model is asked to take, so every cell
 runs offline and gives the same numbers every time. It is NOT a model. Numbers measured with it describe the
@@ -13,12 +14,16 @@ stand-in; run with a key (and AGENT_STANDIN unset) to measure a real model. Each
   words that few tools use (like an embedding router). It fails for the reason a model fails: two descriptions
   that use the same words cannot be told apart.
 - The planner returns a fixed plan per lab task, and a revised plan after a reported failure.
+- The booking assistant of Lab 3.3 books what the agent's message asks for, says "Booked", and after a
+  "Verification failed" message moves the booking to the first fitting window from find_windows. The tools, the
+  check and the database are real; only the model's moves are scripted.
 """
 
 from __future__ import annotations
 
 import json
 import math
+from datetime import date, timedelta
 import os
 import re
 
@@ -155,3 +160,106 @@ def replan(task_id: str, failed: str, error: str) -> list[dict]:
     if key not in REPLANS:
         return []
     return json.loads(json.dumps(REPLANS[key]))
+
+
+# ---------------------------------------------------------------- a scripted booking assistant (Lab 3.3)
+class BookingStandIn:
+    """A Chat Completions-shaped adapter for agentkit.run_agent that plays the booking assistant's moves.
+
+    Pass `shape=BookingStandIn()` to run_agent (or to assistant.run) and it plays the model's part. It reads only
+    the messages it is sent, as a model does:
+    - a booking request ("Book <vessel> (V-108) at berth B03 arriving 2026-11-15 for 2 days") → create_booking,
+      then "Booked <id> at <berth>." or the service's refusal;
+    - a message that starts "Verification failed" → find_windows for the booked vessel, amend_booking to the first
+      fitting window, then an answer that names the rule and the move (or what could not be fixed).
+    """
+
+    name = "stand-in"
+
+    def start(self, system: str, task: str, history: list | None = None) -> list:
+        return [{"role": "system", "content": system}, *(history or []), {"role": "user", "content": task}]
+
+    def add_results(self, state: list, results: list) -> None:
+        state.extend({"role": "tool", "tool_call_id": c.id, "content": out} for c, out in results)
+
+    def step(self, state: list, tools: list, model: str, use_cache: bool | None = None, **kw):
+        import agentkit as K
+
+        text, calls = self._decide(state)
+        n = sum(1 for m in state if m.get("role") == "assistant")
+        made = [K.Call(f"call_{n + 1:02d}_{i}", name, json.dumps(args)) for i, (name, args) in enumerate(calls)]
+        msg = {"role": "assistant", "content": text or None}
+        if made:
+            msg["tool_calls"] = [{"id": c.id, "type": "function", "function": {"name": c.name, "arguments": c.arguments}}
+                                 for c in made]
+        state.append(msg)
+        return K.Turn(text, made)
+
+    # ---- the script
+    @staticmethod
+    def _since_last_user(state: list) -> tuple[str, list[tuple[str, dict, str]]]:
+        """The last user message and the (tool, arguments, result) steps after it."""
+        last = max(i for i, m in enumerate(state) if m.get("role") == "user")
+        results = {m["tool_call_id"]: m["content"] for m in state[last + 1:] if m.get("role") == "tool"}
+        steps = []
+        for m in state[last + 1:]:
+            for c in m.get("tool_calls") or []:
+                steps.append((c["function"]["name"], json.loads(c["function"]["arguments"]), results.get(c["id"], "")))
+        return str(state[last].get("content") or ""), steps
+
+    @staticmethod
+    def _first_booking(state: list) -> dict:
+        for m in state:
+            for c in m.get("tool_calls") or []:
+                if c["function"]["name"] == "create_booking":
+                    return json.loads(c["function"]["arguments"])
+        return {}
+
+    def _decide(self, state: list) -> tuple[str, list[tuple[str, dict]]]:
+        asked, steps = self._since_last_user(state)
+        if asked.startswith("Verification failed"):
+            return self._fix(state, asked, steps)
+        if not steps:
+            vessel = re.search(r"\bV-\d{3}\b", asked)
+            berth = re.search(r"\bB0\d\b", asked)
+            arrival = re.search(r"\b\d{4}-\d{2}-\d{2}\b", asked)
+            days = re.search(r"\bfor (\d+) days?\b", asked)
+            agent = re.search(r"\bL\d-\d{4}\b", asked)
+            if not (vessel and berth and arrival and days and agent):
+                return "Which vessel, berth, arrival date and number of days, and your agent code?", []
+            return "", [("create_booking", {"vessel_id": vessel.group(), "berth_id": berth.group(),
+                                            "arrival": arrival.group(), "days": int(days.group(1)),
+                                            "agent_code": agent.group()})]
+        name, args, out = steps[-1]
+        res = json.loads(out) if out.startswith(("{", "[")) else {}
+        if "error" in res:
+            return f"The booking service refused: {res['error']}", []
+        return f"Booked {res.get('booking_id')} at {res.get('berth_id')}.", []
+
+    def _fix(self, state: list, note: str, steps: list) -> tuple[str, list[tuple[str, dict]]]:
+        problem = re.search(r"(BK-\d{5}): (.+?)(?: Amend| \(|$)", note, re.M)
+        bid = problem.group(1) if problem else ""
+        first = self._first_booking(state)
+        if not bid or not first:
+            return "I could not fix the booking: " + note.splitlines()[-1].lstrip("- "), []
+        if not steps:
+            start = first["arrival"]
+            end = (date.fromisoformat(start) + timedelta(days=7)).isoformat()
+            return "", [("find_windows", {"vessel_id": first["vessel_id"], "days": first["days"],
+                                          "date_from": start, "date_to": end})]
+        name, args, out = steps[-1]
+        res = json.loads(out) if out.startswith(("{", "[")) else {}
+        if name == "find_windows":
+            windows = [w for w in (res if isinstance(res, list) else []) if "berth_id" in w]
+            if not windows:
+                return f"No fitting berth is free for {bid} in that week; the booking still breaks TC-03.", []
+            w = windows[0]
+            change = {"booking_id": bid, "agent_code": first["agent_code"], "berth_id": w["berth_id"]}
+            if w["arrival"] != first["arrival"]:
+                change["arrival"] = w["arrival"]
+            return "", [("amend_booking", change)]
+        if "error" in res:
+            return f"I could not move {bid}: {res['error']} It still breaks TC-03.", []
+        why = re.search(r"under-keel clearance at (B0\d) is ([\d.]+) m", note)
+        reason = f"{why.group(1)} leaves {why.group(2)} m under the keel (TC-03)" if why else "the first berth broke TC-03"
+        return f"{reason}, so I moved {bid} to {res.get('berth_id')} arriving {res.get('arrival')}.", []

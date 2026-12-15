@@ -2,7 +2,7 @@
 
 Hands-on notebooks for the SDAIA Academy course **AE-302 Agentic Systems Engineering: Loops, Context and Harnesses (هندسة الأنظمة الوكيلية: الحلقات والسياق وأطر التشغيل)**. Every lab builds a piece of the **booking assistant** (مساعد حجز الأرصفة) of **a port authority on a fictional coast** (هيئة موانئ على ساحل خيالي, the case organisation), which runs a berth schedule, bilingual tariff circulars and a booking service with write actions. Each lab starts from a supplied reference state, so none depends on an earlier one.
 
-All labs use **free models over an API**. Nothing runs a model on your machine, and a laptop CPU or a Colab CPU runtime is enough. Labs 1.1, 1.2, 1.3, 2.2 and 3.4 also run end to end **without a key**: they use scripted stand-ins (`standin.py`) or recorded runs, print which one ran, and switch to the free model when a key is set (`AGENT_STANDIN=1` forces the stand-in).
+All labs use **free models over an API**. Nothing runs a model on your machine, and a laptop CPU or a Colab CPU runtime is enough. Labs 1.1, 1.2, 1.3, 2.2, 3.3 and 3.4 also run end to end **without a key**: they use scripted stand-ins (`standin.py`) or recorded runs, print which one ran, and switch to the free model when a key is set (`AGENT_STANDIN=1` forces the stand-in).
 
 ## Quick start
 
@@ -16,7 +16,7 @@ All labs use **free models over an API**. Nothing runs a model on your machine, 
 **2b · Local**
 ```bash
 git clone https://github.com/SDAIAAcademy/ae-302
-cd agentic-ai/labs
+cd ae-302/labs
 cp .env.example .env           # then paste your key into .env
 uv sync                        # creates .venv from pyproject.toml (uv.lock pins every version)
 uv run python port_data.py     # optional: rebuilds data/port.sqlite (committed)
@@ -36,7 +36,7 @@ Run `00_setup_check.ipynb` once before Day 1. It checks your key against all thr
 | `AGENT_FALLBACKS` | `google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3-super-120b-a12b:free` | tried in order when a free model is rate-limited |
 | `AGENT_CACHE` | `1` | `0` sends every request to the model |
 | `AGENT_QUICK` | `0` | `1` shrinks eval runs and samples to save free requests |
-| `AGENT_STANDIN` | `0` | `1` makes Labs 1.1, 2.2 and 3.4 use their scripted stand-in even when a key is set |
+| `AGENT_STANDIN` | `0` | `1` makes Labs 1.1, 2.2, 3.3 and 3.4 use their scripted stand-in even when a key is set |
 
 Free models change often. If the default disappears or is busy, pick another free model with tool support and check it on [Artificial Analysis](https://artificialanalysis.ai/models), [BFCL](https://gorilla.cs.berkeley.edu/leaderboard.html) or [τ²-bench](https://taubench.com) before relying on it.
 
