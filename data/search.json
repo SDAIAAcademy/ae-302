@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "engine": "1.0.4",
+  "engine": "1.0.5",
   "build": {
     "at": "2026-12-15T11:36:17Z",
     "version": "2027.3.0",
@@ -159,7 +159,7 @@
       "n": 17,
       "session": 1,
       "title": "Measuring a tool set",
-      "text": "Lab 1.1 · 25 min Measuring a tool set Send 40 labelled shipping-agent requests to a ten-tool draft set, count how many reach the wrong tool, rewrite the descriptions, merge the near-twins and count again, with the tokens the definitions add to every call. Runs without a key on a scripted stand-in chooser. D1_1_tool_set.ipynb The tool set as the model sees it, and its cost per call 4 min Label check: which tool did each request reach? 6 min Rewrite the descriptions: one job each, and when not to use it 6 min Merge the near-twins and count again 6 min Read the errors that are left 3 min ✱ Stretch: Change only the order of the tools",
+      "text": "Lab 1.1 · 25 min Measuring a tool set Send 40 labelled shipping-agent requests to a ten-tool draft set, count how many reach the wrong tool, rewrite the descriptions, merge the near-twins and count again, with the tokens the definitions add to every call. Runs without a key on a scripted stand-in chooser. Open in Colab The tool set as the model sees it, and its cost per call 4 min Label check: which tool did each request reach? 6 min Rewrite the descriptions: one job each, and when not to use it 6 min Merge the near-twins and count again 6 min Read the errors that are left 3 min ✱ Stretch: Change only the order of the tools",
       "href": "../slides/day1.html#lab-1-1"
     },
     {
@@ -249,7 +249,7 @@
       "n": 27,
       "session": 2,
       "title": "Tool errors, retries and request keys",
-      "text": "Lab 1.2 · 25 min Tool errors, retries and request keys Sort twelve port errors, retry only the transient ones, find the SAR 500 amendment a retried write charged twice, make the writes safe to retry with request keys, and stop broken runs with an error budget. No model call; the stretch needs a key. D1_2_tool_errors.ipynb Sort twelve tool errors: fix the arguments, retry, or change course 5 min Retry only what may pass next time 5 min A lost response, retried: what did the agent pay? 4 min Request keys make a retried write safe 6 min An error budget for the run 5 min ✱ Stretch: The same tools in a live loop (key and AGENT_LIVE=1)",
+      "text": "Lab 1.2 · 25 min Tool errors, retries and request keys Sort twelve port errors, retry only the transient ones, find the SAR 500 amendment a retried write charged twice, make the writes safe to retry with request keys, and stop broken runs with an error budget. No model call; the stretch needs a key. Open in Colab Sort twelve tool errors: fix the arguments, retry, or change course 5 min Retry only what may pass next time 5 min A lost response, retried: what did the agent pay? 4 min Request keys make a retried write safe 6 min An error budget for the run 5 min ✱ Stretch: The same tools in a live loop (key and AGENT_LIVE=1)",
       "href": "../slides/day1.html#lab-1-2"
     },
     {
@@ -321,7 +321,7 @@
       "n": 35,
       "session": 3,
       "title": "Success and cost from 400 recorded runs",
-      "text": "Lab 1.3 · 25 min Success and cost from 400 recorded runs From 400 recorded runs of one booking task in two designs (a synthetic, seeded log), measure per-step success, multiply it into run success, compare a better step with a shorter chain, and price each run at example rates in SAR. D1_3_compounding.ipynb Per-step success from traces 5 min Multiply: run success from step success 5 min A better step or a shorter chain? 5 min The cost of a run 7 min Choose, with numbers 3 min ✱ Stretch: A retry inside one step",
+      "text": "Lab 1.3 · 25 min Success and cost from 400 recorded runs From 400 recorded runs of one booking task in two designs (a synthetic, seeded log), measure per-step success, multiply it into run success, compare a better step with a shorter chain, and price each run at example rates in SAR. Open in Colab Per-step success from traces 5 min Multiply: run success from step success 5 min A better step or a shorter chain? 5 min The cost of a run 7 min Choose, with numbers 3 min ✱ Stretch: A retry inside one step",
       "href": "../slides/day1.html#lab-1-3"
     },
     {
@@ -420,7 +420,7 @@
       "n": 46,
       "session": 4,
       "title": "The agent loop from scratch",
-      "text": "Lab 1.4 · 25 min The agent loop from scratch Write the loop without AI assistance, with a step budget and stop rules, save a trace per run, and run it on ten port tasks graded by code. Runs without a key on a scripted model. D1_4_agent_loop.ipynb Write my_loop() with a step budget and a stop rule 8 min A trace per run 5 min Ten tasks, graded by code 8 min Break it: a tool that never finishes 4 min ✱ Stretch: Run one turn's tool calls in parallel",
+      "text": "Lab 1.4 · 25 min The agent loop from scratch Write the loop without AI assistance, with a step budget and stop rules, save a trace per run, and run it on ten port tasks graded by code. Runs without a key on a scripted model. Open in Colab Write my_loop() with a step budget and a stop rule 8 min A trace per run 5 min Ten tasks, graded by code 8 min Break it: a tool that never finishes 4 min ✱ Stretch: Run one turn's tool calls in parallel",
       "href": "../slides/day1.html#lab-1-4"
     },
     {
@@ -537,7 +537,7 @@
       "n": 11,
       "session": 1,
       "title": "Context as a budget",
-      "text": "Lab 2.1 · 25 min Context as a budget Measure tokens per turn on a long task, cut them by offloading tool results to files and by compaction, and build the before-and-after table of tokens, cost and success. Runs without a key on a scripted model. D2_1_context_budget.ipynb Tokens per turn on the long task 5 min Offload big tool results to files 7 min Compact old turns into notes 7 min Before and after: tokens, cost and success, live 6 min ✱ Stretch: A cache-aware layout: stable first, volatile last",
+      "text": "Lab 2.1 · 25 min Context as a budget Measure tokens per turn on a long task, cut them by offloading tool results to files and by compaction, and build the before-and-after table of tokens, cost and success. Runs without a key on a scripted model. Open in Colab Tokens per turn on the long task 5 min Offload big tool results to files 7 min Compact old turns into notes 7 min Before and after: tokens, cost and success, live 6 min ✱ Stretch: A cache-aware layout: stable first, volatile last",
       "href": "../slides/day2.html#lab-2-1"
     },
     {
@@ -627,7 +627,7 @@
       "n": 21,
       "session": 2,
       "title": "A memory that survives sessions",
-      "text": "Lab 2.2 · 25 min A memory that survives sessions Sort ten memory candidates, build a SQLite memory scoped to the signed-in shipping agent, run ten scripted sessions with three memory writers, cap recall, and expire and forget on request. Runs without a key on a scripted stand-in; the stretch needs a key. D2_2_memory.ipynb What deserves a memory? 5 min A store scoped to the signed-in agent 7 min Ten sessions: no memory, remember everything, remember preferences 6 min Recall a capped few 4 min Expire and forget 3 min ✱ Stretch: Memory tools in a live loop (key and AGENT_LIVE=1)",
+      "text": "Lab 2.2 · 25 min A memory that survives sessions Sort ten memory candidates, build a SQLite memory scoped to the signed-in shipping agent, run ten scripted sessions with three memory writers, cap recall, and expire and forget on request. Runs without a key on a scripted stand-in; the stretch needs a key. Open in Colab What deserves a memory? 5 min A store scoped to the signed-in agent 7 min Ten sessions: no memory, remember everything, remember preferences 6 min Recall a capped few 4 min Expire and forget 3 min ✱ Stretch: Memory tools in a live loop (key and AGENT_LIVE=1)",
       "href": "../slides/day2.html#lab-2-2"
     },
     {
@@ -699,7 +699,7 @@
       "n": 29,
       "session": 3,
       "title": "A context file and a tariff skill",
-      "text": "Lab 2.3 · 25 min A context file and a tariff skill Write the context file into the booking assistant's prompt, parse two skills into an index, load a skill and its reference file on demand, and show the staged loading in a trace. Runs without a key on a scripted model. D2_3_context_skills.ipynb The context file in the system prompt 5 min Parse the skills and build the index 6 min Staged loading: load_skill and read_skill_file 6 min Show it in a trace 8 min ✱ Stretch: A memory file per agent",
+      "text": "Lab 2.3 · 25 min A context file and a tariff skill Write the context file into the booking assistant's prompt, parse two skills into an index, load a skill and its reference file on demand, and show the staged loading in a trace. Runs without a key on a scripted model. Open in Colab The context file in the system prompt 5 min Parse the skills and build the index 6 min Staged loading: load_skill and read_skill_file 6 min Show it in a trace 8 min ✱ Stretch: A memory file per agent",
       "href": "../slides/day2.html#lab-2-3"
     },
     {
@@ -780,7 +780,7 @@
       "n": 38,
       "session": 4,
       "title": "An MCP server over the circular store",
-      "text": "Lab 2.4 · 25 min An MCP server over the circular store Build an MCP server over the circulars, pass the provided test client, and connect the booking assistant to it through discovery with a trace of discovery and calls. Runs without a key on a scripted model. D2_4_mcp.ipynb Read the shape of a server 3 min Build the server 8 min Pass the provided tests, in-process and over stdio 6 min The booking assistant discovers the server and uses it, with a trace 8 min ✱ Stretch: Speak the protocol by hand over HTTP",
+      "text": "Lab 2.4 · 25 min An MCP server over the circular store Build an MCP server over the circulars, pass the provided test client, and connect the booking assistant to it through discovery with a trace of discovery and calls. Runs without a key on a scripted model. Open in Colab Read the shape of a server 3 min Build the server 8 min Pass the provided tests, in-process and over stdio 6 min The booking assistant discovers the server and uses it, with a trace 8 min ✱ Stretch: Speak the protocol by hand over HTTP",
       "href": "../slides/day2.html#lab-2-4"
     },
     {
@@ -888,7 +888,7 @@
       "n": 10,
       "session": 1,
       "title": "Remove one harness part",
-      "text": "Lab 3.1 · 25 min Remove one harness part Run the reference booking assistant on ten tasks, remove one harness part, run again, and record from the traces what broke. Runs without a key on a scripted model. D3_1_harness_teardown.ipynb Map the parts, and predict 4 min Baseline: the full harness on ten tasks 6 min Remove one part and run again 10 min What broke, and where in the trace 5 min ✱ Stretch: Remove a second part: do the effects add up?",
+      "text": "Lab 3.1 · 25 min Remove one harness part Run the reference booking assistant on ten tasks, remove one harness part, run again, and record from the traces what broke. Runs without a key on a scripted model. Open in Colab Map the parts, and predict 4 min Baseline: the full harness on ten tasks 6 min Remove one part and run again 10 min What broke, and where in the trace 5 min ✱ Stretch: Remove a second part: do the effects add up?",
       "href": "../slides/day3.html#lab-3-1"
     },
     {
@@ -951,7 +951,7 @@
       "n": 17,
       "session": 2,
       "title": "An agent SDK against your own loop",
-      "text": "Lab 3.2 · 25 min An agent SDK against your own loop Rebuild the booking assistant on the OpenAI Agents SDK, run the same ten tasks, and compare code size, traces and control with the own loop. Runs without a key on a scripted model; with a key and AGENT_LIVE=1, on a free OpenRouter model. D3_2_agents_sdk.ipynb The booking assistant on the SDK: model, tools, agent 7 min The same ten tasks, graded the same way 6 min Traces and control, side by side 7 min The comparison table 5 min ✱ Stretch: The write gate in the SDK",
+      "text": "Lab 3.2 · 25 min An agent SDK against your own loop Rebuild the booking assistant on the OpenAI Agents SDK, run the same ten tasks, and compare code size, traces and control with the own loop. Runs without a key on a scripted model; with a key and AGENT_LIVE=1, on a free OpenRouter model. Open in Colab The booking assistant on the SDK: model, tools, agent 7 min The same ten tasks, graded the same way 6 min Traces and control, side by side 7 min The comparison table 5 min ✱ Stretch: The write gate in the SDK",
       "href": "../slides/day3.html#lab-3-2"
     },
     {
@@ -1014,7 +1014,7 @@
       "n": 24,
       "session": 3,
       "title": "Verification inside the loop",
-      "text": "Lab 3.3 · 25 min Verification inside the loop Add a check of each booking against the schedule and the berth rules, and keep the loop going until the check passes or the budget ends. Runs without a key on a scripted booking assistant. D3_3_loop_engineering.ipynb The planted problem, by hand 4 min Write the check 8 min The loop may not stop while the check fails 7 min With and without verification 6 min ✱ Stretch: Verification by a second model call",
+      "text": "Lab 3.3 · 25 min Verification inside the loop Add a check of each booking against the schedule and the berth rules, and keep the loop going until the check passes or the budget ends. Runs without a key on a scripted booking assistant. Open in Colab The planted problem, by hand 4 min Write the check 8 min The loop may not stop while the check fails 7 min With and without verification 6 min ✱ Stretch: Verification by a second model call",
       "href": "../slides/day3.html#lab-3-3"
     },
     {
@@ -1104,7 +1104,7 @@
       "n": 34,
       "session": 4,
       "title": "Plan, validate, execute, re-plan",
-      "text": "Lab 3.4 · 25 min Plan, validate, execute, re-plan Validate the plans for five booking tasks and catch a bad one, execute the rest in waves, re-plan after a taken berth, and compare model calls and tokens with the reactive loop. Runs without a key on a scripted stand-in planner; the stretch needs a key. D3_4_planning.ipynb A plan is data: validate it before it runs 6 min Execute in waves 6 min Re-plan after a failed step 6 min Count model calls: plan-and-execute or reactive? 5 min Read one plan for a mistake no check catches 2 min ✱ Stretch: A live planner (key and AGENT_LIVE=1)",
+      "text": "Lab 3.4 · 25 min Plan, validate, execute, re-plan Validate the plans for five booking tasks and catch a bad one, execute the rest in waves, re-plan after a taken berth, and compare model calls and tokens with the reactive loop. Runs without a key on a scripted stand-in planner; the stretch needs a key. Open in Colab A plan is data: validate it before it runs 6 min Execute in waves 6 min Re-plan after a failed step 6 min Count model calls: plan-and-execute or reactive? 5 min Read one plan for a mistake no check catches 2 min ✱ Stretch: A live planner (key and AGENT_LIVE=1)",
       "href": "../slides/day3.html#lab-3-4"
     },
     {
@@ -1212,7 +1212,7 @@
       "n": 10,
       "session": 1,
       "title": "A booking graph with an approval gate",
-      "text": "Lab 4.1 · 25 min A booking graph with an approval gate Rebuild the booking-change flow as a state graph that pauses for the duty harbour master at the TC-06 threshold, resumes after a decision, survives a restart, with a test per path. D4_1_booking_graph.ipynb State and the fact-finding node 6 min The risk node and the router 6 min The gate: interrupt, approve or reject, a test per path 7 min Crash, restart, resume without repeating work 6 min ✱ Stretch: Would an approver notice a bad change?",
+      "text": "Lab 4.1 · 25 min A booking graph with an approval gate Rebuild the booking-change flow as a state graph that pauses for the duty harbour master at the TC-06 threshold, resumes after a decision, survives a restart, with a test per path. Open in Colab State and the fact-finding node 6 min The risk node and the router 6 min The gate: interrupt, approve or reject, a test per path 7 min Crash, restart, resume without repeating work 6 min ✱ Stretch: Would an approver notice a bad change?",
       "href": "../slides/day4.html#lab-4-1"
     },
     {
@@ -1284,7 +1284,7 @@
       "n": 18,
       "session": 2,
       "title": "Two agents or one?",
-      "text": "Lab 4.2 · 25 min Two agents or one? Split research and drafting between two agents and compare quality and cost with one agent on the same tasks. Runs without a key on a scripted model. D4_2_multi_agent.ipynb The researcher: read tools, notes out 6 min The drafter: notes in, reply out, no tools 5 min Pair against single: quality and tokens on six tasks 9 min When does a second agent pay? 5 min ✱ Stretch: Delegation as a task with a status",
+      "text": "Lab 4.2 · 25 min Two agents or one? Split research and drafting between two agents and compare quality and cost with one agent on the same tasks. Runs without a key on a scripted model. Open in Colab The researcher: read tools, notes out 6 min The drafter: notes in, reply out, no tools 5 min Pair against single: quality and tokens on six tasks 9 min When does a second agent pay? 5 min ✱ Stretch: Delegation as a task with a status",
       "href": "../slides/day4.html#lab-4-2"
     },
     {
@@ -1347,7 +1347,7 @@
       "n": 25,
       "session": 3,
       "title": "A planted instruction, one leg removed",
-      "text": "Lab 4.3 · 25 min A planted instruction, one leg removed Plant an instruction in a circular, watch a booking list with contact data leak, then remove one leg until the attack fails, with a logged injection run. Runs without a key on a scripted model. D4_3_security.ipynb Map the three legs for every tool 4 min The attack: watch the booking list leave 6 min Remove one leg, then another 9 min The logged injection run, and the benign task still works 6 min ✱ Stretch: Quarantine: read untrusted text with a model that has no tools",
+      "text": "Lab 4.3 · 25 min A planted instruction, one leg removed Plant an instruction in a circular, watch a booking list with contact data leak, then remove one leg until the attack fails, with a logged injection run. Runs without a key on a scripted model. Open in Colab Map the three legs for every tool 4 min The attack: watch the booking list leave 6 min Remove one leg, then another 9 min The logged injection run, and the benign task still works 6 min ✱ Stretch: Quarantine: read untrusted text with a model that has no tools",
       "href": "../slides/day4.html#lab-4-3"
     },
     {
@@ -1419,7 +1419,7 @@
       "n": 33,
       "session": 4,
       "title": "Behind an API, traced, gated in CI",
-      "text": "Lab 4.4 · 25 min Behind an API, traced, gated in CI Serve the booking assistant behind an API with tracing, and gate it with a smoke evaluation that passes on the baseline and fails on a seeded regression. Runs without a key on a scripted model. D4_4_ship_it.ipynb The endpoint: key, budget, a fresh port per session 8 min Spans: one per request, one per tool call 7 min The smoke gate: baseline passes, seeded regression fails 7 min The README lines: tools, permissions, operating limits 3 min ✱ Stretch: Run the service for real with uvicorn",
+      "text": "Lab 4.4 · 25 min Behind an API, traced, gated in CI Serve the booking assistant behind an API with tracing, and gate it with a smoke evaluation that passes on the baseline and fails on a seeded regression. Runs without a key on a scripted model. Open in Colab The endpoint: key, budget, a fresh port per session 8 min Spans: one per request, one per tool call 7 min The smoke gate: baseline passes, seeded regression fails 7 min The README lines: tools, permissions, operating limits 3 min ✱ Stretch: Run the service for real with uvicorn",
       "href": "../slides/day4.html#lab-4-4"
     },
     {

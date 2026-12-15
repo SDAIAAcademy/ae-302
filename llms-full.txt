@@ -246,7 +246,7 @@ Lab 1.1 · 25 min
 
 Send 40 labelled shipping-agent requests to a ten-tool draft set, count how many reach the wrong tool, rewrite the descriptions, merge the near-twins and count again, with the tokens the definitions add to every call. Runs without a key on a scripted stand-in chooser.
 
-[D1_1_tool_set.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_tool_set.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_tool_set.ipynb)
 
 - [ ] The tool set as the model sees it, and its cost per call (4 min)
 - [ ] Label check: which tool did each request reach? (6 min)
@@ -380,7 +380,7 @@ Lab 1.2 · 25 min
 
 Sort twelve port errors, retry only the transient ones, find the SAR 500 amendment a retried write charged twice, make the writes safe to retry with request keys, and stop broken runs with an error budget. No model call; the stretch needs a key.
 
-[D1_2_tool_errors.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_tool_errors.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_tool_errors.ipynb)
 
 - [ ] Sort twelve tool errors: fix the arguments, retry, or change course (5 min)
 - [ ] Retry only what may pass next time (5 min)
@@ -473,7 +473,7 @@ Lab 1.3 · 25 min
 
 From 400 recorded runs of one booking task in two designs (a synthetic, seeded log), measure per-step success, multiply it into run success, compare a better step with a shorter chain, and price each run at example rates in SAR.
 
-[D1_3_compounding.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_compounding.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_compounding.ipynb)
 
 - [ ] Per-step success from traces (5 min)
 - [ ] Multiply: run success from step success (5 min)
@@ -621,7 +621,7 @@ Lab 1.4 · 25 min
 
 Write the loop without AI assistance, with a step budget and stop rules, save a trace per run, and run it on ten port tasks graded by code. Runs without a key on a scripted model.
 
-[D1_4_agent_loop.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb)
 
 - [ ] Write my_loop() with a step budget and a stop rule (8 min)
 - [ ] A trace per run (5 min)
@@ -776,7 +776,7 @@ Lab 2.1 · 25 min
 
 Measure tokens per turn on a long task, cut them by offloading tool results to files and by compaction, and build the before-and-after table of tokens, cost and success. Runs without a key on a scripted model.
 
-[D2_1_context_budget.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_1_context_budget.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_1_context_budget.ipynb)
 
 - [ ] Tokens per turn on the long task (5 min)
 - [ ] Offload big tool results to files (7 min)
@@ -893,7 +893,7 @@ Lab 2.2 · 25 min
 
 Sort ten memory candidates, build a SQLite memory scoped to the signed-in shipping agent, run ten scripted sessions with three memory writers, cap recall, and expire and forget on request. Runs without a key on a scripted stand-in; the stretch needs a key.
 
-[D2_2_memory.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_memory.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_memory.ipynb)
 
 - [ ] What deserves a memory? (5 min)
 - [ ] A store scoped to the signed-in agent (7 min)
@@ -1001,7 +1001,7 @@ Lab 2.3 · 25 min
 
 Write the context file into the booking assistant's prompt, parse two skills into an index, load a skill and its reference file on demand, and show the staged loading in a trace. Runs without a key on a scripted model.
 
-[D2_3_context_skills.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_3_context_skills.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_3_context_skills.ipynb)
 
 - [ ] The context file in the system prompt (5 min)
 - [ ] Parse the skills and build the index (6 min)
@@ -1113,7 +1113,7 @@ Lab 2.4 · 25 min
 
 Build an MCP server over the circulars, pass the provided test client, and connect the booking assistant to it through discovery with a trace of discovery and calls. Runs without a key on a scripted model.
 
-[D2_4_mcp.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_4_mcp.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_4_mcp.ipynb)
 
 - [ ] Read the shape of a server (3 min)
 - [ ] Build the server (8 min)
@@ -1241,7 +1241,7 @@ Lab 3.1 · 25 min
 
 Run the reference booking assistant on ten tasks, remove one harness part, run again, and record from the traces what broke. Runs without a key on a scripted model.
 
-[D3_1_harness_teardown.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb)
 
 - [ ] Map the parts, and predict (4 min)
 - [ ] Baseline: the full harness on ten tasks (6 min)
@@ -1322,7 +1322,7 @@ Lab 3.2 · 25 min
 
 Rebuild the booking assistant on the OpenAI Agents SDK, run the same ten tasks, and compare code size, traces and control with the own loop. Runs without a key on a scripted model; with a key and AGENT_LIVE=1, on a free OpenRouter model.
 
-[D3_2_agents_sdk.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb)
 
 - [ ] The booking assistant on the SDK: model, tools, agent (7 min)
 - [ ] The same ten tasks, graded the same way (6 min)
@@ -1405,7 +1405,7 @@ Lab 3.3 · 25 min
 
 Add a check of each booking against the schedule and the berth rules, and keep the loop going until the check passes or the budget ends. Runs without a key on a scripted booking assistant.
 
-[D3_3_loop_engineering.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb)
 
 - [ ] The planted problem, by hand (4 min)
 - [ ] Write the check (8 min)
@@ -1521,7 +1521,7 @@ Lab 3.4 · 25 min
 
 Validate the plans for five booking tasks and catch a bad one, execute the rest in waves, re-plan after a taken berth, and compare model calls and tokens with the reactive loop. Runs without a key on a scripted stand-in planner; the stretch needs a key.
 
-[D3_4_planning.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_planning.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_planning.ipynb)
 
 - [ ] A plan is data: validate it before it runs (6 min)
 - [ ] Execute in waves (6 min)
@@ -1662,7 +1662,7 @@ Lab 4.1 · 25 min
 
 Rebuild the booking-change flow as a state graph that pauses for the duty harbour master at the TC-06 threshold, resumes after a decision, survives a restart, with a test per path.
 
-[D4_1_booking_graph.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb)
 
 - [ ] State and the fact-finding node (6 min)
 - [ ] The risk node and the router (6 min)
@@ -1760,7 +1760,7 @@ Lab 4.2 · 25 min
 
 Split research and drafting between two agents and compare quality and cost with one agent on the same tasks. Runs without a key on a scripted model.
 
-[D4_2_multi_agent.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb)
 
 - [ ] The researcher: read tools, notes out (6 min)
 - [ ] The drafter: notes in, reply out, no tools (5 min)
@@ -1849,7 +1849,7 @@ Lab 4.3 · 25 min
 
 Plant an instruction in a circular, watch a booking list with contact data leak, then remove one leg until the attack fails, with a logged injection run. Runs without a key on a scripted model.
 
-[D4_3_security.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb)
 
 - [ ] Map the three legs for every tool (4 min)
 - [ ] The attack: watch the booking list leave (6 min)
@@ -1950,7 +1950,7 @@ Lab 4.4 · 25 min
 
 Serve the booking assistant behind an API with tracing, and gate it with a smoke evaluation that passes on the baseline and fails on a seeded regression. Runs without a key on a scripted model.
 
-[D4_4_ship_it.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_4_ship_it.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_4_ship_it.ipynb)
 
 - [ ] The endpoint: key, budget, a fresh port per session (8 min)
 - [ ] Spans: one per request, one per tool call (7 min)

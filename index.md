@@ -33,22 +33,22 @@ Slides: https://sdaiaacademy.github.io/ae-302/slides/day1.md
   - Explain why overlapping tool descriptions cause wrong-tool selection
   - Rewrite tool descriptions and merge near-twin tools
   - Measure the routing error rate and the tokens tool definitions add to every call
-  - [Lab 1.1: Measuring a tool set (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_tool_set.ipynb)
+  - [Lab 1.1: Measuring a tool set](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_tool_set.ipynb)
 - **Session 2: Tool errors and recovery**
   - Sort tool errors into fix the arguments, retry, or change course
   - Make a write tool safe to retry with a request key
   - Stop a stuck run with an error budget per run
-  - [Lab 1.2: Tool errors, retries and request keys (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_tool_errors.ipynb)
+  - [Lab 1.2: Tool errors, retries and request keys](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_tool_errors.ipynb)
 - **Session 3: Steps compound: success and cost of a run**
   - Compute run success from per-step success measured in traces
   - Compare fixing a weak step with shortening the chain
   - Estimate the token cost of a run as its context grows step by step
-  - [Lab 1.3: Success and cost from 400 recorded runs (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_compounding.ipynb)
+  - [Lab 1.3: Success and cost from 400 recorded runs](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_compounding.ipynb)
 - **Session 4: The agent loop from scratch**
   - Write an agent loop without a framework or AI assistance
   - Bound it with a step budget and explicit stop rules
   - Grade it on ten tasks from their traces
-  - [Lab 1.4: The agent loop from scratch (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb)
+  - [Lab 1.4: The agent loop from scratch](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb)
 
 ### Day 2: Context Engineering
 
@@ -58,22 +58,22 @@ Slides: https://sdaiaacademy.github.io/ae-302/slides/day2.md
   - Measure tokens per turn on a long agent task
   - Offload large tool results to files the agent can page through
   - Compact old turns into notes without losing what the answer needs
-  - [Lab 2.1: Context as a budget (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_1_context_budget.ipynb)
+  - [Lab 2.1: Context as a budget](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_1_context_budget.ipynb)
 - **Session 2: Memory across sessions**
   - Decide what an agent should remember and what it should read from a tool
   - Scope memory to the authenticated agent, never to a tool argument
   - Cap what is recalled, expire old memories and forget on request
-  - [Lab 2.2: A memory that survives sessions (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_memory.ipynb)
+  - [Lab 2.2: A memory that survives sessions](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_2_memory.ipynb)
 - **Session 3: Skills and context files**
   - Write a short context file for an agent
   - Package a procedure as a skill with an index line
   - Show staged loading of a skill in a trace
-  - [Lab 2.3: A context file and a tariff skill (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_3_context_skills.ipynb)
+  - [Lab 2.3: A context file and a tariff skill](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_3_context_skills.ipynb)
 - **Session 4: Model Context Protocol**
   - Explain why a standard tool interface lets many agents share one server
   - Build an MCP server with tools and resources and pass a provided test client
   - Connect an agent through capability discovery, with a trace
-  - [Lab 2.4: An MCP server over the circular store (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_4_mcp.ipynb)
+  - [Lab 2.4: An MCP server over the circular store](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D2_4_mcp.ipynb)
 
 ### Day 3: Harness and Loop
 
@@ -83,22 +83,22 @@ Slides: https://sdaiaacademy.github.io/ae-302/slides/day3.md
   - Name the parts of an agent harness and what each protects
   - Remove one part from a working agent and measure the effect
   - Read from paired traces where two runs part ways
-  - [Lab 3.1: Remove one harness part (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb)
+  - [Lab 3.1: Remove one harness part](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb)
 - **Session 2: Agent SDKs and hosted agents**
   - Rebuild an agent on an agent SDK with a free model
   - Grade the SDK agent on the same tasks as the own loop
   - Compare code size, traces and control
-  - [Lab 3.2: An agent SDK against your own loop (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb)
+  - [Lab 3.2: An agent SDK against your own loop](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb)
 - **Session 3: Loop engineering**
   - Write a check of agent actions against the rules
   - Keep the loop running while the check fails, within a budget
   - Compare outcomes with and without verification
-  - [Lab 3.3: Verification inside the loop (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb)
+  - [Lab 3.3: Verification inside the loop](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb)
 - **Session 4: Planning and re-planning**
   - Validate a plan with code before any step runs
   - Execute independent steps together and re-plan after a failed step
   - Compare model calls and tokens with the reactive loop
-  - [Lab 3.4: Plan, validate, execute, re-plan (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_planning.ipynb)
+  - [Lab 3.4: Plan, validate, execute, re-plan](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_planning.ipynb)
 
 ### Day 4: Graph and Production
 
@@ -108,22 +108,22 @@ Slides: https://sdaiaacademy.github.io/ae-302/slides/day4.md
   - Model a booking flow as a state graph with checkpoints
   - Pause at an approval interrupt and resume after approval or rejection
   - Survive a restart without repeating work
-  - [Lab 4.1: A booking graph with an approval gate (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb)
+  - [Lab 4.1: A booking graph with an approval gate](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb)
 - **Session 2: Several agents and agent-to-agent delegation**
   - Split a task between a researcher and a drafter
   - Compare quality and cost of two agents against one
   - Decide when delegation pays
-  - [Lab 4.2: Two agents or one? (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb)
+  - [Lab 4.2: Two agents or one?](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb)
 - **Session 3: Securing agents**
   - Map the three legs of an injection risk for every tool
   - Reproduce a seeded prompt injection that leaks Restricted data
   - Contain it by removing one leg, and log the failed attempt
-  - [Lab 4.3: A planted instruction, one leg removed (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb)
+  - [Lab 4.3: A planted instruction, one leg removed](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb)
 - **Session 4: Production**
   - Serve an agent behind an API with keys and budgets
   - Trace requests and tool calls with spans
   - Gate a release with a smoke evaluation that fails on a seeded regression
-  - [Lab 4.4: Behind an API, traced, gated in CI (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_4_ship_it.ipynb)
+  - [Lab 4.4: Behind an API, traced, gated in CI](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_4_ship_it.ipynb)
 
 ### Capstone: Capstone: a research agent and its defence
 
@@ -211,4 +211,4 @@ An individual research agent over the synthetic documents of the port authority 
 
 SDAIA Academy · AI Engineering Track · Agentic Systems Engineering: Loops, Context and Harnesses
 
-Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit eafb8cf
+Course version 2027.3.0 · engine 1.0.5 · built 2026-12-15 · commit eafb8cf

@@ -114,7 +114,7 @@ Lab 3.1 · 25 min
 
 Run the reference booking assistant on ten tasks, remove one harness part, run again, and record from the traces what broke. Runs without a key on a scripted model.
 
-[D3_1_harness_teardown.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_1_harness_teardown.ipynb)
 
 - [ ] Map the parts, and predict (4 min)
 - [ ] Baseline: the full harness on ten tasks (6 min)
@@ -195,7 +195,7 @@ Lab 3.2 · 25 min
 
 Rebuild the booking assistant on the OpenAI Agents SDK, run the same ten tasks, and compare code size, traces and control with the own loop. Runs without a key on a scripted model; with a key and AGENT_LIVE=1, on a free OpenRouter model.
 
-[D3_2_agents_sdk.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_2_agents_sdk.ipynb)
 
 - [ ] The booking assistant on the SDK: model, tools, agent (7 min)
 - [ ] The same ten tasks, graded the same way (6 min)
@@ -278,7 +278,7 @@ Lab 3.3 · 25 min
 
 Add a check of each booking against the schedule and the berth rules, and keep the loop going until the check passes or the budget ends. Runs without a key on a scripted booking assistant.
 
-[D3_3_loop_engineering.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb)
 
 - [ ] The planted problem, by hand (4 min)
 - [ ] Write the check (8 min)
@@ -394,7 +394,7 @@ Lab 3.4 · 25 min
 
 Validate the plans for five booking tasks and catch a bad one, execute the rest in waves, re-plan after a taken berth, and compare model calls and tokens with the reactive loop. Runs without a key on a scripted stand-in planner; the stretch needs a key.
 
-[D3_4_planning.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_planning.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_planning.ipynb)
 
 - [ ] A plan is data: validate it before it runs (6 min)
 - [ ] Execute in waves (6 min)

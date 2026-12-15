@@ -228,7 +228,7 @@ Lab 1.1 · 25 min
 
 Send 40 labelled shipping-agent requests to a ten-tool draft set, count how many reach the wrong tool, rewrite the descriptions, merge the near-twins and count again, with the tokens the definitions add to every call. Runs without a key on a scripted stand-in chooser.
 
-[D1_1_tool_set.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_tool_set.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_1_tool_set.ipynb)
 
 - [ ] The tool set as the model sees it, and its cost per call (4 min)
 - [ ] Label check: which tool did each request reach? (6 min)
@@ -362,7 +362,7 @@ Lab 1.2 · 25 min
 
 Sort twelve port errors, retry only the transient ones, find the SAR 500 amendment a retried write charged twice, make the writes safe to retry with request keys, and stop broken runs with an error budget. No model call; the stretch needs a key.
 
-[D1_2_tool_errors.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_tool_errors.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_2_tool_errors.ipynb)
 
 - [ ] Sort twelve tool errors: fix the arguments, retry, or change course (5 min)
 - [ ] Retry only what may pass next time (5 min)
@@ -455,7 +455,7 @@ Lab 1.3 · 25 min
 
 From 400 recorded runs of one booking task in two designs (a synthetic, seeded log), measure per-step success, multiply it into run success, compare a better step with a shorter chain, and price each run at example rates in SAR.
 
-[D1_3_compounding.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_compounding.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_3_compounding.ipynb)
 
 - [ ] Per-step success from traces (5 min)
 - [ ] Multiply: run success from step success (5 min)
@@ -603,7 +603,7 @@ Lab 1.4 · 25 min
 
 Write the loop without AI assistance, with a step budget and stop rules, save a trace per run, and run it on ten port tasks graded by code. Runs without a key on a scripted model.
 
-[D1_4_agent_loop.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D1_4_agent_loop.ipynb)
 
 - [ ] Write my_loop() with a step budget and a stop rule (8 min)
 - [ ] A trace per run (5 min)
