@@ -284,7 +284,7 @@ return out</code></pre>
       <tr><td><code>cancel_booking</code></td><td>"already cancelled", after the fee</td></tr>
     </table>
   </div>
-  <aside class="notes"><p>The key comes from the request, never from the attempt: a fresh key per attempt defeats it. It is stored by the service, in the same database transaction as the write, so a crash cannot leave a write without its key. HTTP APIs carry it in an Idempotency-Key header (IETF HTTPAPI working group draft, in the sources). In the table, the create row is the nastiest: the agent reads a refusal, tells the shipping agent the booking failed, and may book another berth.</p></aside>
+  <aside class="notes"><p>The key comes from the request, never from the attempt: a fresh key per attempt defeats it. It is stored by the service, in the same database transaction as the write, so a crash cannot leave a write without its key. HTTP APIs carry it in an Idempotency-Key header (IETF HTTPAPI working group draft, in the sources). The draft recommends a unique value, such as a UUID made once per request and kept across its retries. The lab derives the key from the tool and its arguments, which is a fair stand-in inside one run but treats two genuine, identical requests as one: say so when the room asks. In the table, the create row is the nastiest: the agent reads a refusal, tells the shipping agent the booking failed, and may book another berth.</p></aside>
 </section>
 
 <section class="slide" data-label="Error budget" id="error-budget-per-run" data-lo="LO7">
