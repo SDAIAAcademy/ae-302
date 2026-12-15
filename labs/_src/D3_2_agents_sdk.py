@@ -2,13 +2,13 @@
 # # Lab 3.2 · An agent SDK against your own loop
 #
 # Day 3 · Session 2 · 25 min. Agent SDKs package the loop, tools, sessions, guardrails and tracing. In this lab you
-# rebuild Bosla on one SDK (the OpenAI Agents SDK, pointed at a free OpenRouter model), run the same ten tasks, and
-# compare it with the reference loop on three things: code size, what the trace shows, and what you control.
+# rebuild the booking assistant on one SDK (the OpenAI Agents SDK, pointed at a free OpenRouter model), run the same ten
+# tasks, and compare it with the reference loop on three things: code size, what the trace shows, and what you control.
 #
-# **Reference state.** `bosla.py` (the own-loop agent), `port.py`, the ten Day 1 tasks. Nothing from Lab 3.1.
+# **Reference state.** `assistant.py` (the own-loop agent), `port.py`, the ten Day 1 tasks. Nothing from Lab 3.1.
 #
 # **Tasks**
-# - [ ] 1 · Bosla on the SDK: model, tools, agent (7')
+# - [ ] 1 · The booking assistant on the SDK: model, tools, agent (7')
 # - [ ] 2 · The same ten tasks, graded the same way (6')
 # - [ ] 3 · Traces and control, side by side (7')
 # - [ ] 4 · The comparison table (5')
@@ -42,7 +42,7 @@ import pandas as pd
 from agents import Agent, OpenAIChatCompletionsModel, Runner, function_tool, set_tracing_disabled
 from openai import AsyncOpenAI
 
-import bosla
+import assistant
 import port
 import porttasks
 
@@ -57,13 +57,13 @@ def run_sync(coro):
 
 
 # %% [markdown]
-# ## 1 · Bosla on the SDK (7')
+# ## 1 · The booking assistant on the SDK (7')
 #
 # The SDK speaks the Responses API to OpenAI by default. For any other provider, wrap an `AsyncOpenAI` client in
 # `OpenAIChatCompletionsModel`. `function_tool` reads the same type hints and docstrings as `K.tool_schema`.
 #
 # ✏️ **Exercise** · Write `make_sdk_agent(p)`: the model for OpenRouter, every port tool through `function_tool`,
-# and an `Agent` named "Bosla" with the reference prompt plus the context file as instructions.
+# and an `Agent` named "Booking assistant" with the reference prompt plus the context file as instructions.
 
 # %%
 def make_sdk_agent(p: port.Port) -> Agent:
@@ -71,12 +71,12 @@ def make_sdk_agent(p: port.Port) -> Agent:
     client = AsyncOpenAI(base_url=K.PROVIDERS[K.PROVIDER]["base_url"], api_key=K.api_key(), default_headers=K.headers())
     model = OpenAIChatCompletionsModel(model=K.MODEL, openai_client=client)
     tools = [function_tool(t) for t in p.tools()]
-    return Agent(name="Bosla", instructions=port.SYSTEM_PROMPT + "\n\n" + bosla.CONTEXT_FILE, model=model, tools=tools)
+    return Agent(name="Booking assistant", instructions=port.SYSTEM_PROMPT + "\n\n" + assistant.CONTEXT_FILE, model=model, tools=tools)
     # END SOLUTION
 
 
 p = port.Port(K.lab_dir("D3_2/warmup", reset=True))
-result = run_sync(Runner.run(make_sdk_agent(p), "Berth hire for Najm Falcon for 2 days?", max_turns=8))
+result = run_sync(Runner.run(make_sdk_agent(p), "Berth hire for L1 Falcon for 2 days?", max_turns=8))
 print(result.final_output)
 for item in result.new_items:
     print(f"  {type(item).__name__:22s}", getattr(item.raw_item, "name", "") or "")
@@ -117,8 +117,8 @@ K.check(len(sdk) == 10, "ten tasks on the SDK")
 # %% [markdown]
 # ## 3 · Traces and control (7')
 #
-# ✏️ **Exercise** · Fill `control`: for each harness part of `bosla.PARTS` (except `verify`), how you would get it
-# on the SDK, in a few words, or "not built in". Then count the lines of the two agents' code: `bosla.run` plus
+# ✏️ **Exercise** · Fill `control`: for each harness part of `assistant.PARTS` (except `verify`), how you would get it
+# on the SDK, in a few words, or "not built in". Then count the lines of the two agents' code: `assistant.run` plus
 # `agentkit.run_agent` against `make_sdk_agent` plus the run call.
 
 # %%
@@ -130,7 +130,7 @@ control = {
     "step_budget": "max_turns= (raises MaxTurnsExceeded instead of returning a stop reason)",
     "write_gate": "not built in as a plain hook here: a tool guardrail or an approval setting per tool (stretch)",
 }
-own_lines = len(inspect.getsource(bosla.run).splitlines()) + len(inspect.getsource(K.run_agent).splitlines())
+own_lines = len(inspect.getsource(assistant.run).splitlines()) + len(inspect.getsource(K.run_agent).splitlines())
 sdk_lines = len(inspect.getsource(make_sdk_agent).splitlines()) + 1
 # END SOLUTION
 print(pd.DataFrame(control.items(), columns=["part", "on the SDK"]).to_string(index=False))

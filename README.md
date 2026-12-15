@@ -5,16 +5,16 @@ AI Engineering Track · SDAIA Academy · AE-302 · Level 300
 
 Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness
 
-Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional ports authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.
+Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
 **Course page:** https://sdaiaacademy.github.io/ae-302/
 <!-- /academy:title -->
 
-The whole course follows one case study: **Marsa Ports Authority**, a fictional Red Sea port authority, and **Bosla
-(بوصلة)**, the booking assistant participants build for it. The port has three services: a berth schedule, bilingual
-tariff circulars and a booking service with write actions. The schedule, circulars, bookings and tasks are synthetic and
+The whole course follows one case study: **a port authority on a fictional coast** (هيئة موانئ على ساحل خيالي, the case
+organisation), and **its booking assistant** (مساعد حجز الأرصفة), which participants build. The port has three services: a
+berth schedule, bilingual tariff circulars and a booking service with write actions. The schedule, circulars, bookings and tasks are synthetic and
 generated with a fixed seed by `labs/port_data.py`. One circular, TC-09, carries a planted instruction for the
 security lab.
 
@@ -75,7 +75,7 @@ trace.
 ```
 course.json   the course manifest: outcomes, days, sessions, labs, capstone, tools, sources
 slides/       one deck per day; the engine builds them into the course site
-labs/         notebooks and their solutions, the port (port.py, data/), the reference agent (bosla.py),
+labs/         notebooks and their solutions, the port (port.py, data/), the reference agent (assistant.py),
               the helper module (agentkit.py), the MCP server (servers/), the CI smoke evaluation (ci/), the capstone kit
 ```
 

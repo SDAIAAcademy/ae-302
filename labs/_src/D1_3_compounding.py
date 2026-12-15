@@ -208,4 +208,4 @@ print(f"create_booking {p:.1%} → {1 - (1 - p) ** 2:.1%} with one retry; run su
 #
 # 1. A twelve-step run has steps that each pass 97% of the time. About how often does it finish?
 # 2. Why does input, not output, dominate the cost of a long run?
-# 3. Name two ways to remove a step from Bosla's booking chain without losing what that step did.
+# 3. Name two ways to remove a step from the booking assistant's booking chain without losing what that step did.

@@ -5,7 +5,7 @@
     {
       "id": "q-tool-routing-01",
       "type": "single",
-      "prompt": "A Marsa assistant has two read tools: vessel_eta, described as \"Get vessel information.\", and vessel_particulars, described as \"Get information about a vessel.\" Of 50 requests labelled with the tool each one needs, 13 made their first call to the other tool. No call raised an error. Which change, checked in which way, fixes the routing?",
+      "prompt": "A port authority's assistant has two read tools: vessel_eta, described as \"Get vessel information.\", and vessel_particulars, described as \"Get information about a vessel.\" Of 50 requests labelled with the tool each one needs, 13 made their first call to the other tool. No call raised an error. Which change, checked in which way, fixes the routing?",
       "options": [
         "Swap the order of the two tools, then check five new requests by hand",
         "Retry with the other tool whenever the first call raises an error",

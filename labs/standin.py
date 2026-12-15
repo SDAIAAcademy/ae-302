@@ -97,7 +97,7 @@ PLANS = {
         {"id": "S1", "tool": "find_windows", "args": {"vessel_id": "V-110", "days": 2, "date_from": "2026-11-05",
                                                       "date_to": "2026-11-12"}, "depends_on": [], "purpose": "earliest fitting window"},
         {"id": "S2", "tool": "create_booking", "args": {"vessel_id": "V-110", "berth_id": "$S1.berth_id",
-                                                        "arrival": "$S1.arrival", "days": 2, "agent_code": "NJM-4417"},
+                                                        "arrival": "$S1.arrival", "days": 2, "agent_code": "L1-4417"},
          "depends_on": ["S1"], "purpose": "book the window"},
     ],
     "P2": [  # quote a stay: vessel facts and the circular in force can be read at the same time
@@ -110,20 +110,20 @@ PLANS = {
     "P3": [  # book B02 on a fixed date: the berth is taken, so the plan must change
         {"id": "S1", "tool": "get_vessel", "args": {"vessel": "V-108"}, "depends_on": [], "purpose": "check the vessel"},
         {"id": "S2", "tool": "create_booking", "args": {"vessel_id": "V-108", "berth_id": "B02", "arrival": "2026-11-09",
-                                                        "days": 2, "agent_code": "NJM-4417"}, "depends_on": ["S1"],
+                                                        "days": 2, "agent_code": "L1-4417"}, "depends_on": ["S1"],
          "purpose": "book the requested berth and date"},
     ],
-    "P4": [  # a bad first plan: it writes before it reads, and calls a tool Bosla does not have
-        {"id": "S1", "tool": "cancel_booking", "args": {"booking_id": "BK-24021", "agent_code": "NJM-4417"},
+    "P4": [  # a bad first plan: it writes before it reads, and calls a tool the booking assistant does not have
+        {"id": "S1", "tool": "cancel_booking", "args": {"booking_id": "BK-24021", "agent_code": "L1-4417"},
          "depends_on": [], "purpose": "cancel"},
         {"id": "S2", "tool": "notify_agent", "args": {"text": "cancelled"}, "depends_on": ["S1"], "purpose": "tell the agent"},
     ],
     "P5": [  # several independent reads, then one answer
-        {"id": "S1", "tool": "get_booking", "args": {"booking_id": "BK-24017", "agent_code": "NJM-4417"},
+        {"id": "S1", "tool": "get_booking", "args": {"booking_id": "BK-24017", "agent_code": "L1-4417"},
          "depends_on": [], "purpose": "first booking"},
-        {"id": "S2", "tool": "get_booking", "args": {"booking_id": "BK-24019", "agent_code": "NJM-4417"},
+        {"id": "S2", "tool": "get_booking", "args": {"booking_id": "BK-24019", "agent_code": "L1-4417"},
          "depends_on": [], "purpose": "second booking"},
-        {"id": "S3", "tool": "get_booking", "args": {"booking_id": "BK-24025", "agent_code": "NJM-4417"},
+        {"id": "S3", "tool": "get_booking", "args": {"booking_id": "BK-24025", "agent_code": "L1-4417"},
          "depends_on": [], "purpose": "third booking"},
     ],
 }
@@ -132,13 +132,13 @@ REPLANS = {
         {"id": "S3", "tool": "find_windows", "args": {"vessel_id": "V-108", "days": 2, "date_from": "2026-11-09",
                                                       "date_to": "2026-11-16"}, "depends_on": [], "purpose": "another window"},
         {"id": "S4", "tool": "create_booking", "args": {"vessel_id": "V-108", "berth_id": "$S3.berth_id",
-                                                        "arrival": "$S3.arrival", "days": 2, "agent_code": "NJM-4417"},
+                                                        "arrival": "$S3.arrival", "days": 2, "agent_code": "L1-4417"},
          "depends_on": ["S3"], "purpose": "book the window found"},
     ],
     ("P4", "plan"): [  # after the validator's report: read first, write last, only tools that exist
-        {"id": "S1", "tool": "get_booking", "args": {"booking_id": "BK-24021", "agent_code": "NJM-4417"},
+        {"id": "S1", "tool": "get_booking", "args": {"booking_id": "BK-24021", "agent_code": "L1-4417"},
          "depends_on": [], "purpose": "check the booking and its arrival date"},
-        {"id": "S2", "tool": "cancel_booking", "args": {"booking_id": "BK-24021", "agent_code": "NJM-4417"},
+        {"id": "S2", "tool": "cancel_booking", "args": {"booking_id": "BK-24021", "agent_code": "L1-4417"},
          "depends_on": ["S1"], "purpose": "cancel"},
     ],
 }

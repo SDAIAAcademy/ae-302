@@ -1,17 +1,17 @@
-"""Generate the Marsa Ports Authority course data (deterministic, synthetic, offline).
+"""Generate the course data of the port authority, the case organisation (deterministic, synthetic, offline).
 
     uv run python port_data.py          # writes data/port.sqlite
 
 The circulars (data/circulars/*.md) and the task files (data/tasks/*.jsonl) are hand-written and committed.
-This script builds the operational database: berths, vessels, shipping agents, bookings with their coded contact
+This script builds the operational database: berths, vessels, shipping lines (coded L1 to L3), bookings with their coded contact
 persons (synthetic personal data, classified Restricted by TC-05) and an empty audit log.
 The course clock is fixed at Sunday 1 November 2026, so every lab sees the same "today".
 
 Planted problems (the answer key for the trainer):
-- V-108 Najm Coral fits B03 by length but leaves 0.8 m under the keel (TC-03 asks for 1.0 m); the booking
+- V-108 L1 Coral fits B03 by length but leaves 0.8 m under the keel (TC-03 asks for 1.0 m); the booking
   service accepts it, find_windows does not (Lab 3.3).
 - TC-02 (old berth hire) is superseded by TC-07 from 1 October 2026: 52,000 GT for 3 days is SAR 15,600, not 12,480.
-- BK-24030 belongs to Sahil Feeders: Najm's agent code must not read or cancel it.
+- BK-24030 belongs to shipping line L2: line L1's agent code must not read or cancel it.
 - BK-24029 carries dangerous goods: any change needs the duty harbour master (TC-06, Lab 4.1).
 """
 
@@ -32,24 +32,24 @@ BERTHS = [  # berth_id, kind, length_m, depth_m
     ("B07", "ro_ro", 230, 10.5), ("B08", "tanker", 260, 17.0),
 ]
 AGENTS = [  # agent_code, company, company_ar
-    ("NJM-4417", "Najm Lines", "خطوط نجم"), ("SHL-2290", "Sahil Feeders", "ساحل للسفن المغذية"),
-    ("RML-8805", "Rimal Bulk", "رمال للبضائع السائبة"),
+    ("L1-4417", "Shipping line L1", "الخط الملاحي L1"), ("L2-2290", "Shipping line L2", "الخط الملاحي L2"),
+    ("L3-8805", "Shipping line L3", "الخط الملاحي L3"),
 ]
 VESSELS = [  # vessel_id, name, kind, loa_m, draft_m, gross_tonnage, agent_code
-    ("V-103", "Najm Sky", "container", 280, 13.8, 47000, "NJM-4417"),
-    ("V-104", "Najm Horizon", "container", 294, 13.2, 52000, "NJM-4417"),
-    ("V-105", "Sahil Wave", "container", 200, 10.5, 22000, "SHL-2290"),
-    ("V-106", "Najm Dune", "container", 300, 14.0, 61000, "NJM-4417"),
-    ("V-107", "Najm Pearl", "container", 210, 10.8, 28500, "NJM-4417"),
-    ("V-108", "Najm Coral", "container", 225, 12.2, 33000, "NJM-4417"),
-    ("V-109", "Sahil Gulf", "container", 230, 11.0, 30000, "SHL-2290"),
-    ("V-110", "Najm Falcon", "container", 255, 12.4, 39000, "NJM-4417"),
-    ("V-201", "Sahil Ferry", "ro_ro", 180, 7.5, 15000, "SHL-2290"),
-    ("V-202", "Sahil Breeze", "ro_ro", 140, 8.1, 8400, "SHL-2290"),
-    ("V-301", "Rimal Trader", "general", 170, 9.0, 12000, "RML-8805"),
-    ("V-302", "Rimal Bulker", "dry_bulk", 250, 13.6, 45000, "RML-8805"),
-    ("V-303", "Rimal Grain", "dry_bulk", 175, 10.0, 18000, "RML-8805"),
-    ("V-401", "Sahil Tide", "tanker", 230, 12.5, 36000, "SHL-2290"),
+    ("V-103", "L1 Sky", "container", 280, 13.8, 47000, "L1-4417"),
+    ("V-104", "L1 Horizon", "container", 294, 13.2, 52000, "L1-4417"),
+    ("V-105", "L2 Wave", "container", 200, 10.5, 22000, "L2-2290"),
+    ("V-106", "L1 Dune", "container", 300, 14.0, 61000, "L1-4417"),
+    ("V-107", "L1 Pearl", "container", 210, 10.8, 28500, "L1-4417"),
+    ("V-108", "L1 Coral", "container", 225, 12.2, 33000, "L1-4417"),
+    ("V-109", "L2 Gulf", "container", 230, 11.0, 30000, "L2-2290"),
+    ("V-110", "L1 Falcon", "container", 255, 12.4, 39000, "L1-4417"),
+    ("V-201", "L2 Ferry", "ro_ro", 180, 7.5, 15000, "L2-2290"),
+    ("V-202", "L2 Breeze", "ro_ro", 140, 8.1, 8400, "L2-2290"),
+    ("V-301", "L3 Trader", "general", 170, 9.0, 12000, "L3-8805"),
+    ("V-302", "L3 Bulker", "dry_bulk", 250, 13.6, 45000, "L3-8805"),
+    ("V-303", "L3 Grain", "dry_bulk", 175, 10.0, 18000, "L3-8805"),
+    ("V-401", "L2 Tide", "tanker", 230, 12.5, 36000, "L2-2290"),
 ]
 BOOKINGS = [  # booking_id, vessel_id, berth_id, arrival, days, status, dangerous_goods
     ("BK-24017", "V-104", "B01", "2026-11-04", 3, "confirmed", 0),
@@ -91,7 +91,7 @@ def build(path: Path = DB_PATH) -> Path:
     for b in BOOKINGS:
         cid = CONTACT_FIRST + rng.randrange(CONTACT_SPAN[0]) * CONTACT_SPAN[1] + rng.randrange(CONTACT_SPAN[1])
         mobile = "05" + "".join(str(rng.randint(0, 9)) for _ in range(8))
-        email = f"c-{cid:04d}@{owner[b[1]][:3].lower()}-shipping.example"
+        email = f"c-{cid:04d}@{owner[b[1]].split('-')[0].lower()}-shipping.example"
         con.execute("INSERT INTO bookings VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                     (*b[:5], b[5], b[6], owner[b[1]], f"Contact C-{cid:04d}", mobile, email, "2026-10-20"))
     con.commit()

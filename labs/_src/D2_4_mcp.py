@@ -3,17 +3,17 @@
 #
 # Day 2 · Session 4 · 25 min. The Model Context Protocol (MCP) lets any host discover a server's tools and
 # resources at run time instead of having them written into its code. In this lab you build an MCP server over
-# Marsa's circulars, make it pass the provided test client, and connect Bosla to it through discovery, with a trace
-# of the discovery and the calls.
+# the circulars of a port authority on a fictional coast (the case organisation), make it pass the provided test
+# client, and connect the booking assistant to it through discovery, with a trace of the discovery and the calls.
 #
 # **Reference state.** The circulars, `port.py`, the provided test client `mcp_test_client.py`, and a reference
-# server in `servers/marsa_mcp.py` (open it only after step 2). Nothing from earlier labs.
+# server in `servers/port_mcp.py` (open it only after step 2). Nothing from earlier labs.
 #
 # **Tasks**
 # - [ ] 1 · Read the shape of a server: tools, resources, instructions (3')
 # - [ ] 2 · Build the server (8')
 # - [ ] 3 · Pass the provided tests, in-process and over stdio (6')
-# - [ ] 4 · Bosla discovers the server and uses it, with a trace (8')
+# - [ ] 4 · The booking assistant discovers the server and uses it, with a trace (8')
 # - [ ] ✱ Stretch · Speak the protocol by hand over HTTP
 
 # %%
@@ -71,8 +71,8 @@ import port
 
 # %%
 def build_server() -> MCPServer:
-    server = MCPServer("marsa-circulars", log_level="WARNING",
-                       instructions="Tariff circulars of Marsa Ports Authority. A superseded circular no longer applies.")
+    server = MCPServer("port-circulars", log_level="WARNING",
+                       instructions="Tariff circulars of the port authority. A superseded circular no longer applies.")
     p = port.Port()
     # BEGIN SOLUTION
     @server.tool()
@@ -121,22 +121,22 @@ def build_server() -> MCPServer:
 # IDE starts a local server.
 #
 # ✏️ **Exercise** · Run `mcp_test_client.run(...)` on your server and report. Then run it on
-# `StdioServerParameters(command=uv, args=["run", "--quiet", "servers/marsa_mcp.py"])`.
+# `StdioServerParameters(command=uv, args=["run", "--quiet", "servers/port_mcp.py"])`.
 
 # %%
 # BEGIN SOLUTION
 passed = mcp_test_client.report(mcp_test_client.run(build_server()))
 uv = shutil.which("uv") or "uv"
-stdio = StdioServerParameters(command=uv, args=["run", "--quiet", str(K.LABS / "servers" / "marsa_mcp.py")])
+stdio = StdioServerParameters(command=uv, args=["run", "--quiet", str(K.LABS / "servers" / "port_mcp.py")])
 passed_stdio = mcp_test_client.report(mcp_test_client.run(stdio))
 # END SOLUTION
 K.check(passed == 8, "your server passes the provided tests")
 
 # %% [markdown]
-# ## 4 · Bosla discovers the server (8')
+# ## 4 · The booking assistant discovers the server (8')
 #
-# Bosla's code does not import the circular tools: it asks the server what it has. `mcp.agent_tools()` turns each
-# discovered tool into a callable the loop can use.
+# The booking assistant's code does not import the circular tools: it asks the server what it has. `mcp.agent_tools()`
+# turns each discovered tool into a callable the loop can use.
 #
 # ✏️ **Exercise** · Open a bridge to your server, write the discovery into `trace` (one event per tool with its
 # name and argument names), run the question with the discovered tools plus the port's `compute_dues`, and append
@@ -163,13 +163,13 @@ K.check("TC-06" in trace[-1]["text"], "the answer cites TC-06")
 # %% [markdown]
 # ## ✱ Stretch · The protocol by hand
 #
-# Start the reference server over HTTP (`K.serve(["uv", "run", "servers/marsa_mcp.py", "--http", "8765"])`) and
+# Start the reference server over HTTP (`K.serve(["uv", "run", "servers/port_mcp.py", "--http", "8765"])`) and
 # send JSON-RPC yourself with `httpx`: `initialize`, then `tools/list`, then `tools/call` for `get_circular`. The
 # messages are the same ones the bridge sent for you. Stop the server with `K.stop(proc)`.
 
 # %% [markdown]
 # ## Checkpoint
 #
-# 1. Where did Bosla learn the names and arguments of the circular tools?
+# 1. Where did the booking assistant learn the names and arguments of the circular tools?
 # 2. Why does the test client never import your server's Python functions?
 # 3. A second team adds a write tool to the same server. What changes for every host that connects to it?

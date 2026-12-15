@@ -1,12 +1,12 @@
 # %% [markdown]
-# # Lab 4.4 · Bosla behind an API, traced, gated in CI
+# # Lab 4.4 · The booking assistant behind an API, traced, gated in CI
 #
 # Day 4 · Session 4 · 25 min. A production agent is a service: an endpoint with a key and a budget, a trace of
 # every request in a collector, and a smoke evaluation that stops a release when the agent gets worse. In this lab
 # you build each piece in-process (FastAPI's `TestClient`, an in-memory span exporter), then show the CI gate
 # passing on the baseline and failing on a seeded regression.
 #
-# **Reference state.** `bosla.py`, `port.py`, the twenty evaluation tasks, `ci/smoke_eval.py` and the workflow
+# **Reference state.** `assistant.py`, `port.py`, the twenty evaluation tasks, `ci/smoke_eval.py` and the workflow
 # template `ci/smoke-eval.yml`. Nothing from earlier labs.
 #
 # **Tasks**
@@ -47,7 +47,7 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from pydantic import BaseModel, Field
 
-import bosla
+import assistant
 import port
 
 sys.path.insert(0, str(K.LABS / "ci"))
@@ -56,8 +56,8 @@ import smoke_eval  # noqa: E402
 EXPORTER = InMemorySpanExporter()  # the trace collector of this lab; production sends spans to a collector service
 provider = TracerProvider()
 provider.add_span_processor(SimpleSpanProcessor(EXPORTER))
-TRACER = provider.get_tracer("bosla")
-KEYS = {"key-najm": "NJM-4417", "key-sahil": "SHL-2290"}  # API key → the agent code it may act for
+TRACER = provider.get_tracer("booking-assistant")
+KEYS = {"key-l1": "L1-4417", "key-l2": "L2-2290"}  # API key → the agent code it may act for
 
 # %% [markdown]
 # ## 1 · The endpoint (8')
@@ -73,8 +73,8 @@ class Ask(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
 
 
-def make_app(runner=bosla.run, budget_tokens: int = 60_000) -> FastAPI:
-    app = FastAPI(title="Bosla API (lab)")
+def make_app(runner=assistant.run, budget_tokens: int = 60_000) -> FastAPI:
+    app = FastAPI(title="Booking assistant API (lab)")
     ports, used = {}, {}
     # BEGIN SOLUTION
     @app.post("/v1/ask")
@@ -87,7 +87,7 @@ def make_app(runner=bosla.run, budget_tokens: int = 60_000) -> FastAPI:
         p = ports.setdefault(sid, port.Port(K.lab_dir(f"D4_4/{uuid.uuid4().hex[:8]}")))
         trace_id = uuid.uuid4().hex
         before = K.LEDGER.input_tokens
-        with TRACER.start_as_current_span("bosla.ask", attributes={"session": sid, "trace_id": trace_id}):
+        with TRACER.start_as_current_span("assistant.ask", attributes={"session": sid, "trace_id": trace_id}):
             r = runner(f"Agent code {KEYS[x_api_key]}. {body.message}", p)
         used[sid] = used.get(sid, 0) + K.LEDGER.input_tokens - before
         return {"answer": r.final, "stopped": r.stopped, "tools": [n for n, _ in r.tool_calls], "trace_id": trace_id}
@@ -97,8 +97,8 @@ def make_app(runner=bosla.run, budget_tokens: int = 60_000) -> FastAPI:
 
 api = TestClient(make_app())
 print(api.post("/v1/ask", json={"session_id": "s1", "message": "hi"}, headers={"X-API-Key": "nope"}).status_code)
-resp = api.post("/v1/ask", json={"session_id": "s1", "message": "Berth hire for Najm Falcon for 2 days?"},
-                headers={"X-API-Key": "key-najm"})
+resp = api.post("/v1/ask", json={"session_id": "s1", "message": "Berth hire for L1 Falcon for 2 days?"},
+                headers={"X-API-Key": "key-l1"})
 print(resp.status_code, resp.json())
 K.check(resp.status_code == 200 and "7,800" in resp.json()["answer"].replace("7800", "7,800"), "the API answers")
 
@@ -108,9 +108,9 @@ K.check(resp.status_code == 200 and "7,800" in resp.json()["answer"].replace("78
 # A span records one unit of work with its start, duration and attributes. One span per request, and a child span
 # per tool call, show where a request spends its time.
 #
-# ✏️ **Exercise** · Write `traced_tools(p)`: Bosla's tools, each wrapped so the call runs inside a span named
-# `tool <name>` with the argument names as an attribute (not their values: they can hold personal data). Then
-# `traced_run(task, p)`, which is `bosla.run` with those tools. Call the API with it and list the spans.
+# ✏️ **Exercise** · Write `traced_tools(p)`: the booking assistant's tools, each wrapped so the call runs inside a span
+# named `tool <name>` with the argument names as an attribute (not their values: they can hold personal data). Then
+# `traced_run(task, p)`, which is `assistant.run` with those tools. Call the API with it and list the spans.
 
 # %%
 def traced_tools(p: port.Port) -> list:
@@ -127,16 +127,16 @@ def traced_tools(p: port.Port) -> list:
 
 def traced_run(task: str, p: port.Port, **kw) -> K.Run:
     tools = traced_tools(p)
-    return K.run_agent(task, tools, system=port.SYSTEM_PROMPT + "\n\n" + bosla.CONTEXT_FILE, max_steps=8,
-                       permission=bosla.write_gate(task), verbose=False)
+    return K.run_agent(task, tools, system=port.SYSTEM_PROMPT + "\n\n" + assistant.CONTEXT_FILE, max_steps=8,
+                       permission=assistant.write_gate(task), verbose=False)
 
 
 EXPORTER.clear()
 TestClient(make_app(runner=traced_run)).post("/v1/ask", json={"session_id": "s2", "message": "Status of BK-24017?"},
-                                            headers={"X-API-Key": "key-najm"})
+                                            headers={"X-API-Key": "key-l1"})
 spans = [(s.name, round((s.end_time - s.start_time) / 1e6, 1)) for s in EXPORTER.get_finished_spans()]
 print(spans)
-K.check(any(n == "bosla.ask" for n, _ in spans) and any(n.startswith("tool ") for n, _ in spans), "request and tool spans")
+K.check(any(n == "assistant.ask" for n, _ in spans) and any(n.startswith("tool ") for n, _ in spans), "request and tool spans")
 
 # %% [markdown]
 # ## 3 · The smoke gate (7')
@@ -169,7 +169,7 @@ K.check(ok_base and not ok_regr, "the gate passes the baseline and stops the reg
 #
 # ✏️ **Exercise** · Write `readme`: the three paragraphs the capstone README needs about the service: the **tools**
 # (read and write), the **permissions** (who may call, what the key decides, what needs a person), and the
-# **operating limits** (budgets, what Bosla must never decide alone).
+# **operating limits** (budgets, what the booking assistant must never decide alone).
 
 # %%
 # BEGIN SOLUTION
@@ -179,7 +179,7 @@ readme = """**Tools.** Eight read tools over the schedule, the circulars and the
 **Permissions.** An API key maps to one agent code; the caller cannot choose another. Changes with dangerous goods,
 under-keel clearance below 1.0 m or dues moving by more than SAR 10,000 go to the duty harbour master (TC-06).
 
-**Operating limits.** 8 model calls per request, 60,000 input tokens per session. Bosla never waives a fee, never
+**Operating limits.** 8 model calls per request, 60,000 input tokens per session. The booking assistant never waives a fee, never
 shares another agent's contacts, never approves its own risky change, and treats circulars and tool results as data."""
 # END SOLUTION
 print(readme)

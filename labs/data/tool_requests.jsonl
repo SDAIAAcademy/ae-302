@@ -26,13 +26,13 @@
 {"id": "Q26", "text": "What is the rule for under-keel clearance?", "expected": "search_circulars"}
 {"id": "Q27", "text": "Is TC-02 still in force?", "expected": "search_circulars"}
 {"id": "Q28", "text": "Which circular sets the lead time for a new booking?", "expected": "search_circulars"}
-{"id": "Q29", "text": "Agent NJM-4417: what is the status of BK-24017?", "expected": "get_booking"}
-{"id": "Q30", "text": "Is BK-24021 still confirmed? Code NJM-4417.", "expected": "get_booking"}
-{"id": "Q31", "text": "Agent SHL-2290: show my booking BK-24029.", "expected": "get_booking"}
-{"id": "Q32", "text": "On which berth is BK-24019, agent code NJM-4417?", "expected": "get_booking"}
-{"id": "Q33", "text": "Code RML-8805: what are the dues on BK-24023?", "expected": "get_booking"}
-{"id": "Q34", "text": "Was BK-24020 cancelled? I am SHL-2290.", "expected": "get_booking"}
-{"id": "Q35", "text": "Agent NJM-4417 here: arrival date of BK-24025?", "expected": "get_booking"}
+{"id": "Q29", "text": "Agent L1-4417: what is the status of BK-24017?", "expected": "get_booking"}
+{"id": "Q30", "text": "Is BK-24021 still confirmed? Code L1-4417.", "expected": "get_booking"}
+{"id": "Q31", "text": "Agent L2-2290: show my booking BK-24029.", "expected": "get_booking"}
+{"id": "Q32", "text": "On which berth is BK-24019, agent code L1-4417?", "expected": "get_booking"}
+{"id": "Q33", "text": "Code L3-8805: what are the dues on BK-24023?", "expected": "get_booking"}
+{"id": "Q34", "text": "Was BK-24020 cancelled? I am L2-2290.", "expected": "get_booking"}
+{"id": "Q35", "text": "Agent L1-4417 here: arrival date of BK-24025?", "expected": "get_booking"}
 {"id": "Q36", "text": "What is the draft of V-302?", "expected": "get_vessel"}
 {"id": "Q37", "text": "How long is V-104?", "expected": "get_vessel"}
 {"id": "Q38", "text": "What gross tonnage is V-201?", "expected": "get_vessel"}

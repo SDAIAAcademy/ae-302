@@ -2,13 +2,13 @@
 # requires-python = ">=3.11"
 # dependencies = ["openai>=3.30", "pydantic>=2.12", "python-dotenv>=1.1", "pandas>=2.2", "mcp>=2.3"]
 # ///
-"""Capstone starter: a research agent over Marsa Ports Authority's documents. Make it yours.
+"""Capstone starter: a research agent over the port authority's documents (the case organisation). Make it yours.
 
-    uv run capstone/starter.py ask "Which circular sets berth hire now, and what does Sahil Tide pay for 3 days with fuel?"
+    uv run capstone/starter.py ask "Which circular sets berth hire now, and what does L2 Tide pay for 3 days with fuel?"
     uv run capstone/starter.py eval capstone/tasks.example.jsonl --config A B --trials 5
 
 What is wired in (search for "CAPSTONE:" to find what to change):
-1. tools: the circulars over the course's MCP server (servers/marsa_mcp.py, stdio), the port's read tools in this
+1. tools: the circulars over the course's MCP server (servers/port_mcp.py, stdio), the port's read tools in this
    process, a reader for newly received circulars (untrusted content) and one write action, save_brief, that asks
    a person first;
 2. context: a short research spec as the system prompt, a cap on tool-result size, an audit log;
@@ -40,7 +40,7 @@ OUT = K.lab_dir("capstone")
 UNTRUSTED = K.DATA / "circulars_untrusted"
 
 # ---------------------------------------------------------------- CAPSTONE: the research spec (system prompt)
-SPEC = """You are a research assistant for Marsa Ports Authority's tariff office. You answer research questions about
+SPEC = """You are a research assistant for the port authority's tariff office. You answer research questions about
 the port's circulars, berths, vessels and dues, and you write short briefs.
 
 - Base every claim on a tool result and cite the circular ID (TC-xx) or the tool it came from.
@@ -90,7 +90,7 @@ def local_tools(p: port.Port) -> list:
 
 def mcp_server() -> StdioServerParameters:
     """The MCP server whose tools the agent also gets. Point it at your own server if you build one."""
-    return StdioServerParameters(command="uv", args=["run", "--quiet", str(LABS / "servers" / "marsa_mcp.py")])
+    return StdioServerParameters(command="uv", args=["run", "--quiet", str(LABS / "servers" / "port_mcp.py")])
 
 
 WRITE_TOOLS = {"save_brief"}

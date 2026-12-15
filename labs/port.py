@@ -1,4 +1,4 @@
-"""Marsa Ports Authority: the course case study as three services of typed Python tools over SQLite.
+"""The port authority of the case study (fictional): three services of typed Python tools over SQLite.
 
 - Schedule service: list_berths, get_vessel, berth_schedule, find_windows
 - Tariff service: search_circulars, get_circular, compute_dues
@@ -92,13 +92,13 @@ def _day(text: str, what: str) -> date:
 
 @dataclass
 class Port:
-    """One lab's private copy of the port database plus the tools Bosla can call.
+    """One lab's private copy of the port database plus the tools the booking assistant can call.
 
     actor: who is acting (recorded in the audit log).
     """
 
     workdir: Path | str | None = None
-    actor: str = "bosla"
+    actor: str = "assistant"
     db_path: Path = field(init=False)
 
     READ_TOOLS = ("search_circulars", "get_circular", "list_berths", "get_vessel", "berth_schedule", "find_windows",
@@ -214,7 +214,7 @@ class Port:
         """Look up a vessel by ID or exact name: kind, length overall (loa_m), draft, gross tonnage, owning agent.
 
         Args:
-            vessel: a vessel ID such as "V-110" or a name such as "Najm Falcon".
+            vessel: a vessel ID such as "V-110" or a name such as "L1 Falcon".
         """
         v = self._vessel(vessel)
         return {k: v[k] for k in ("vessel_id", "name", "kind", "loa_m", "draft_m", "gross_tonnage", "agent_code")}
@@ -273,7 +273,7 @@ class Port:
 
         Args:
             booking_id: e.g. "BK-24017".
-            agent_code: the shipping agent's code, e.g. "NJM-4417".
+            agent_code: the shipping agent's code, e.g. "L1-4417".
         """
         b = self._owned(booking_id, agent_code)
         self._audit("get_booking", {"booking_id": b["booking_id"]})
@@ -379,7 +379,7 @@ class Port:
         return name in self.WRITE_TOOLS
 
 
-SYSTEM_PROMPT = """You are Bosla (بوصلة), the booking assistant of Marsa Ports Authority. You serve shipping agents.
+SYSTEM_PROMPT = """You are the booking assistant of the port authority. You serve shipping agents.
 
 - Answer from the tools and the circulars only; cite the circular ID (TC-xx) for every rule or fee. A superseded
   circular no longer applies: use the one in force.

@@ -5,9 +5,9 @@
 # up until a request no longer fits the budget you set. In this lab you measure tokens per turn on a long task,
 # then cut them two ways: **offloading** big tool results to files, and **compacting** old turns into notes.
 #
-# **Reference state.** `data/reference/long_task_history.json`: the history of one long Bosla task (fourteen tool
-# calls with real results from `port.py`, in a fixed order). A fresh port database for the live run. Nothing from
-# Day 1 is needed.
+# **Reference state.** `data/reference/long_task_history.json`: the history of one long task of the booking assistant
+# (fourteen tool calls with real results from `port.py`, in a fixed order). A fresh port database for the live run.
+# Nothing from Day 1 is needed.
 #
 # **Tasks**
 # - [ ] 1 · Tokens per turn on the long task (5')
@@ -167,11 +167,11 @@ K.check(compacted[2]["content"].startswith("Notes from earlier steps:") and comp
 # would exceed `BUDGET`. Each configuration runs on a **fresh** port.
 #
 # ✏️ **Exercise** · Run the long task in three configurations: `none`, `offload`, `offload+compact`. For each,
-# record: largest request (tokens), total input tokens, cost, and success (the answer names all five Najm
+# record: largest request (tokens), total input tokens, cost, and success (the answer names all five line L1
 # bookings). This table is the evidence the outcome asks for.
 
 # %%
-NAJM = ["BK-24017", "BK-24019", "BK-24021", "BK-24022", "BK-24025"]
+L1_BOOKINGS = ["BK-24017", "BK-24019", "BK-24021", "BK-24022", "BK-24025"]
 
 
 def budget_loop(task: str, p: port.Port, use_offload: bool, use_compact: bool, max_steps: int = 24) -> dict:
@@ -203,7 +203,7 @@ for name, off, comp in [("none", False, False), ("offload", True, False), ("offl
     K.LEDGER.reset()
     r = budget_loop(TASK, port.Port(K.lab_dir(f"D2_1/{name}", reset=True)), off, comp)
     rows.append({"config": name, "largest_request": r["largest_request"], "input_tokens": K.LEDGER.input_tokens,
-                 "cost_usd": round(K.LEDGER.cost, 4), "success": all(b in (r["final"] or "") for b in NAJM)})
+                 "cost_usd": round(K.LEDGER.cost, 4), "success": all(b in (r["final"] or "") for b in L1_BOOKINGS)})
     # END SOLUTION
 table = pd.DataFrame(rows)
 print(table.to_string(index=False))

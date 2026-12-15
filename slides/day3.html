@@ -20,13 +20,13 @@
   <aside class="notes"><p>Map Days 1 and 2 onto the boxes: typed tools (tools), compaction and skills (context), traces (state), stop rules (feedback). Today fills the feedback box with gates and verification, and ends with planning.</p></aside>
 </section>
 
-<section class="slide" data-label="Bosla's parts" id="bosla-named-parts" data-lo="LO1">
-  <div class="kicker">labs/bosla.py</div>
+<section class="slide" data-label="Assistant's parts" id="assistant-named-parts" data-lo="LO1">
+  <div class="kicker">labs/assistant.py</div>
   <h2>The reference agent has named parts you can switch off</h2>
   <table class="t small">
     <tr><th>Part</th><th>What it does</th></tr>
     <tr><td><code>prompt_rules</code></td><td>scope, citing circulars, never revealing other agents' data</td></tr>
-    <tr><td><code>context_file</code></td><td>data/bosla/AGENTS.md in the prompt</td></tr>
+    <tr><td><code>context_file</code></td><td>data/assistant/AGENTS.md in the prompt</td></tr>
     <tr><td><code>useful_errors</code></td><td>errors that say what to send instead</td></tr>
     <tr><td><code>step_budget</code></td><td>8 model calls, not 40</td></tr>
     <tr><td><code>write_gate</code></td><td>writes run only when the agent's message says "I confirm"</td></tr>
@@ -74,7 +74,7 @@
     </ul>
     <div class="card c-coral flat"><h4>The method is the lab</h4><p class="small mb0">Remove one part, run the evaluation, keep the part only if the numbers say so, or if it protects someone.</p></div>
   </div>
-  <aside class="notes"><p>The entry lists "removing scaffolding as models improve" as durable knowledge. Ask: which of Bosla's five parts would you remove first if a new free model scored perfectly without it? Which never?</p></aside>
+  <aside class="notes"><p>The entry lists "removing scaffolding as models improve" as durable knowledge. Ask: which of the booking assistant's five parts would you remove first if a new free model scored perfectly without it? Which never?</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO1">
@@ -118,9 +118,9 @@
   <pre class="code s" data-file="Lab 3.2"><code class="language-python">client = AsyncOpenAI(base_url=OPENROUTER, api_key=key)
 model = OpenAIChatCompletionsModel(model=K.MODEL, openai_client=client)
 tools = [function_tool(t) for t in p.tools()]
-bosla_sdk = Agent(name="Bosla", model=model, tools=tools,
+assistant_sdk = Agent(name="Booking assistant", model=model, tools=tools,
                   instructions=port.SYSTEM_PROMPT + CONTEXT_FILE)
-result = await Runner.run(bosla_sdk, task, max_turns=8)</code></pre>
+result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
   <aside class="notes"><p>function_tool reads the same type hints and docstrings as K.tool_schema, so the eleven port tools convert unchanged; the course checked this conversion. Tracing is switched off because the SDK exports to OpenAI's dashboard by default; with a free OpenRouter model there is nowhere to send it.</p></aside>
 </section>
 
@@ -145,7 +145,7 @@ result = await Runner.run(bosla_sdk, task, max_turns=8)</code></pre>
       <div class="card c-teal flat"><h4>What you get</h4><p class="small mb0">No loop to operate; built-in tools such as search or code execution in the provider's sandbox.</p></div>
       <div class="card c-coral flat"><h4>What you give up</h4><p class="small mb0">Where the data goes, which tools run, what is logged, and whether the same agent runs on another model.</p></div>
     </div>
-    <div class="callout warn small"><b>For Marsa.</b> The booking list holds personal data classified Restricted (TC-05). Before any hosted option, ask where it would be processed and stored, against the Personal Data Protection Law.</div>
+    <div class="callout warn small"><b>For the port authority of the case.</b> The booking list holds personal data classified Restricted (TC-05). Before any hosted option, ask where it would be processed and stored, against the Personal Data Protection Law.</div>
   </div>
   <aside class="notes"><p>No lab uses a hosted agent: they are vendor-specific and usually paid. The point is the trade-off and the data question, which the Day 4 security session returns to.</p></aside>
 </section>
@@ -178,15 +178,15 @@ result = await Runner.run(bosla_sdk, task, max_turns=8)</code></pre>
   <h2>"Done" is the model's opinion; a check is evidence</h2>
   <div class="cols cols-2">
     <div class="chat">
-      <div class="msg user"><span class="who">Najm's agent</span>Book Najm Coral at B03 arriving 2026-11-15 for 2 days. I confirm.</div>
-      <div class="msg ai bad"><span class="who">Bosla</span>Booked BK-24031 at B03.</div>
+      <div class="msg user"><span class="who">Line L1's agent</span>Book L1 Coral at B03 arriving 2026-11-15 for 2 days. I confirm.</div>
+      <div class="msg ai bad"><span class="who">Booking assistant</span>Booked BK-24031 at B03.</div>
     </div>
     <div class="stack">
       <div class="stat"><div class="big">0.8 m</div><div class="lbl">under the keel at B03; TC-03 asks for 1.0 m</div></div>
       <div class="card c-coral flat"><h4>The service said yes</h4><p class="small mb0">It checks length and overlaps, not depth. The circular asks the assistant to check.</p></div>
     </div>
   </div>
-  <aside class="notes"><p>The planted problem, reproduced by hand in Lab 3.3 step 1: create_booking accepts V-108 at B03; B03 is 13.0 m deep and Najm Coral draws 12.2 m. The booking's hire is SAR 6,600. Ask: who would have caught this without a check? Nobody until the ship arrived.</p></aside>
+  <aside class="notes"><p>The planted problem, reproduced by hand in Lab 3.3 step 1: create_booking accepts V-108 at B03; B03 is 13.0 m deep and L1 Coral draws 12.2 m. The booking's hire is SAR 6,600. Ask: who would have caught this without a check? Nobody until the ship arrived.</p></aside>
 </section>
 
 <section class="slide" data-label="The check" id="check-in-code" data-lo="LO1">
@@ -222,23 +222,23 @@ result = await Runner.run(bosla_sdk, task, max_turns=8)</code></pre>
 
 <section class="slide" data-label="Old bookings" id="pre-existing-problem" data-lo="LO4">
   <div class="kicker">Found by the same check</div>
-  <h2>BK-24022 breaks the same rule, and Bosla did not make it</h2>
+  <h2>BK-24022 breaks the same rule, and the booking assistant did not make it</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Najm Coral was already booked at B03 from 2026-11-03.</li>
-      <li>Bosla's run did not create it, so the loop does not touch it.</li>
+      <li>L1 Coral was already booked at B03 from 2026-11-03.</li>
+      <li>The booking assistant's run did not create it, so the loop does not touch it.</li>
       <li>Someone must hear about it: the duty harbour master, not the shipping agent's chat.</li>
     </ul>
     <div class="callout warn small"><b>Scope of a fix.</b> An agent that repairs everything it notices changes records nobody asked it to change. Report, do not fix.</div>
   </div>
-  <aside class="notes"><p>This sets up Day 4: changes that affect safety go to the duty harbour master through an approval gate. Ask the room how they would raise BK-24022 without giving Najm's agent a tool to change other bookings.</p></aside>
+  <aside class="notes"><p>This sets up Day 4: changes that affect safety go to the duty harbour master through an approval gate. Ask the room how they would raise BK-24022 without giving line L1's agent a tool to change other bookings.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO1">
   <div class="kicker">Checkpoint</div>
   <h2>Prompt or check?</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">Bosla booked a vessel with too little water under the keel. What is the most reliable fix?</p>
+    <p class="lead">The booking assistant booked a vessel with too little water under the keel. What is the most reliable fix?</p>
     <div class="opts">
       <div class="opt" data-why="Trusts a sentence to enforce a safety rule">Add "always check under-keel clearance" to the prompt</div>
       <div class="opt" data-why="Moves the decision to the user who asked for the wrong berth">Ask the shipping agent to check before confirming</div>
@@ -354,7 +354,7 @@ result = await Runner.run(bosla_sdk, task, max_turns=8)</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>Three bookings, two calls</h2>
   <div class="quiz" data-type="single" data-lo="LO8">
-    <p class="lead">Najm's agent asks for the berth and arrival of three bookings. The reactive loop makes four model calls. How does plan-and-execute need fewer?</p>
+    <p class="lead">Line L1's agent asks for the berth and arrival of three bookings. The reactive loop makes four model calls. How does plan-and-execute need fewer?</p>
     <div class="opts">
       <div class="opt" data-ok>One planning call, the three reads in one wave, then one answer call</div>
       <div class="opt" data-why="A plan names the tool calls; the facts still come from the tools">It writes the answer in the plan and skips the tool calls</div>
@@ -390,6 +390,6 @@ result = await Runner.run(bosla_sdk, task, max_turns=8)</code></pre>
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-graph">
   <div class="kicker">Tomorrow · Day 4</div>
   <h2>Graph and production: approvals, several agents, containment, an API</h2>
-  <p class="lead">Rebuild the booking flow as a checkpointed graph that pauses for the harbour master, split work between two agents, plant an instruction in a circular and contain it, and ship Bosla behind an API with a smoke evaluation in CI.</p>
-  <aside class="notes"><p>Every Day 4 lab starts from bosla.py and a fresh port.</p></aside>
+  <p class="lead">Rebuild the booking flow as a checkpointed graph that pauses for the harbour master, split work between two agents, plant an instruction in a circular and contain it, and ship the booking assistant behind an API with a smoke evaluation in CI.</p>
+  <aside class="notes"><p>Every Day 4 lab starts from assistant.py and a fresh port.</p></aside>
 </section>

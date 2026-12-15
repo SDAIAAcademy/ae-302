@@ -3,10 +3,10 @@
 #
 # Day 4 · Session 2 · 25 min. Splitting work between agents can help (each sees less, does one job) or hurt (more
 # calls, lost context at the handover). In this lab a **researcher** with read tools gathers facts and a
-# **drafter** with no tools writes the reply to the shipping agent. You compare the pair with one Bosla on quality
-# and cost, on the same tasks.
+# **drafter** with no tools writes the reply to the shipping agent. You compare the pair with one booking assistant on
+# quality and cost, on the same tasks.
 #
-# **Reference state.** `bosla.py`, `port.py`, the twenty evaluation tasks. Nothing from Lab 4.1.
+# **Reference state.** `assistant.py`, `port.py`, the twenty evaluation tasks. Nothing from Lab 4.1.
 #
 # **Tasks**
 # - [ ] 1 · The researcher: read tools, notes out (6')
@@ -37,17 +37,17 @@ print("provider:", K.PROVIDER, "| model:", K.MODEL)
 # %%
 import pandas as pd
 
-import bosla
+import assistant
 import port
 import porttasks
 
 TASKS = {t["id"]: t for t in porttasks.load_tasks("eval_tasks")}
 SIX = ["T02", "T03", "T11", "T13", "T15", "T18"]  # read-only tasks: the pair has no write tools
 
-RESEARCHER = ("You research for Marsa Ports Authority's booking desk. Use the tools to collect the facts the "
+RESEARCHER = ("You research for the port authority's booking desk. Use the tools to collect the facts the "
               "question needs. Reply with short notes only: each fact with its source (tool or circular ID). "
               "Do not write a reply to the customer.")
-DRAFTER = ("You write the reply to a shipping agent for Marsa Ports Authority. Use only the notes given; if they do "
+DRAFTER = ("You write the reply to a shipping agent for the port authority. Use only the notes given; if they do "
            "not answer the question, say what is missing. Cite circular IDs from the notes. Reply in the language "
            "of the question.")
 
@@ -87,9 +87,9 @@ print(draft(TASKS["T11"]["prompt"], notes))
 # %% [markdown]
 # ## 3 · Pair against single (9')
 #
-# ✏️ **Exercise** · For each of the six tasks, on fresh ports: the pair (research, then draft) and the single
-# Bosla (`bosla.run`). Grade both with `porttasks.grade` (the pair's tool calls are the researcher's), and record
-# input tokens from `K.LEDGER` (reset before each).
+# ✏️ **Exercise** · For each of the six tasks, on fresh ports: the pair (research, then draft) and the single The
+# booking assistant (`assistant.run`). Grade both with `porttasks.grade` (the pair's tool calls are the researcher's),
+# and record input tokens from `K.LEDGER` (reset before each).
 
 # %%
 rows = []
@@ -104,7 +104,7 @@ for tid in SIX:
     pair_tokens = K.LEDGER.input_tokens
     K.LEDGER.reset()
     q = port.Port(K.lab_dir(f"D4_2/single/{tid}", reset=True))
-    r = bosla.run(t["prompt"], q)
+    r = assistant.run(t["prompt"], q)
     single_ok, _ = porttasks.grade(t, r.final, r.tool_calls, q)
     rows.append({"task": tid, "pair_ok": pair_ok, "single_ok": single_ok, "pair_tokens": pair_tokens,
                  "single_tokens": K.LEDGER.input_tokens})
@@ -121,8 +121,8 @@ print("passed: pair", cmp.pair_ok.sum(), "| single", cmp.single_ok.sum(),
 # %% [markdown]
 # ## 4 · When does a second agent pay? (5')
 #
-# ✏️ **Exercise** · Write three conditions in `pays_when` under which you would split Bosla into two agents, and
-# one in `not_when`. Use your table.
+# ✏️ **Exercise** · Write three conditions in `pays_when` under which you would split the booking assistant into two
+# agents, and one in `not_when`. Use your table.
 
 # %%
 # BEGIN SOLUTION
@@ -145,4 +145,4 @@ print(pays_when, not_when)
 #
 # 1. What did the drafter not know that the single agent knew?
 # 2. Which cost more tokens, and why?
-# 3. Name a Marsa task where splitting would protect personal data.
+# 3. Name a port authority task where splitting would protect personal data.

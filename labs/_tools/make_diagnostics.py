@@ -3,7 +3,7 @@
     uv run python _tools/make_diagnostics.py
 
 Both logs are SYNTHETIC: drawn with a fixed seed from stated rates, not runs of a model. They are teaching artifacts
-for reading a log and deciding, the routing log is set at a second Marsa desk (pilotage) so it gives away no lab answer. The script
+for reading a log and deciding, the routing log is set at a second desk of the port authority (pilotage) so it gives away no lab answer. The script
 prints every number the slides quote and checks them, so a slide and the data cannot drift apart.
 
 data/reference/routing_log.jsonl      40 labelled pilotage requests, first tool called, before and after the

@@ -62,6 +62,6 @@ if __name__ == "__main__":
     import sys
 
     sys.path.insert(0, str(K.LABS / "servers"))
-    import marsa_mcp
+    import port_mcp
 
-    print(json.dumps(report(run(marsa_mcp.build()))))
+    print(json.dumps(report(run(port_mcp.build()))))

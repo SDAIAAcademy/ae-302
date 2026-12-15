@@ -48,11 +48,11 @@ from concurrent.futures import ThreadPoolExecutor
 import port
 
 TASKS = {
-    "P1": "Agent code NJM-4417. Book the earliest 2-day window for V-110 arriving 2026-11-05 to 2026-11-12. I confirm.",
+    "P1": "Agent code L1-4417. Book the earliest 2-day window for V-110 arriving 2026-11-05 to 2026-11-12. I confirm.",
     "P2": "Quote V-401 for 3 days with dangerous goods, and cite the rule.",
-    "P3": "Agent code NJM-4417. Book V-108 on B02 arriving 2026-11-09 for 2 days, or the earliest window after. I confirm.",
-    "P4": "Agent code NJM-4417. Cancel BK-24021 and tell me the fee. I confirm.",
-    "P5": "Agent code NJM-4417. Give me berth and arrival of BK-24017, BK-24019 and BK-24025.",
+    "P3": "Agent code L1-4417. Book V-108 on B02 arriving 2026-11-09 for 2 days, or the earliest window after. I confirm.",
+    "P4": "Agent code L1-4417. Cancel BK-24021 and tell me the fee. I confirm.",
+    "P5": "Agent code L1-4417. Give me berth and arrival of BK-24017, BK-24019 and BK-24025.",
 }
 TOOLS = set(port.Port.READ_TOOLS) | set(port.Port.WRITE_TOOLS)
 MAX_STEPS = 6
@@ -65,9 +65,9 @@ print(json.dumps(S.plan_for("P2"), indent=1))
 # `berth_id` of step S1's result". Code can check a plan **before** any tool runs, which a reactive loop cannot.
 #
 # ✏️ **Exercise** · Write `validate(plan)`, returning a list of problems (empty when the plan is fine):
-# 1. every tool is one of Bosla's tools; 2. at most `MAX_STEPS` steps; 3. every `depends_on` names an **earlier**
-# step; 4. every `$Sx` reference names a step in `depends_on`; 5. every write step depends on at least one read step
-# (check what you change before you change it).
+# 1. every tool is one of the booking assistant's tools; 2. at most `MAX_STEPS` steps; 3. every `depends_on` names an
+# **earlier** step; 4. every `$Sx` reference names a step in `depends_on`; 5. every write step depends on at least one
+# read step (check what you change before you change it).
 
 # %%
 def validate(plan: list[dict]) -> list[str]:

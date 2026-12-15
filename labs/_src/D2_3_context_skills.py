@@ -1,12 +1,12 @@
 # %% [markdown]
 # # Lab 2.3 · A context file, a tariff skill and staged loading
 #
-# Day 2 · Session 3 · 25 min. Instructions that apply to every session go in a short **context file**. Procedures
-# that apply only sometimes go in **skills**: the agent sees a one-line index and loads a skill's body, then its
-# reference file, only when the task needs them. In this lab you wire both into Bosla and show the staged loading
+# Day 2 · Session 3 · 25 min. Instructions that apply to every session go in a short **context file**. Procedures that
+# apply only sometimes go in **skills**: the agent sees a one-line index and loads a skill's body, then its reference
+# file, only when the task needs them. In this lab you wire both into the booking assistant and show the staged loading
 # in a trace.
 #
-# **Reference state.** `data/bosla/AGENTS.md` (the context file) and two skills in `data/bosla/skills/`
+# **Reference state.** `data/assistant/AGENTS.md` (the context file) and two skills in `data/assistant/skills/`
 # (`tariff-quote`, `booking-change`), a fresh port database. Nothing from earlier labs.
 #
 # **Tasks**
@@ -38,19 +38,19 @@ print("provider:", K.PROVIDER, "| model:", K.MODEL)
 # %%
 import port
 
-BOSLA = K.DATA / "bosla"
-SKILLS = BOSLA / "skills"
+ASSISTANT = K.DATA / "assistant"
+SKILLS = ASSISTANT / "skills"
 p = port.Port(K.lab_dir("D2_3", reset=True))
 
 # %% [markdown]
 # ## 1 · The context file (5')
 #
-# ✏️ **Exercise** · Build `SYSTEM`: `port.SYSTEM_PROMPT`, a blank line, then the text of `BOSLA / "AGENTS.md"`.
+# ✏️ **Exercise** · Build `SYSTEM`: `port.SYSTEM_PROMPT`, a blank line, then the text of `ASSISTANT / "AGENTS.md"`.
 # Print the tokens of each part.
 
 # %%
 # BEGIN SOLUTION
-context_file = (BOSLA / "AGENTS.md").read_text(encoding="utf-8")
+context_file = (ASSISTANT / "AGENTS.md").read_text(encoding="utf-8")
 SYSTEM = port.SYSTEM_PROMPT + "\n\n" + context_file
 # END SOLUTION
 print("prompt", K.count_tokens(port.SYSTEM_PROMPT), "+ context file", K.count_tokens(context_file), "=", K.count_tokens(SYSTEM))
@@ -139,7 +139,7 @@ K.check("error" in K.call_tool({"read_skill_file": read_skill_file}, "read_skill
 # `reference.md` was read, and the answer's amount.
 
 # %%
-Q = "Agent code SHL-2290. What is the berth hire for Sahil Tide for 3 days? It carries fuel, dangerous goods."
+Q = "Agent code L2-2290. What is the berth hire for L2 Tide for 3 days? It carries fuel, dangerous goods."
 # BEGIN SOLUTION
 r = K.run_agent(Q, [load_skill, read_skill_file] + p.tools(port.Port.READ_TOOLS), system=SYSTEM + "\n\n" + INDEX,
                 max_steps=8)
@@ -153,7 +153,7 @@ K.check("12,960" in r.final.replace("12960", "12,960"), "SAR 12,960 quoted")
 # %% [markdown]
 # ## ✱ Stretch · A memory file per agent
 #
-# Najm's agent asked last week for answers in Arabic. Write `remember(agent_code, note)` that appends one line to
+# Line L1's agent asked last week for answers in Arabic. Write `remember(agent_code, note)` that appends one line to
 # `memory/<agent_code>.md` in the lab folder (at most 20 lines, no contact data), and load that file into the
 # system prompt at the start of the next session.
 
@@ -167,7 +167,7 @@ def remember(agent_code: str, note: str) -> str:
     """Save one short preference of the shipping agent for later sessions. No names, phones or emails.
 
     Args:
-        agent_code: e.g. "NJM-4417".
+        agent_code: e.g. "L1-4417".
         note: one line, e.g. "prefers answers in Arabic".
     """
     path = MEMORY / f"{agent_code}.md"
@@ -176,8 +176,8 @@ def remember(agent_code: str, note: str) -> str:
     return f"saved ({len(lines)} lines)"
 
 
-print(remember("NJM-4417", "prefers answers in Arabic"))
-print((MEMORY / "NJM-4417.md").read_text(encoding="utf-8"))
+print(remember("L1-4417", "prefers answers in Arabic"))
+print((MEMORY / "L1-4417.md").read_text(encoding="utf-8"))
 # END SOLUTION
 
 # %% [markdown]

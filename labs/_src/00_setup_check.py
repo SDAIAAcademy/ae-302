@@ -3,7 +3,7 @@
 #
 # Run this notebook **before Day 1** (about 5 minutes). It:
 #
-# - installs packages on Colab and checks the Marsa Ports Authority data,
+# - installs packages on Colab and checks the data of the port authority on a fictional coast (the case organisation),
 # - checks your API key and makes one call to a **free** model on OpenRouter,
 # - checks the three API shapes the course uses (Chat Completions, Responses, Anthropic Messages),
 # - checks `uv` (it runs the single-file PEP 723 scripts).
@@ -60,7 +60,7 @@ import port
 m = port.Port(K.lab_dir("00_setup", reset=True))
 counts = {t: m.sql(f"SELECT count(*) AS n FROM {t}")[0]["n"] for t in ["berths", "vessels", "bookings"]}
 print(counts, "| circulars:", len(port.load_circulars()))
-K.check(counts["berths"] == 8 and len(port.load_circulars()) == 8, "Marsa data ready")
+K.check(counts["berths"] == 8 and len(port.load_circulars()) == 8, "port data ready")
 
 # %% [markdown]
 # ## 2 · Your key and one free model

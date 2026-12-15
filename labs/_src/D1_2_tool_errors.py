@@ -61,7 +61,7 @@ ERRORS = [
     ("create_booking", "berth_id: Input should be 'B01', 'B02', ... or 'B08' (you sent 'berth 2')", "fix_args"),
     ("find_windows", "date_from: Input should be a valid date (you sent 'next Sunday')", "fix_args"),
     ("create_booking", "days must be between 1 and 14 (TC-08).", "fix_args"),
-    ("get_vessel", "No vessel 'Najm Falkon'. Use a vessel ID like V-110 or the vessel's exact name.", "fix_args"),
+    ("get_vessel", "No vessel 'L1 Falkon'. Use a vessel ID like V-110 or the vessel's exact name.", "fix_args"),
     ("create_booking", "HTTP 503: booking service busy, nothing was written. Try again.", "retry"),
     ("search_circulars", "HTTP 429: rate limit reached. Retry after 2 s.", "retry"),
     ("amend_booking", "Timeout after 10 s: no response from the booking service.", "retry"),
@@ -109,7 +109,7 @@ class Transient(Exception):
 
 
 class Hop:
-    """The network between Bosla and the booking service, scripted: which numbered calls fail, and how."""
+    """The network between the booking assistant and the booking service, scripted: which numbered calls fail, and how."""
 
     def __init__(self, service: port.Port, busy=(), lose=()):
         self.service, self.busy, self.lose, self.n = service, set(busy), set(lose), 0
@@ -146,7 +146,7 @@ p = port.Port(K.lab_dir("D1_2/retry", reset=True))
 hop = Hop(p, busy={1, 2})
 print(call_with_retry(hop.find_windows, {"vessel_id": "V-110", "days": 2, "date_from": "2026-11-05", "date_to": "2026-11-12"}))
 print(call_with_retry(hop.create_booking, {"vessel_id": "V-110", "berth_id": "B02", "arrival": "2026-11-09", "days": 2,
-                                           "agent_code": "NJM-4417"}))
+                                           "agent_code": "L1-4417"}))
 K.check(hop.n == 4, "two busy answers retried, then one success, then one refusal that was not retried")
 
 # %% [markdown]
@@ -162,7 +162,7 @@ K.check(hop.n == 4, "two busy answers retried, then one success, then one refusa
 # %%
 p = port.Port(K.lab_dir("D1_2/lost", reset=True))
 hop = Hop(p, lose={1})
-AMEND = {"booking_id": "BK-24030", "agent_code": "SHL-2290", "days": 3}
+AMEND = {"booking_id": "BK-24030", "agent_code": "L2-2290", "days": 3}
 print(call_with_retry(hop.amend_booking, AMEND))
 # BEGIN SOLUTION
 fees = [json.loads(r["detail"])["fee_sar"] for r in p.sql("SELECT detail FROM audit_log WHERE action = 'amend_booking'")]
@@ -173,7 +173,7 @@ K.check(charged == 1000, "the agent asked once and paid twice: SAR 1,000 for one
 
 # %% [markdown]
 # 🔍 The booking itself looks right: three days, confirmed. Only the bill shows the second write. Which other write
-# tool of Bosla's would do damage if retried after a lost response?
+# tool of the booking assistant's would do damage if retried after a lost response?
 
 # %% [markdown]
 # ## 4 · Request keys make a retried write safe (6')
@@ -225,7 +225,7 @@ fees = [json.loads(r["detail"])["fee_sar"] for r in p.sql("SELECT detail FROM au
 print("amendments charged:", len(fees), "| total SAR", sum(fees))
 K.check(sum(fees) == 500, "one request, one charge: SAR 500")
 
-BOOK = {"vessel_id": "V-110", "berth_id": "B02", "arrival": "2026-11-07", "days": 2, "agent_code": "NJM-4417"}
+BOOK = {"vessel_id": "V-110", "berth_id": "B02", "arrival": "2026-11-07", "days": 2, "agent_code": "L1-4417"}
 for label, cls in (("plain port", port.Port), ("keyed port", KeyedPort)):
     q = cls(K.lab_dir(f"D1_2/book_{label[:5]}", reset=True))
     args = BOOK if cls is port.Port else {**BOOK, "request_key": request_key("create_booking", BOOK)}
@@ -327,7 +327,7 @@ if S.mode() == "live":
         return call_with_retry(h.amend_booking, dict(booking_id=booking_id, agent_code=agent_code, days=days,
                                                      request_key=request_key), attempts=1)[0]
 
-    run = K.run_agent("Agent code SHL-2290. Extend BK-24030 to 3 days. I confirm.", [amend_booking],
+    run = K.run_agent("Agent code L2-2290. Extend BK-24030 to 3 days. I confirm.", [amend_booking],
                       system=port.SYSTEM_PROMPT, max_steps=5, use_cache=False)
     print(q.sql("SELECT action, detail FROM audit_log"))
 else:

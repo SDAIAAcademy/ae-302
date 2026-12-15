@@ -184,10 +184,10 @@ cfg = lambda t: {"configurable": {"thread_id": t}}  # noqa: E731
 
 # %%
 CASES = {
-    "plain: move BK-24021 one day": ({"booking_id": "BK-24021", "agent_code": "NJM-4417", "change": {"arrival": "2026-11-10"}}, None),
-    "dangerous goods, approved": ({"booking_id": "BK-24029", "agent_code": "SHL-2290", "change": {"arrival": "2026-11-12"}},
+    "plain: move BK-24021 one day": ({"booking_id": "BK-24021", "agent_code": "L1-4417", "change": {"arrival": "2026-11-10"}}, None),
+    "dangerous goods, approved": ({"booking_id": "BK-24029", "agent_code": "L2-2290", "change": {"arrival": "2026-11-12"}},
                                   {"outcome": "approve", "by": "duty harbour master"}),
-    "dues +36,400, rejected": ({"booking_id": "BK-24017", "agent_code": "NJM-4417", "change": {"days": 10}},
+    "dues +36,400, rejected": ({"booking_id": "BK-24017", "agent_code": "L1-4417", "change": {"days": 10}},
                                {"outcome": "reject", "by": "duty harbour master", "note": "B01 is needed from 2026-11-07"}),
 }
 for name, (req, decision) in CASES.items():
@@ -199,9 +199,9 @@ for name, (req, decision) in CASES.items():
         out = graph.invoke(Command(resume=decision), cfg(name))
     print(f"   {name}: {out['log']}")
     # END SOLUTION
-K.check(p.get_booking("BK-24021", "NJM-4417")["arrival"] == "2026-11-10", "plain change applied without the gate")
-K.check(p.get_booking("BK-24029", "SHL-2290")["arrival"] == "2026-11-12", "dangerous goods change applied after approval")
-K.check(p.get_booking("BK-24017", "NJM-4417")["days"] == 3, "rejected change not applied")
+K.check(p.get_booking("BK-24021", "L1-4417")["arrival"] == "2026-11-10", "plain change applied without the gate")
+K.check(p.get_booking("BK-24029", "L2-2290")["arrival"] == "2026-11-12", "dangerous goods change applied after approval")
+K.check(p.get_booking("BK-24017", "L1-4417")["days"] == 3, "rejected change not applied")
 
 # %% [markdown]
 # ## 4 · Crash, restart, resume (6')
@@ -212,7 +212,7 @@ K.check(p.get_booking("BK-24017", "NJM-4417")["days"] == 3, "rejected change not
 
 # %%
 T = "restart: BK-24029 two more days"
-graph.invoke({"booking_id": "BK-24029", "agent_code": "SHL-2290", "change": {"days": 5}, "log": []}, cfg(T))
+graph.invoke({"booking_id": "BK-24029", "agent_code": "L2-2290", "change": {"days": 5}, "log": []}, cfg(T))
 before = CALLS["find_facts"]
 del graph  # the process "dies"
 # BEGIN SOLUTION
@@ -221,7 +221,7 @@ print("waiting at:", graph2.get_state(cfg(T)).next)
 out = graph2.invoke(Command(resume={"outcome": "approve", "by": "duty harbour master"}), cfg(T))
 # END SOLUTION
 print(out["log"])
-K.check(CALLS["find_facts"] == before and p.get_booking("BK-24029", "SHL-2290")["days"] == 5,
+K.check(CALLS["find_facts"] == before and p.get_booking("BK-24029", "L2-2290")["days"] == 5,
         "resumed after a restart without repeating the fact-finding")
 
 # %% [markdown]

@@ -1,9 +1,9 @@
-# Bosla: context file
+# The booking assistant: context file
 
 Read at the start of every session. Short on purpose: details live in skills, loaded when needed.
 
 ## The port
-- Marsa Ports Authority, eight berths B01 to B08. Bookings are by whole days.
+- The port authority, eight berths B01 to B08. Bookings are by whole days.
 - Course clock: today is 2026-11-01.
 
 ## How to work

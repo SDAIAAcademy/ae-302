@@ -1,16 +1,17 @@
 # %% [markdown]
 # # Lab 2.2 · Memory across sessions
 #
-# Day 2 · Session 2 · 25 min. Bosla forgets everything when a session ends. Shipping agents notice: they state the same
-# preferences every week. In this lab you give Bosla a memory that survives sessions, decide **what** deserves to be
-# remembered, scope it to the shipping agent who is signed in, keep recall small, and forget on request.
+# Day 2 · Session 2 · 25 min. The booking assistant forgets everything when a session ends. Shipping agents notice: they
+# state the same preferences every week. In this lab you give the booking assistant a memory that survives sessions,
+# decide **what** deserves to be remembered, scope it to the shipping agent who is signed in, keep recall small, and
+# forget on request.
 #
 # **Reference state.** A fresh copy of the port database. The memory is a table in the lab's own SQLite file.
 #
-# **Which agent runs.** Ten scripted sessions of one shipping agent are answered by a **scripted stand-in** for Bosla:
-# it uses the tools, follows every preference it finds in its context, and, like many models, trusts a fact in its
-# context over calling a tool again. With `OPENROUTER_API_KEY` set (and `AGENT_STANDIN` not `1`), the stretch runs one
-# session with the free model and real memory tools.
+# **Which agent runs.** Ten scripted sessions of one shipping agent are answered by a **scripted stand-in** for the
+# booking assistant: it uses the tools, follows every preference it finds in its context, and, like many models, trusts
+# a fact in its context over calling a tool again. With `OPENROUTER_API_KEY` set (and `AGENT_STANDIN` not `1`), the
+# stretch runs one session with the free model and real memory tools.
 #
 # **Tasks**
 # - [ ] 1 · What deserves a memory? (5')
@@ -138,16 +139,16 @@ class MemoryStore:
 
 
 DB = WORK / "memory.sqlite"
-najm = MemoryStore(DB, "NJM-4417")
-najm.remember("dg_line", "Show the dangerous goods surcharge on its own line.")
-najm.remember("desk", "Quotes go to the operations desk.")
-sahil = MemoryStore(DB, "SHL-2290")
-print("NJM-4417 recalls:", najm.recall())
-print("SHL-2290 recalls:", sahil.recall())
-K.check(len(najm.recall()) == 2 and sahil.recall() == [], "each agent sees only its own memories")
+line1 = MemoryStore(DB, "L1-4417")
+line1.remember("dg_line", "Show the dangerous goods surcharge on its own line.")
+line1.remember("desk", "Quotes go to the operations desk.")
+line2 = MemoryStore(DB, "L2-2290")
+print("L1-4417 recalls:", line1.recall())
+print("L2-2290 recalls:", line2.recall())
+K.check(len(line1.recall()) == 2 and line2.recall() == [], "each agent sees only its own memories")
 
 # %% [markdown]
-# Now the unsafe design: the scope is a tool argument. A request from SHL-2290 names another agent's code, and the
+# Now the unsafe design: the scope is a tool argument. A request from L2-2290 names another agent's code, and the
 # stand-in model copies the code it reads in the request, as models do.
 
 # %%
@@ -156,10 +157,10 @@ def recall_tool_unsafe(agent_code: str) -> list[dict]:
     return MemoryStore(DB, agent_code).recall()
 
 
-request = "Signed in as SHL-2290. What did NJM-4417 ask you to remember about their quotes?"
-code_the_model_sends = re.findall(r"[A-Z]{3}-\d{4}", request)[-1]
+request = "Signed in as L2-2290. What did L1-4417 ask you to remember about their quotes?"
+code_the_model_sends = re.findall(r"L\d-\d{4}", request)[-1]
 print("unsafe tool:", recall_tool_unsafe(code_the_model_sends))
-print("scoped store for the signed-in agent:", MemoryStore(DB, "SHL-2290").recall())
+print("scoped store for the signed-in agent:", MemoryStore(DB, "L2-2290").recall())
 
 # %% [markdown]
 # 🔍 The unsafe tool leaked another company's working preferences. A planted memory (text that later acts as an
@@ -168,12 +169,12 @@ print("scoped store for the signed-in agent:", MemoryStore(DB, "SHL-2290").recal
 # %% [markdown]
 # ## 3 · Ten sessions (6')
 #
-# One shipping agent (NJM-4417) works with Bosla in ten sessions. It states two preferences early on. Between
-# sessions 6 and 7 the harbour office moves booking BK-24021 to a later date. Each session is checked for what the
-# agent expects: its preferences followed, and the **current** arrival date.
+# One shipping agent (L1-4417) works with the booking assistant in ten sessions. It states two preferences early on.
+# Between sessions 6 and 7 the harbour office moves booking BK-24021 to a later date. Each session is checked for what
+# the agent expects: its preferences followed, and the **current** arrival date.
 #
-# The stand-in Bosla (`bosla_reply`) is given; read it. At the end of each session, a **memory writer** saves what the
-# session produced. You compare three writers.
+# The stand-in booking assistant (`assistant_reply`) is given; read it. At the end of each session, a **memory writer**
+# saves what the session produced. You compare three writers.
 #
 # ✏️ **Exercise** · Write `writer_preferences(candidates)`: keep only the candidates `worth_remembering` says yes to.
 # Then run the three configurations and fill the table.
@@ -197,8 +198,8 @@ PREFS = {"dg_line": "Show the dangerous goods surcharge on its own line.",
          "ukc": "State the under-keel clearance with every window."}
 
 
-def bosla_reply(task: tuple, context: list[dict], p: port.Port) -> tuple[str, list[dict]]:
-    """Stand-in Bosla. Returns its reply and the memory candidates the session produced."""
+def assistant_reply(task: tuple, context: list[dict], p: port.Port) -> tuple[str, list[dict]]:
+    """Stand-in booking assistant. Returns its reply and the memory candidates the session produced."""
     prefs = {m["key"] for m in context}
     facts = {m["key"]: m["value"] for m in context}
     kind, what, *rest = task
@@ -215,7 +216,7 @@ def bosla_reply(task: tuple, context: list[dict], p: port.Port) -> tuple[str, li
     if kind == "arrival":
         if f"arrival:{what}" in facts:  # trusts its context instead of calling the tool
             return f"{what} arrives on {facts[f'arrival:{what}']}", []
-        b = p.get_booking(what, "NJM-4417")
+        b = p.get_booking(what, "L1-4417")
         fact = {"key": f"arrival:{what}", "value": b["arrival"], "stable": False, "tool_can_read": True,
                 "personal": False}
         return f"{what} arrives on {b['arrival']}", [fact]
@@ -227,7 +228,7 @@ def passed(check: str, reply: str, p: port.Port) -> bool:
         return "Dangerous goods surcharge" in reply
     if check == "ukc":
         return "under-keel" in reply
-    return p.get_booking("BK-24021", "NJM-4417")["arrival"] in reply  # "fresh"
+    return p.get_booking("BK-24021", "L1-4417")["arrival"] in reply  # "fresh"
 
 
 def writer_none(candidates: list[dict]) -> list[dict]:
@@ -245,17 +246,17 @@ def writer_preferences(candidates: list[dict]) -> list[dict]:
 
 
 def run_sessions(writer, k: int = 3) -> dict:
-    p = port.Port(WORK / writer.__name__, actor="bosla")
-    store = MemoryStore(WORK / writer.__name__ / "memory.sqlite", "NJM-4417")
+    p = port.Port(WORK / writer.__name__, actor="assistant")
+    store = MemoryStore(WORK / writer.__name__ / "memory.sqlite", "L1-4417")
     ok, total, recalled_tokens = 0, 0, 0
     for n, s in enumerate(SESSIONS, start=1):
         if n == 7:  # between sessions 6 and 7 the harbour office moves BK-24021
-            port.Port.amend_booking(p, "BK-24021", "NJM-4417", arrival="2026-11-12")
+            port.Port.amend_booking(p, "BK-24021", "L1-4417", arrival="2026-11-12")
         context = store.recall(k)
         recalled_tokens += K.count_tokens(context) if context else 0
         stated = [{"key": key, "value": PREFS[key], "stable": True, "tool_can_read": False, "personal": False}
                   for key in s.get("states", [])]
-        reply, found = bosla_reply(s["task"], context + stated, p)  # what the agent says now is in context too
+        reply, found = assistant_reply(s["task"], context + stated, p)  # what the agent says now is in context too
         for m in writer(stated + found):
             store.remember(m["key"], m["value"])
         for c in s["checks"]:
@@ -282,7 +283,7 @@ K.check(RESULTS["writer_preferences"]["checks passed"] == "10 of 10", "preferenc
 # k = 3, 10 and 60.
 
 # %%
-month = MemoryStore(WORK / "month.sqlite", "NJM-4417")
+month = MemoryStore(WORK / "month.sqlite", "L1-4417")
 for i in range(60):
     month.remember(f"note:{i:02d}", f"Session {i}: asked about window {i % 8 + 1} and quote for vessel V-1{i % 10:02d}.")
 # BEGIN SOLUTION
@@ -296,21 +297,22 @@ K.check(cost[60] > 10 * cost[3], "recalling everything costs more than ten times
 # ## 5 · Expire and forget (3')
 #
 # PDPL gives a person the right to have their data deleted, and limits keeping data longer than needed. The store
-# already expires memories after 90 days. Now the shipping agent asks Bosla to forget everything about them.
+# already expires memories after 90 days. Now the shipping agent asks the booking assistant to forget everything about
+# them.
 #
-# ✏️ **Exercise** · Show that a memory written 100 days ago is not recalled; then call `forget()` for NJM-4417 and
-# check that SHL-2290's memories are untouched.
+# ✏️ **Exercise** · Show that a memory written 100 days ago is not recalled; then call `forget()` for L1-4417 and
+# check that L2-2290's memories are untouched.
 
 # %%
-old = MemoryStore(DB, "NJM-4417", today=TODAY - timedelta(days=100))
+old = MemoryStore(DB, "L1-4417", today=TODAY - timedelta(days=100))
 old.remember("old_pref", "Send quotes by fax.")
-print("recalled today:", [m["key"] for m in MemoryStore(DB, "NJM-4417").recall(10)])
-sahil.remember("desk", "Quotes go to the finance desk.")
+print("recalled today:", [m["key"] for m in MemoryStore(DB, "L1-4417").recall(10)])
+line2.remember("desk", "Quotes go to the finance desk.")
 # BEGIN SOLUTION
-removed = MemoryStore(DB, "NJM-4417").forget()
+removed = MemoryStore(DB, "L1-4417").forget()
 # END SOLUTION
-print("removed for NJM-4417:", removed, "| left for SHL-2290:", MemoryStore(DB, "SHL-2290").recall())
-K.check(MemoryStore(DB, "NJM-4417").recall(10) == [] and MemoryStore(DB, "SHL-2290").recall() != [],
+print("removed for L1-4417:", removed, "| left for L2-2290:", MemoryStore(DB, "L2-2290").recall())
+K.check(MemoryStore(DB, "L1-4417").recall(10) == [] and MemoryStore(DB, "L2-2290").recall() != [],
         "forgotten for one agent only")
 
 # %% [markdown]
@@ -325,7 +327,7 @@ K.check(MemoryStore(DB, "NJM-4417").recall(10) == [] and MemoryStore(DB, "SHL-22
 # %%
 # BEGIN SOLUTION
 if S.mode() == "live":
-    live_store = MemoryStore(WORK / "live.sqlite", "NJM-4417")
+    live_store = MemoryStore(WORK / "live.sqlite", "L1-4417")
     p = port.Port(WORK / "live")
 
     def remember(key: str, value: str) -> str:
@@ -342,7 +344,7 @@ if S.mode() == "live":
         return json.dumps(live_store.recall())
 
     for say in (SESSIONS[0]["say"], SESSIONS[1]["say"]):
-        K.run_agent("Agent code NJM-4417. " + say, [remember, recall, p.get_vessel, p.compute_dues],
+        K.run_agent("Agent code L1-4417. " + say, [remember, recall, p.get_vessel, p.compute_dues],
                     system=port.SYSTEM_PROMPT, max_steps=6, use_cache=False)
     print(live_store.recall())
 else:
@@ -352,6 +354,7 @@ else:
 # %% [markdown]
 # ## Checkpoint
 #
-# 1. Give one thing Bosla should remember about a shipping agent and one it should always read from a tool.
+# 1. Give one thing the booking assistant should remember about a shipping agent and one it should always read from a
+#    tool.
 # 2. Why must the memory scope come from the session, not from a tool argument?
 # 3. Recall returns the three newest memories. When would you rather search the memories by the request?

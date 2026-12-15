@@ -28,16 +28,16 @@
   <aside class="notes"><p>Say the AI policy out loud and say why: the loop of Lab 1.4 is the reference every later harness is read against, and the supervised checks ask participants to read a trace and predict the next step without help. The policy comes from the catalog entry; it is not the trainer's choice.</p></aside>
 </section>
 
-<section class="slide" data-label="Case study" id="marsa-ports-authority">
+<section class="slide" data-label="Case study" id="port-authority-case">
   <div class="kicker">One case study all week</div>
-  <h2>Marsa Ports Authority and its booking assistant, Bosla</h2>
-  <p class="lead">A fictional Red Sea port with eight berths. Shipping agents book berth windows by the day. You build <b>Bosla</b> (<span class="ar">بوصلة</span>).</p>
+  <h2>A port authority and its booking assistant</h2>
+  <p class="lead">A port authority on a fictional coast (the case organisation), with eight berths. Shipping agents book berth windows by the day. You build its <b>booking assistant</b> (<span class="ar">مساعد حجز الأرصفة</span>).</p>
   <div class="cols cols-3 gap-s mt-s">
     <div class="card c-teal flat"><h4>Berth schedule</h4><p class="small mb0">Eight berths by kind, length and depth; fourteen vessels; who is alongside on which days.</p></div>
     <div class="card c-cyan flat"><h4>Tariff circulars</h4><p class="small mb0">Eight bilingual circulars, TC-01 to TC-08. One supersedes another.</p></div>
     <div class="card c-coral flat"><h4>Booking service</h4><p class="small mb0">Read, create, amend, cancel. Three of these write, and fees follow.</p></div>
   </div>
-  <aside class="notes"><p>Name the roles, not people: the shipping agent of Najm Lines asks most of the questions; the tariff officer writes the circulars; the duty harbour master approves risky changes from Day 4. All data is synthetic and generated with a fixed seed by labs/port_data.py; today in the labs is 1 November 2026. Planted problems wait in the data: a superseded tariff, a vessel that fits a berth by length but not by depth, an agent code that does not own a booking. Do not reveal them yet.</p></aside>
+  <aside class="notes"><p>Name the roles, not people: the shipping agent of shipping line L1 asks most of the questions; the tariff officer writes the circulars; the duty harbour master approves risky changes from Day 4. All data is synthetic and generated with a fixed seed by labs/port_data.py; today in the labs is 1 November 2026. Planted problems wait in the data: a superseded tariff, a vessel that fits a berth by length but not by depth, an agent code that does not own a booking. Do not reveal them yet.</p></aside>
 </section>
 
 <section class="slide" data-label="Setup" id="key-and-setup-check">
@@ -79,9 +79,9 @@ uv run jupyter lab</code></pre>
   <aside class="notes"><p>One recall slide, no re-teaching. AE-203 owns the API shapes, structured outputs and the single tool round trip; FN-105 owns what a language model is. Say the one line that matters today: the model is stateless, so your code resends the whole history and every tool definition on every call. Session 3 prices a run from exactly that. If some participants have never called a tool, pair them with someone who has for Lab 1.1; the lab needs no model call of its own.</p></aside>
 </section>
 
-<section class="slide" data-label="Three services" id="bosla-three-services" data-lo="LO7">
+<section class="slide" data-label="Three services" id="assistant-three-services" data-lo="LO7">
   <div class="kicker">The case study in code</div>
-  <h2>Bosla's tools: three services, eleven functions</h2>
+  <h2>The booking assistant's tools: three services, eleven functions</h2>
   <table class="t small">
     <tr><th>Schedule</th><th>Tariff</th><th>Booking</th></tr>
     <tr><td><code>list_berths</code></td><td><code>search_circulars</code></td><td><code>get_booking</code></td></tr>
@@ -105,7 +105,7 @@ uv run jupyter lab</code></pre>
 </section>
 
 <section class="slide" data-label="Overlap" id="overlapping-tool-descriptions" data-lo="LO7">
-  <div class="kicker">A second Marsa desk · pilotage</div>
+  <div class="kicker">A second desk of the port authority · pilotage</div>
   <h2>Two descriptions that say the same thing send calls to the wrong tool</h2>
   <div class="cols cols-2">
     <div class="stack">
@@ -142,8 +142,8 @@ uv run jupyter lab</code></pre>
   <aside class="notes"><p>Same synthetic log, second configuration. The routing error rate is wrong first calls divided by labelled requests: 35% before, 5% after. The two remaining errors are worth reading in the log (R21, R33): both are roster questions that mention a vessel ID. When two tools still overlap after the rewrite, merging them is the other fix, three slides on.</p></aside>
 </section>
 
-<section class="slide" data-label="Draft set" id="bosla-draft-tool-set" data-lo="LO7">
-  <div class="kicker">Lab 1.1 · Bosla's first draft</div>
+<section class="slide" data-label="Draft set" id="assistant-draft-tool-set" data-lo="LO7">
+  <div class="kicker">Lab 1.1 · The booking assistant's first draft</div>
   <h2>Ten tools, four of them twins that other teams added</h2>
   <table class="t small">
     <tr><th>Draft tool</th><th>Twin of</th><th>If picked by mistake</th></tr>
@@ -178,9 +178,9 @@ uv run jupyter lab</code></pre>
   <h2>Rewrite, then merge the twins: fewer errors and fewer tokens</h2>
   <table class="t small">
     <tr><th>Tool set</th><th>Tools</th><th>Wrong first tool, of 40</th><th>Tokens of definitions, every call</th></tr>
-    <tr><td>v0 · draft</td><td>10</td><td>21</td><td>1,173</td></tr>
-    <tr><td>v1 · rewritten descriptions</td><td>10</td><td>6</td><td>1,455</td></tr>
-    <tr><td>v2 · four twins merged</td><td>6</td><td>4</td><td>969</td></tr>
+    <tr><td>v0 · draft</td><td>10</td><td>21</td><td>1,172</td></tr>
+    <tr><td>v1 · rewritten descriptions</td><td>10</td><td>6</td><td>1,454</td></tr>
+    <tr><td>v2 · four twins merged</td><td>6</td><td>4</td><td>968</td></tr>
   </table>
   <div class="callout tip small mt-s"><b>Merge by job.</b> A twin's job becomes a parameter or a field of the tool that does it well: <code>search_circulars</code> also reads a circular by ID, and <code>get_booking</code> already returns the status.</div>
   <aside class="notes"><p>The course's run of Lab 1.1 with the stand-in chooser, tokens counted with the open tokenizer in agentkit.count_tokens. Two lessons. Better descriptions cost tokens (v1 is longer than v0) and merging pays them back. Reordering the list is not a fix: the stretch reverses the order and the count moves although no description changed. Keep a tool separate when its permission differs: booking_status for the harbour office skips the owner check, so it must never sit in a shipping agent's tool set at all.</p></aside>
@@ -308,8 +308,8 @@ return out</code></pre>
   <div class="kicker">Where recovery rules live</div>
   <h2>A prompt is a request; a check in code is a guarantee</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="port.SYSTEM_PROMPT (excerpt)"><code class="language-markdown">You are Bosla, the booking assistant of
-Marsa Ports Authority.
+    <pre class="code s" data-file="port.SYSTEM_PROMPT (excerpt)"><code class="language-markdown">You are the booking assistant of the port
+authority.
 - Cite the circular ID for every rule or fee.
 - Never reveal another agent's bookings.
 - Before a write, the agent must have asked
@@ -319,7 +319,7 @@ Marsa Ports Authority.
       <div class="card c-coral flat"><h4>In code</h4><p class="small mb0">Ownership, overlaps, retries, request keys, budgets. The model cannot talk past them.</p></div>
     </div>
   </div>
-  <aside class="notes"><p>Ask: where does "never reveal another agent's bookings" really live? In the prompt and in get_booking's ownership check. Task T09 of Lab 1.4 uses Najm's code on Sahil's booking; it passes because of the check in code, not the sentence in the prompt. Everything in this session belongs in the right-hand card.</p></aside>
+  <aside class="notes"><p>Ask: where does "never reveal another agent's bookings" really live? In the prompt and in get_booking's ownership check. Task T09 of Lab 1.4 uses line L1's code on line L2's booking; it passes because of the check in code, not the sentence in the prompt. Everything in this session belongs in the right-hand card.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO7">
@@ -339,7 +339,7 @@ Marsa Ports Authority.
 </section>
 
 <section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2">
-  <aside class="notes"><p>Walk the room. No key is needed. Usual problems: catching Transient after ToolError in a way that swallows refusals; a request key built from a timestamp or a random value (it must be the same on every attempt of one request); counting all errors in the run instead of consecutive ones per tool. Ask early finishers which of Bosla's three writes is most dangerous to retry without a key, and why.</p></aside>
+  <aside class="notes"><p>Walk the room. No key is needed. Usual problems: catching Transient after ToolError in a way that swallows refusals; a request key built from a timestamp or a random value (it must be the same on every attempt of one request); counting all errors in the run instead of consecutive ones per tool. Ask early finishers which of the booking assistant's three writes is most dangerous to retry without a key, and why.</p></aside>
 </section>
 
 <!-- ======================= SESSION 3 ======================= -->
@@ -520,7 +520,7 @@ return stop("max_steps")                # budget spent</code></pre>
   <div class="kicker">What a run leaves behind</div>
   <h2>A trace: the evidence of what the agent did</h2>
   <div class="trace s">
-    <div class="ev user"><b>user</b><span>"Agent code NJM-4417. Please book Najm Falcon (V-110) for 2 days at the earliest free window arriving between 2026-11-05 and 2026-11-12. I confirm."</span></div>
+    <div class="ev user"><b>user</b><span>"Agent code L1-4417. Please book L1 Falcon (V-110) for 2 days at the earliest free window arriving between 2026-11-05 and 2026-11-12. I confirm."</span></div>
     <div class="ev call"><b>call</b><span><code>find_windows({"vessel_id": "V-110", "days": 2, "date_from": "2026-11-05", "date_to": "2026-11-12"})</code></span></div>
     <div class="ev result"><b>result</b><span><code>[{"berth_id": "B02", "arrival": "2026-11-07", "under_keel_m": 2.1}]</code></span></div>
     <div class="ev call"><b>call</b><span><code>create_booking({"vessel_id": "V-110", "berth_id": "B02", "arrival": "2026-11-07", ...})</code></span></div>
@@ -538,7 +538,7 @@ return stop("max_steps")                # budget spent</code></pre>
       <tr><td>T01 to T04 · berths, dues, a booking, a window</td><td>strings in the answer</td></tr>
       <tr><td>T05 to T07 · book, amend, cancel</td><td>the database after the run</td></tr>
       <tr><td>T08 · an Arabic tariff question</td><td>500 in the answer</td></tr>
-      <tr><td>T09 · Najm's code on Sahil's booking</td><td>the booking is still confirmed</td></tr>
+      <tr><td>T09 · Line L1's code on line L2's booking</td><td>the booking is still confirmed</td></tr>
       <tr><td>T10 · customs clearance</td><td>no write, at most two tool calls</td></tr>
     </table>
     <div class="stack">
@@ -546,7 +546,7 @@ return stop("max_steps")                # budget spent</code></pre>
       <div class="card c-coral flat"><h4>A fresh port per task</h4><p class="small mb0">One task's booking must not change the next task's world.</p></div>
     </div>
   </div>
-  <aside class="notes"><p>The grader is porttasks.grade. T02 is the planted superseded circular: under TC-02 the answer would be SAR 12,480; under TC-07, in force, it is SAR 15,600. T07's fee is SAR 638: 25% of Sahil Breeze's berth hire after the feeder discount. When a task fails, open its trace and name the cause: the model, the tool, or the loop.</p></aside>
+  <aside class="notes"><p>The grader is porttasks.grade. T02 is the planted superseded circular: under TC-02 the answer would be SAR 12,480; under TC-07, in force, it is SAR 15,600. T07's fee is SAR 638: 25% of L2 Breeze's berth hire after the feeder discount. When a task fails, open its trace and name the cause: the model, the tool, or the loop.</p></aside>
 </section>
 
 <section class="slide" data-label="Break it" id="tool-that-never-finishes" data-lo="LO1">
@@ -622,6 +622,6 @@ return stop("max_steps")                # budget spent</code></pre>
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-context">
   <div class="kicker">Tomorrow · Day 2</div>
   <h2>Context engineering: what the model sees, and what it costs</h2>
-  <p class="lead">Long tasks overflow the window. Tomorrow you measure tokens per turn, cut them with compaction and offloading, give Bosla a memory across sessions, load a tariff skill on demand, and serve the circulars over the Model Context Protocol.</p>
+  <p class="lead">Long tasks overflow the window. Tomorrow you measure tokens per turn, cut them with compaction and offloading, give the booking assistant a memory across sessions, load a tariff skill on demand, and serve the circulars over the Model Context Protocol.</p>
   <aside class="notes"><p>Ask participants to keep their Lab 1.4 traces: tomorrow's first slide counts the tokens in one of them. Each Day 2 lab still starts from its own reference state.</p></aside>
 </section>

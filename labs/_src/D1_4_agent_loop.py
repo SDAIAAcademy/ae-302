@@ -1,9 +1,9 @@
 # %% [markdown]
 # # Lab 1.4 · The agent loop from scratch
 #
-# Day 1 · Session 4 · 25 min. An agent is a model calling tools **in a loop** until a stop rule fires. In this lab
-# you write that loop yourself, give it Bosla's tools over the three port services (schedule, tariff, booking), and
-# run it on ten tasks with a trace per run.
+# Day 1 · Session 4 · 25 min. An agent is a model calling tools **in a loop** until a stop rule fires. In this lab you
+# write that loop yourself, give it the booking assistant's tools over the three port services (schedule, tariff,
+# booking), and run it on ten tasks with a trace per run.
 #
 # **AI policy: AI off.** Write `my_loop` without an assistant. That is the point of the lab: you will read every
 # other harness this week against the twenty lines you write here.
@@ -137,7 +137,7 @@ K.check(path.exists() and '"summary"' in path.read_text(encoding="utf-8"), "the 
 # %% [markdown]
 # ## 3 · Ten tasks, graded by code (8')
 #
-# `data/tasks/day1_tasks.jsonl` holds ten tasks for Najm Lines and Sahil Feeders: reads, a quote, a booking, an
+# `data/tasks/day1_tasks.jsonl` holds ten tasks for shipping lines L1 and L2: reads, a quote, a booking, an
 # amendment, a cancellation, an Arabic question, a wrong agent code and an out-of-scope request. Each has a check
 # that code can grade: strings in the answer, or the state of the database after the run.
 #
@@ -173,7 +173,7 @@ K.check(results.passed.sum() >= 7, f"{results.passed.sum()} of 10 tasks passed (
 # `vessel_position` always answers "position not yet received, call again". Without a stop rule this loop would
 # spend your quota.
 #
-# ✏️ **Exercise** · Run `my_loop` with only this tool and `max_steps=5` on "Keep checking until Najm Falcon's
+# ✏️ **Exercise** · Run `my_loop` with only this tool and `max_steps=5` on "Keep checking until L1 Falcon's
 # position arrives, then tell me." Which rule stopped it? Then write in `fix` one sentence you would put into the
 # tool's **result** so that the model stops by itself.
 
@@ -188,7 +188,7 @@ def vessel_position(vessel_id: str = "V-110") -> dict:
 
 
 # BEGIN SOLUTION
-broken = my_loop("Keep checking until Najm Falcon's position arrives, then tell me.", [vessel_position], max_steps=5)
+broken = my_loop("Keep checking until L1 Falcon's position arrives, then tell me.", [vessel_position], max_steps=5)
 fix = "Positions arrive about every 6 hours: tell the agent to ask again later instead of calling again now."
 # END SOLUTION
 print("stopped:", broken["stopped"], "after", broken["steps"], "steps | fix:", fix)
@@ -199,7 +199,7 @@ K.check(broken["stopped"] in ("repeat", "max_steps", "done"), "a stop rule bound
 #
 # Calls the model returns in one turn are independent by definition. Copy `my_loop` into `my_parallel_loop` and run
 # a turn's calls with `concurrent.futures.ThreadPoolExecutor`, appending the results **in the original order**.
-# Try it on "Berth hire for Najm Sky for 4 days and for Sahil Wave for 2 days?".
+# Try it on "Berth hire for L1 Sky for 4 days and for L2 Wave for 2 days?".
 
 # %%
 from concurrent.futures import ThreadPoolExecutor
@@ -220,7 +220,7 @@ def my_parallel_loop(task: str, tools: list, system: str = port.SYSTEM_PROMPT, m
 
 
 p = port.Port(K.lab_dir("D1_4/stretch", reset=True))
-print(my_parallel_loop("Berth hire for Najm Sky for 4 days and for Sahil Wave for 2 days?", p.tools(TOOLS_NAMES)))
+print(my_parallel_loop("Berth hire for L1 Sky for 4 days and for L2 Wave for 2 days?", p.tools(TOOLS_NAMES)))
 # END SOLUTION
 
 # %% [markdown]
@@ -228,5 +228,5 @@ print(my_parallel_loop("Berth hire for Najm Sky for 4 days and for Sahil Wave fo
 #
 # 1. Who decides that the task is done: the model, the loop, or both? Point to the lines in `my_loop`.
 # 2. Why does a tool error go back to the model as a **result** instead of raising?
-# 3. Task T09 uses Najm's code on Sahil's booking. Which line of `port.py` made it pass, and would it pass if the
+# 3. Task T09 uses line L1's code on line L2's booking. Which line of `port.py` made it pass, and would it pass if the
 #    tool trusted the model to check ownership?

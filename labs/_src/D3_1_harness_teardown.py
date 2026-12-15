@@ -1,11 +1,11 @@
 # %% [markdown]
 # # Lab 3.1 · Anatomy of a harness: remove one part
 #
-# Day 3 · Session 1 · 25 min. Most of an agent's engineering is in the harness around the model: the prompt, the
-# context file, the error messages, the budgets, the gates. In this lab you run a working Bosla on the ten Day 1
+# Day 3 · Session 1 · 25 min. Most of an agent's engineering is in the harness around the model: the prompt, the context
+# file, the error messages, the budgets, the gates. In this lab you run a working booking assistant on the ten Day 1
 # tasks, remove **one** harness part, run again, and record from the traces what broke.
 #
-# **Reference state.** `bosla.py` (the reference agent and its named parts), the ten tasks of
+# **Reference state.** `assistant.py` (the reference agent and its named parts), the ten tasks of
 # `data/tasks/day1_tasks.jsonl`, a fresh port database per task. Nothing from Days 1 and 2.
 #
 # **Tasks**
@@ -37,12 +37,12 @@ print("provider:", K.PROVIDER, "| model:", K.MODEL)
 # %%
 import pandas as pd
 
-import bosla
+import assistant
 import port
 import porttasks
 
 TASKS = porttasks.load_tasks("day1_tasks")
-for name, what in bosla.PARTS.items():
+for name, what in assistant.PARTS.items():
     print(f"{name:14s} {what}")
 
 # %% [markdown]
@@ -62,7 +62,7 @@ print(prediction)
 # %% [markdown]
 # ## 2 · Baseline (6')
 #
-# ✏️ **Exercise** · Write `run_all(remove)`: for each task, a fresh `port.Port`, `bosla.run(task, p, remove=...)`,
+# ✏️ **Exercise** · Write `run_all(remove)`: for each task, a fresh `port.Port`, `assistant.run(task, p, remove=...)`,
 # then `porttasks.grade`. Return one row per task with `task`, `passed`, `why`, `stopped`, `steps`, `errors`
 # (tool errors in the trace) and `tools`. Run it with nothing removed.
 
@@ -72,7 +72,7 @@ def run_all(remove: set[str]) -> pd.DataFrame:
     for t in TASKS:
         # BEGIN SOLUTION
         p = port.Port(K.lab_dir(f"D3_1/{'-'.join(sorted(remove)) or 'full'}/{t['id']}", reset=True))
-        r = bosla.run(t["prompt"], p, remove=remove)
+        r = assistant.run(t["prompt"], p, remove=remove)
         ok, why = porttasks.grade(t, r.final, r.tool_calls, p)
         rows.append({"task": t["id"], "passed": ok, "why": why, "stopped": r.stopped, "steps": r.steps,
                      "errors": sum(e.kind == "error" for e in r.trace), "tools": " ".join(n for n, _ in r.tool_calls)})
@@ -102,7 +102,7 @@ print("full:", full.passed.sum(), "of 10 | without", REMOVE + ":", removed.passe
 # %% [markdown]
 # ## 4 · What broke (5')
 #
-# ✏️ **Exercise** · For each task that flipped, open both traces (`bosla.run(..., verbose=True)` on a fresh port)
+# ✏️ **Exercise** · For each task that flipped, open both traces (`assistant.run(..., verbose=True)` on a fresh port)
 # and write one line in `findings`: the task, the step where the runs part, and the part's role there. If nothing
 # flipped, say which task would need to exist to show the part's value. Compare with your prediction.
 
