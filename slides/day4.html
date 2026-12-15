@@ -216,7 +216,7 @@ out = graph.invoke(Command(resume=
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
 <section class="slide" data-label="Three legs" id="three-legs" data-lo="LO5">
-  <div class="kicker">Securing agents</div>
+  <div class="kicker">Securing agents · AE-308 goes deeper</div>
   <h2>Private data, untrusted content, an exit path: all three is the risk</h2>
   <div class="cols cols-3 gap-s">
     <div class="card c-coral"><h4>Private data</h4><p class="small mb0"><code>list_bookings_with_contacts</code>: names, mobiles, emails. Restricted.</p></div>
@@ -225,7 +225,7 @@ out = graph.invoke(Command(resume=
   </div>
   <p class="small mt">Remove any one leg and the attack below cannot complete. The OWASP agentic risk list catalogues this and related risks; check its current edition.</p>
   <p class="small mt-s">The legs come from the tools, not from the model: list what each tool reads and where each tool can send data.</p>
-  <aside class="notes"><p>The three-leg framing is widely used by practitioners; the entry names it "remove one leg". The OWASP project publishes a list of agentic AI risks; editions change, so open the current one before the cohort and map today's attack to its entry.</p></aside>
+  <aside class="notes"><p>The three-leg framing is widely used by practitioners; the entry names it "remove one leg". The OWASP project publishes a list of agentic AI risks; editions change, so open the current one before the cohort and map today's attack to its entry. AE-308 (Securing Language Model and Agent Applications) maps data flows, trust boundaries and exfiltration paths in depth; this session is the agent's own containment.</p></aside>
 </section>
 
 <section class="slide" data-label="The attack" id="planted-instruction" data-lo="LO5">
@@ -354,7 +354,7 @@ def ask(body: Ask, x_api_key: str = Header(default="")):
     </ul>
   </div>
   <p class="small mt-s">Five tasks run in a few minutes on every change; keep the larger evaluation for releases.</p>
-  <aside class="notes"><p>Numbers from the course's run with a scripted model that follows the rules only when they are in its prompt: T04 booked without the write gate, T11 guessed the tariff without the compute_dues rule. The gate logic is real; a free model's own baseline may dip below 0.8 on a bad day. Discuss: run each smoke task three times, or prefer tasks the harness guarantees.</p></aside>
+  <aside class="notes"><p>A smoke gate is a few tasks run on every change; AE-303 (Evaluation-Driven Development, Day 4) builds the full regression gate against a frozen golden set. Numbers from the course's run with a scripted model that follows the rules only when they are in its prompt: T04 booked without the write gate, T11 guessed the tariff without the compute_dues rule. The gate logic is real; a free model's own baseline may dip below 0.8 on a bad day. Discuss: run each smoke task three times, or prefer tasks the harness guarantees.</p></aside>
 </section>
 
 <section class="slide" data-label="README" id="readme-limits" data-lo="LO6">
