@@ -994,6 +994,17 @@
     "verification|verified",
     "reactive loop|reactive loops",
     "plan-and-execute",
-    "wave|waves"
+    "wave|waves",
+    "state graph|state graphs",
+    "interrupt|interrupts",
+    "checkpointed|checkpointing",
+    "exfiltration",
+    "containment",
+    "indirect prompt injection|prompt injection|injection",
+    "egress allowlist|allowlist",
+    "continuous integration|CI",
+    "span|spans",
+    "smoke evaluation|smoke evaluations",
+    "regression|regressions"
   ]
 }
