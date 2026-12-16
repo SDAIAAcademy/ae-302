@@ -7,41 +7,44 @@
 <!-- ======================= SESSION 1 ======================= -->
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
-<section class="slide" data-label="The window" id="what-fills-the-window" data-lo="LO2">
-  <div class="kicker">Context engineering</div>
+<section class="slide" data-label="Each request" id="what-fills-the-window" data-lo="LO2">
+  <div class="kicker">What the model sees</div>
   <h2>Everything the model sees, on every call, is a budget</h2>
-  <div class="cols cols-2">
+  <div class="callout recap"><b>Recap.</b> The <dfn data-term="context window">context window</dfn> is the most tokens a model accepts in one request: prompt, tools, history and results together.</div>
+  <div class="cols cols-2 mt-s">
     <table class="t small">
       <tr><th>Part of each request</th><th>Grows?</th></tr>
-      <tr><td>System prompt and context file</td><td>no</td></tr>
-      <tr><td>Tool definitions (the booking assistant's eleven: 1,754 tokens)</td><td>no</td></tr>
-      <tr><td>The task</td><td>no</td></tr>
-      <tr><td>Assistant turns and tool calls</td><td>every step</td></tr>
-      <tr><td>Tool results</td><td>every step, fastest</td></tr>
+      <tr><td>System prompt</td><td class="frag" data-frag="g">no</td></tr>
+      <tr><td>Tool definitions (the booking assistant's eleven: 1,754 tokens)</td><td class="frag" data-frag="g">no</td></tr>
+      <tr><td>The task</td><td class="frag" data-frag="g">no</td></tr>
+      <tr><td>Assistant turns and tool calls</td><td class="frag" data-frag="g">every step</td></tr>
+      <tr><td>Tool results</td><td class="frag" data-frag="g">every step, fastest</td></tr>
     </table>
     <div class="stack">
-      <div class="card c-coral flat"><h4>Cost</h4><p class="small mb0">Each step pays for all earlier steps again.</p></div>
-      <div class="card c-purple flat"><h4>Quality</h4><p class="small mb0">A long context buries the facts that matter among the ones that do not.</p></div>
+      <div class="card c-coral flat frag"><h4>Cost</h4><p class="small mb0">Each step pays for all earlier steps again.</p></div>
+      <div class="card c-purple flat frag"><h4>Quality</h4><p class="small mb0">A long context buries the facts that matter among the ones that do not.</p></div>
     </div>
   </div>
-  <aside class="notes"><p>The 1,754 tokens are measured on the course's tools with the open tokenizer; a local uv install without the tokenizers package prints the characters ÷ 3.5 estimate of agentkit.count_tokens instead, 1,797. Make the point that the budget is not only the model's maximum window: it is a number you choose, for cost and for quality, and this lab sets it at 4,000 tokens per request.</p></aside>
+  <p class="small mt-s frag">Choosing what enters each request, and what stays out, is <dfn data-term="context engineering">context engineering</dfn>.</p>
+  <aside class="notes"><p>The recap and the parts of a request are visible: the window is the model's hard limit. Ask which parts grow as a run goes on. Press 1: the answers; tool results grow fastest. Press 2: cost. Press 3: quality. Press 4: the name of today's subject. The 1,754 tokens are measured on the course's tools with the open tokenizer; a local uv install without the tokenizers package prints the characters ÷ 3.5 estimate of agentkit.count_tokens instead, 1,797. Make the point that the budget is not only the model's maximum window: it is a number you choose, for cost and for quality, and this lab sets it at 4,000 tokens per request. The context file of Session 3 joins the system prompt as a part that does not grow.</p></aside>
 </section>
 
 <section class="slide" data-label="Per turn" id="tokens-per-turn" data-lo="LO2">
   <div class="kicker">Measured on the reference long task</div>
-  <h2>A nineteen-call task crosses a 4,000-token budget at turn 10</h2>
+  <h2>A nineteen-call task meets a 4,000-token budget: at which turn does it cross?</h2>
+  <p class="small">The task: every line L1 booking in November with berth and dues, free berths from 2026-11-15, and the circulars that apply.</p>
   <div class="cols cols-3">
     <div class="stat"><div class="big">2,022</div><div class="lbl">tokens in the first request</div></div>
-    <div class="stat"><div class="big">6,665</div><div class="lbl">tokens in the last request</div></div>
-    <div class="stat"><div class="big">10</div><div class="lbl">first turn over the 4,000-token budget</div></div>
+    <div class="stat frag"><div class="big">10</div><div class="lbl">first turn over the 4,000-token budget</div></div>
+    <div class="stat frag"><div class="big">6,665</div><div class="lbl">tokens in the last request</div></div>
   </div>
-  <p class="small mt">The task: every line L1 booking in November with berth and dues, free berths from 2026-11-15, and the circulars that apply. Most of the growth is tool results: schedules and whole circulars.</p>
-  <aside class="notes"><p>These numbers come from Lab 2.1 step 1 on the supplied reference history (data/reference/long_task_history.json): real tool results from port.py in a fixed call order, counted with the open tokenizer (the characters ÷ 3.5 estimate of agentkit.count_tokens gives 2,089 and 5,568, first over budget at turn 13). The offloading and compaction figures that follow are counted the same way. A live model will call in another order and the numbers will move; the shape of the curve will not.</p></aside>
+  <p class="small mt frag">Most of the growth is tool results: schedules and whole circulars.</p>
+  <aside class="notes"><p>The task and its first request are visible. Ask the room to guess the turn at which it crosses 4,000 tokens. Press 1: turn 10. Press 2: the last request, more than three times the first. Press 3: where the growth comes from. These numbers come from Lab 2.1 step 1 on the supplied reference history (data/reference/long_task_history.json): real tool results from port.py in a fixed call order, counted with the open tokenizer (the characters ÷ 3.5 estimate of agentkit.count_tokens gives 2,089 and 5,568, first over budget at turn 13). The offloading and compaction figures that follow are counted the same way. A live model will call in another order and the numbers will move; the shape of the curve will not.</p></aside>
 </section>
 
 <section class="slide" data-label="Offload" id="offload-to-files" data-lo="LO2">
   <div class="kicker">Cut 1</div>
-  <h2>Offload: keep big results in files, give the model a stub</h2>
+  <h2><dfn data-term="offloading|offload|offloaded">Offloading</dfn> keeps a big result in a file and gives the model a short stub</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="Lab 2.1 · after_tool hook"><code class="language-python">def offload(name, args, result):
     if len(result) &lt;= LIMIT:
@@ -54,59 +57,61 @@
         "preview": result[:120]})
 # plus a tool: read_result(file, start, length)</code></pre>
     <div class="stack">
-      <div class="stat"><div class="big">5,389 → 4,138</div><div class="lbl">history tokens, six results offloaded</div></div>
-      <div class="card c-teal flat"><h4>Nothing is lost</h4><p class="small mb0">The full result is one tool call away.</p></div>
+      <p class="small mb0 frag">It runs as a <dfn data-term="hook|hooks">hook</dfn>: code the harness calls at a fixed point, here after every tool call.</p>
+      <div class="stat frag"><div class="big">5,389 → 4,138</div><div class="lbl">history tokens, six results offloaded</div></div>
+      <div class="card c-teal flat frag"><h4>Nothing is lost</h4><p class="small mb0">The full result is one tool call away.</p></div>
     </div>
   </div>
-  <aside class="notes"><p>Offloading moves information; it does not delete it. The risk is the opposite one: a model that never reads the file and answers from the preview. The trace shows whether read_result was called. Coding agents do the same with long command output.</p></aside>
+  <aside class="notes"><p>The code is visible: a result over the limit goes to a file, and the model gets its name, size and a preview. Press 1: where it runs, a hook; Day 3 meets hooks again in the agent frameworks. Press 2: the saving on the reference history. Press 3: nothing is lost. Offloading moves information; it does not delete it. The risk is the opposite one: a model that never reads the file and answers from the preview. The trace shows whether read_result was called. Coding agents do the same with long command output.</p></aside>
 </section>
 
 <section class="slide" data-label="Compact" id="compact-old-turns" data-lo="LO2">
   <div class="kicker">Cut 2</div>
-  <h2>Compaction: replace old turns with notes, keep recent ones</h2>
+  <h2><dfn data-term="compaction|compact|compacted">Compaction</dfn> replaces old turns with short notes and keeps the recent ones</h2>
   <div class="cols cols-2">
     <div class="trace s">
       <div class="ev user"><b>keep</b><span>system prompt, the task</span></div>
-      <div class="ev model"><b>notes</b><span>"Notes from earlier steps:" one line per old call: name, arguments, start of the result</span></div>
-      <div class="ev result"><b>keep</b><span>the last six messages, never starting with a tool result</span></div>
+      <div class="ev model frag"><b>notes</b><span>"Notes from earlier steps:" one line per old call: name, arguments, start of the result</span></div>
+      <div class="ev result frag"><b>keep</b><span>the last six messages, never starting with a tool result</span></div>
     </div>
     <div class="stack">
-      <div class="stat"><div class="big">5,389 → 3,018</div><div class="lbl">history tokens after one compaction</div></div>
-      <div class="card c-coral flat"><h4>A bug we hit</h4><p class="small mb0">The second compaction dropped the first one's notes. Carry them forward.</p></div>
+      <div class="stat frag"><div class="big">5,389 → 3,018</div><div class="lbl">history tokens after one compaction</div></div>
+      <div class="card c-coral flat frag"><h4>A bug we hit</h4><p class="small mb0">The second compaction dropped the first one's notes. Carry them forward.</p></div>
     </div>
   </div>
-  <aside class="notes"><p>The course's own reference solution had this bug until the scripted run caught it: compaction runs again on a history that already holds notes, and a naive version throws them away. Two safety rules: never split a tool call from its result, never drop the task. A model can write the notes instead of code; it costs a call and may drop an ID.</p></aside>
+  <aside class="notes"><p>What is always kept is visible. Press 1: the old turns become notes. Press 2: the recent messages stay whole. Press 3: the saving, larger than offloading's. Before press 4, ask what happens when compaction runs a second time. Press 4: the bug. The course's own reference solution had this bug until the scripted run caught it: compaction runs again on a history that already holds notes, and a naive version throws them away. Two safety rules: never split a tool call from its result, never drop the task. A model can write the notes instead of code; it costs a call and may drop an ID.</p></aside>
 </section>
 
 <section class="slide" data-label="Before and after" id="before-after-table" data-lo="LO2">
-  <div class="kicker">The evidence the outcome asks for · stand-in run</div>
-  <h2>A cut that saves tokens and fails the task is not a saving</h2>
+  <div class="kicker">Before and after · stand-in run</div>
+  <h2>Three configurations on one long task: which would you ship?</h2>
   <table class="t small">
     <tr><th>Configuration</th><th>Largest request</th><th>Input tokens, whole run</th><th>Cost</th><th>Success</th></tr>
-    <tr><td>none</td><td>6,832</td><td>22,845</td><td>0</td><td>yes</td></tr>
-    <tr><td>offload</td><td>6,717</td><td>28,380</td><td>0</td><td>yes</td></tr>
-    <tr><td>offload + compact</td><td>4,853</td><td>22,365</td><td>0</td><td>yes, but the berth hire is gone</td></tr>
+    <tr><td>none</td><td>6,832</td><td>22,845</td><td>0</td><td class="frag" data-frag="ok">yes</td></tr>
+    <tr><td>offload</td><td>6,717</td><td>28,380</td><td>0</td><td class="frag" data-frag="ok">yes</td></tr>
+    <tr><td>offload + compact</td><td>4,853</td><td>22,365</td><td>0</td><td class="frag" data-frag="ok">yes, but the berth hire is gone</td></tr>
   </table>
-  <div class="callout warn small mt-s"><b>Read the success column first.</b> Then the traces: which fact did the cut lose, and did the check notice?</div>
-  <aside class="notes"><p>This is LO2's evidence: a before-and-after table of tokens, cost and success. Success here is code-graded: the answer names all five line L1 bookings. The figures are Lab 2.1 step 4 as the stand-in ran it (no key; tokens are the characters ÷ 3.5 estimate a local uv install prints); a live run fills in its own. Read them: offloading saved almost nothing here and cost more over the run, because the answer quotes the circulars and the model read them back; compaction cut the largest request by about 30%, but its notes kept 120 characters of each result, so the answer lost every booking's berth hire and called a busy berth free, and the ID check still passed. The check is weaker than the task. On free models the cost column is zero; record tokens anyway, they are what a paid model would charge for.</p></aside>
+  <div class="callout warn small mt-s frag"><b>A cut that saves tokens and fails the task is not a saving.</b> Read the success column first, then the traces: which fact did the cut lose, and did the check notice?</div>
+  <aside class="notes"><p>The tokens are visible, the success column is not. Ask which configuration the room would ship on these numbers alone; most pick offload + compact. Press 1: success, and what the last one lost. Press 2: the rule. This is LO2's evidence: a before-and-after table of tokens, cost and success. Success here is code-graded: the answer names all five line L1 bookings. The figures are Lab 2.1 step 4 as the stand-in ran it (no key; tokens are the characters ÷ 3.5 estimate a local uv install prints); a live run fills in its own. Read them: offloading saved almost nothing here and cost more over the run, because the answer quotes the circulars and the model read them back; compaction cut the largest request by about 30%, but its notes kept 120 characters of each result, so the answer lost every booking's berth hire and called a busy berth free, and the ID check still passed. The check is weaker than the task. On free models the cost column is zero; record tokens anyway, they are what a paid model would charge for.</p></aside>
 </section>
 
 <section class="slide" data-label="Cache layout" id="cache-aware-layout" data-lo="LO2">
-  <div class="kicker">Cache-aware layout · AE-312 goes deeper</div>
-  <h2>Stable first, volatile last: the prefix is what providers reuse</h2>
+  <div class="kicker">Request layout</div>
+  <h2>Where should the date go in the system prompt: top or bottom?</h2>
+  <p class="small">Providers cache the work on a request's unchanged start, its prefix, and often charge less to reuse it.</p>
   <div class="cols cols-2">
     <table class="t small">
       <tr><th>Where the date goes</th><th>Shared prefix of two days' requests</th></tr>
-      <tr><td>Top of the system prompt</td><td>12 of 188 tokens</td></tr>
-      <tr><td>Bottom of the system prompt</td><td>186 of 188 tokens</td></tr>
+      <tr><td>Top of the system prompt</td><td class="frag" data-frag="p">12 of 188 tokens</td></tr>
+      <tr><td>Bottom of the system prompt</td><td class="frag" data-frag="p">186 of 188 tokens</td></tr>
     </table>
     <ul class="bullets small">
-      <li>Providers can reuse the work on an unchanged request prefix, often at a lower price.</li>
-      <li>Order: system prompt, tool definitions, context file, then the conversation.</li>
-      <li>Compaction rewrites the middle: do it rarely, not every turn.</li>
+      <li class="frag">Stable first, volatile last: system prompt, tool definitions, then the conversation.</li>
+      <li class="frag">Compaction rewrites the middle: do it rarely, not every turn.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Numbers from Lab 2.1's stretch, counted with the open tokenizer (the characters ÷ 3.5 estimate gives 5 of 212 and 212 of 212). Whether and how much a provider discounts cached input differs by provider and changes: check the provider's page before quoting a price. The layout rule holds everywhere. AE-312 (AI Cost Engineering and Model Routing, Day 2, prompt layout for prefix caching) measures the saving; this is the course's one slide on it.</p></aside>
+  <p class="xsmall muted mt-s">Prompt caching in depth: AE-312.</p>
+  <aside class="notes"><p>The line on caching is visible. Ask where today's date should go, and how much of two days' requests each choice lets the provider reuse. Press 1: 12 against 186 of 188 tokens. Press 2: the general order; the context file of Session 3 goes after the tool definitions. Press 3: what compaction does to the cache. Numbers from Lab 2.1's stretch, counted with the open tokenizer (the characters ÷ 3.5 estimate gives 5 of 212 and 212 of 212). Whether and how much a provider discounts cached input differs by provider and changes: check the provider's page before quoting a price. The layout rule holds everywhere. AE-312 (AI Cost Engineering and Model Routing, Day 2, prompt layout for prefix caching) measures the saving; this is the course's one slide on it.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO2">
@@ -133,28 +138,30 @@
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" data-label="Forgetting" id="session-ends-assistant-forgets" data-lo="LO2">
-  <div class="kicker">Memory across sessions</div>
+  <div class="kicker">Between sessions</div>
   <h2>A session ends, and the booking assistant forgets everything</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal flat"><h4>One call</h4><p class="small mb0">What the model sees now: prompt, tools, history.</p></div>
-    <div class="card c-cyan flat"><h4>One session</h4><p class="small mb0">The history your loop resends, then throws away.</p></div>
-    <div class="card c-coral flat"><h4>Across sessions</h4><p class="small mb0">Nothing, unless you store it and load it next time.</p></div>
+    <div class="card c-teal flat frag"><h4>One call</h4><p class="small mb0">What the model sees now: prompt, tools, history.</p></div>
+    <div class="card c-cyan flat frag"><h4>One session</h4><p class="small mb0">The history your loop resends, then throws away.</p></div>
+    <div class="card c-coral flat frag"><h4>Across sessions</h4><p class="small mb0">Nothing, unless you store it and load it next time.</p></div>
   </div>
-  <div class="callout warn small mt-s"><b>The cost of forgetting.</b> The shipping agent of line L1 states the same two preferences every week, and the booking assistant ignores them whenever they are not restated.</div>
-  <aside class="notes"><p>Session 1 kept one long session within budget. This session is about the gap between sessions. A memory is just stored text that the harness puts back into context: the model does not learn anything. Products call it many things (memory files, saved preferences, long-term memory); the design questions are the same: what to store, for whom, how much to load back, and when to delete it. Packer et al. (MemGPT, in the sources) treat it as paging between a small context and a large store.</p></aside>
+  <div class="callout warn small mt-s frag"><b>The cost of forgetting.</b> The shipping agent of line L1 restates the same two preferences every week; unstated, they are ignored.</div>
+  <p class="small mt-s frag">A <dfn data-term="memory|memories">memory</dfn> is stored text that the harness puts back into context in a later session; the model itself learns nothing.</p>
+  <aside class="notes"><p>Session 1 kept one long session within budget. This session is about the gap between sessions. Presses 1 to 3: what the model has at each scale. Before press 4, ask what forgetting costs a shipping agent who books every week. Press 4: the same two preferences, restated or ignored. Press 5: the name, and what it is not: the model does not learn anything. Products call it many things (memory files, saved preferences, long-term memory); the design questions are the same: what to store, for whom, how much to load back, and when to delete it. Packer et al. (MemGPT, in the sources) treat it as paging between a small context and a large store.</p></aside>
 </section>
 
 <section class="slide" data-label="What to keep" id="what-deserves-memory" data-lo="LO2">
-  <div class="kicker">Lab 2.2 · step 1</div>
+  <div class="kicker">Preference or fact</div>
   <h2>Remember how to serve; ask a tool what is true</h2>
-  <table class="t small">
+  <div class="callout recap"><b>Recap.</b> <dfn data-term="personal data">Personal data</dfn> is any information that identifies a person, directly or indirectly.</div>
+  <table class="t small mt-s">
     <tr><th>Candidate</th><th>Decision</th><th>Why</th></tr>
-    <tr><td>"Show the dangerous goods surcharge on its own line."</td><td><b>remember</b></td><td>stable, and no tool knows it</td></tr>
-    <tr><td>"BK-24021 arrives on 2026-11-09."</td><td>ask <code>get_booking</code></td><td>a tool holds it, and it changes</td></tr>
-    <tr><td>"V-110 has a draft of 12.4 m."</td><td>ask <code>get_vessel</code></td><td>true today, but a tool holds it</td></tr>
-    <tr><td>"The duty officer's mobile number"</td><td><b>never keep</b></td><td>personal data the task does not need</td></tr>
+    <tr><td>"Show the dangerous goods surcharge on its own line."</td><td class="frag" data-frag="c1"><b>remember</b></td><td class="frag" data-frag="c1">stable, and no tool knows it</td></tr>
+    <tr><td>"BK-24021 arrives on 2026-11-09."</td><td class="frag" data-frag="c2">ask <code>get_booking</code></td><td class="frag" data-frag="c2">a tool holds it, and it changes</td></tr>
+    <tr><td>"V-110 has a draft of 12.4 m."</td><td class="frag" data-frag="c3">ask <code>get_vessel</code></td><td class="frag" data-frag="c3">true today, but a tool holds it</td></tr>
+    <tr><td>"The duty officer's mobile number"</td><td class="frag" data-frag="c4"><b>never keep</b></td><td class="frag" data-frag="c4">personal data the task does not need</td></tr>
   </table>
-  <aside class="notes"><p>Ten candidates in the lab, each with three flags: stable, a tool can read it, personal. The rule is the conjunction: stable, not in any tool, not personal. Ask the room for a borderline case. "Prefers B02 when it fits" is a preference (remember it); "B02 is free on the 7th" is a fact (ask find_windows).</p></aside>
+  <aside class="notes"><p>The rule in the heading, the recap and the four candidates are visible. Before each press, ask the room to decide that row with the rule: remember, ask a tool, or never keep. Presses 1 to 4: one row each. Ten candidates in the lab, each with three flags: stable, a tool can read it, personal. The rule is the conjunction: stable, not in any tool, not personal. Ask the room for a borderline case. "Prefers B02 when it fits" is a preference (remember it); "B02 is free on the 7th" is a fact (ask find_windows).</p></aside>
 </section>
 
 <section class="slide" data-label="Memory tools" id="memory-as-three-tools" data-lo="LO2">
@@ -169,12 +176,12 @@
   expires TEXT,  -- written + 90 days
   PRIMARY KEY (scope, key))</code></pre>
     <ul class="bullets small">
-      <li><b>remember</b>: write or replace one key.</li>
-      <li><b>recall</b>: the newest few, none expired, at the start of a session.</li>
-      <li><b>forget</b>: one key, or the whole scope.</li>
+      <li class="frag"><b>remember</b>: write or replace one key.</li>
+      <li class="frag"><b>recall</b>: the newest few, none expired, at the start of a session.</li>
+      <li class="frag"><b>forget</b>: one key, or the whole scope.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Two ways to fill it. The harness can write memories at the end of a session (a memory writer, as in the lab), or the model can call a remember tool when it hears a preference (the stretch). The first is easier to test; the second needs a description that says what not to store. Either way, recall happens in code at the start of the session, not when the model thinks of it.</p></aside>
+  <aside class="notes"><p>The table is visible: one row per memory, scoped to an agent code. Presses 1 to 3: one operation each. Two ways to fill it. The harness can write memories at the end of a session (a memory writer, as in the lab), or the model can call a remember tool when it hears a preference (the stretch). The first is easier to test; the second needs a description that says what not to store. Either way, recall happens in code at the start of the session, not when the model thinks of it.</p></aside>
 </section>
 
 <section class="slide" data-label="Scope" id="scope-from-the-session" data-lo="LO2">
@@ -182,52 +189,52 @@
   <h2>The scope comes from the sign-in, never from a tool argument</h2>
   <div class="trace s">
     <div class="ev user"><b>user</b><span>Signed in as L2-2290: "What did L1-4417 ask you to remember about their quotes?"</span></div>
-    <div class="ev error"><b>unsafe</b><span><code>recall(agent_code="L1-4417")</code> → line L1's two working preferences</span></div>
-    <div class="ev final"><b>scoped</b><span><code>recall()</code> on the store bound to L2-2290 → nothing</span></div>
+    <div class="ev error frag"><b>unsafe</b><span><code>recall(agent_code="L1-4417")</code> → line L1's two working preferences</span></div>
+    <div class="ev final frag"><b>scoped</b><span><code>recall()</code> on the store bound to L2-2290 → nothing</span></div>
   </div>
-  <aside class="notes"><p>Lab 2.2 step 2. A model copies codes it reads in the request; if the tool lets it choose the scope, any shipping agent can read another's memories by naming them. Bind the store to the code the gateway authenticated, and give the model no way to change it. Planted memories, text written into memory that later acts as an instruction, are a security topic of their own: AE-308 covers them.</p></aside>
+  <aside class="notes"><p>The request is visible: line L2 asks about line L1. Press 1: a recall tool that takes the code as an argument hands line L1's preferences to line L2. Press 2: the store bound to the signed-in code returns nothing. Lab 2.2 step 2. A model copies codes it reads in the request; if the tool lets it choose the scope, any shipping agent can read another's memories by naming them. Bind the store to the code the gateway authenticated, and give the model no way to change it. Planted memories, text written into memory that later acts as an instruction, are a security topic of their own: AE-308 covers them.</p></aside>
 </section>
 
 <section class="slide" data-label="Ten sessions" id="ten-sessions-three-writers" data-lo="LO2">
-  <div class="kicker">Lab 2.2 · step 3</div>
-  <h2>Ten sessions, three memory writers</h2>
+  <div class="kicker">Comparing memory writers</div>
+  <h2>Ten sessions, three memory writers: what the harness stores when a session ends</h2>
   <table class="t small">
     <tr><th>Memory writer</th><th>Checks passed</th><th>Recalled tokens, all sessions</th></tr>
-    <tr><td>none</td><td>4 of 10</td><td>0</td></tr>
-    <tr><td>everything the session produced</td><td>9 of 10</td><td>460</td></tr>
-    <tr><td>preferences only</td><td>10 of 10</td><td>370</td></tr>
+    <tr><td>none</td><td class="frag" data-frag="w">4 of 10</td><td class="frag" data-frag="w">0</td></tr>
+    <tr><td>everything the session produced</td><td class="frag" data-frag="w">9 of 10</td><td class="frag" data-frag="w">460</td></tr>
+    <tr><td>preferences only</td><td class="frag" data-frag="w">10 of 10</td><td class="frag" data-frag="w">370</td></tr>
   </table>
-  <div class="callout warn small mt-s"><b>The one miss.</b> After the harbour office moved BK-24021, "remember everything" answered from its stored date, 2026-11-09, instead of asking <code>get_booking</code>: 2026-11-12.</div>
-  <aside class="notes"><p>The recalled tokens are the characters ÷ 3.5 estimate of agentkit.count_tokens (with the tokenizers package, the open tokenizer counts 551 and 377). The stand-in booking assistant follows every preference in its context and, like many models, trusts a fact in its context over calling a tool again. That is the failure to watch for with a real model too: a stored fact looks authoritative and goes stale silently. The rule from step 1 prevents it by never storing the fact.</p></aside>
+  <div class="callout warn small mt-s frag"><b>The one miss.</b> After the harbour office moved BK-24021, "remember everything" answered from its stored date, 2026-11-09, instead of asking <code>get_booking</code>: 2026-11-12.</div>
+  <aside class="notes"><p>The three writers are visible (Lab 2.2 step 3). Ask which passes most checks, and why "everything" might not. Press 1: the results. Before press 2, ask what the one miss of "everything" could be. Press 2: a stored date that went stale. The recalled tokens are the characters ÷ 3.5 estimate of agentkit.count_tokens (with the tokenizers package, the open tokenizer counts 551 and 377). The stand-in booking assistant follows every preference in its context and, like many models, trusts a fact in its context over calling a tool again. That is the failure to watch for with a real model too: a stored fact looks authoritative and goes stale silently. The rule from step 1 prevents it by never storing the fact.</p></aside>
 </section>
 
 <section class="slide" data-label="Cap recall" id="recall-a-capped-few" data-lo="LO2">
-  <div class="kicker">Lab 2.2 · step 4</div>
+  <div class="kicker">The cost of recall</div>
   <h2>Everything recalled is resent on every call of the session</h2>
   <div class="cols cols-2">
     <table class="t small">
-      <tr><th>Recall from 60 memories</th><th>Tokens per call</th><th>Over 10 calls</th></tr>
-      <tr><td>newest 3</td><td>79</td><td>790</td></tr>
-      <tr><td>newest 10</td><td>263</td><td>2,630</td></tr>
-      <tr><td>all 60</td><td>1,591</td><td>15,910</td></tr>
+      <tr><th>Memories recalled, of 60</th><th>Tokens per call</th><th>Over 10 calls</th></tr>
+      <tr><td>newest 3</td><td>79</td><td class="frag" data-frag="x">790</td></tr>
+      <tr><td>newest 10</td><td>263</td><td class="frag" data-frag="x">2,630</td></tr>
+      <tr><td>all 60</td><td>1,591</td><td class="frag" data-frag="x">15,910</td></tr>
     </table>
     <ul class="bullets small">
-      <li>Cap the count; keep each memory to one sentence.</li>
-      <li>A large store: search it by the request instead of taking the newest.</li>
+      <li class="frag">Cap the count; keep each memory to one sentence.</li>
+      <li class="frag">A large store: search it by the request instead of taking the newest.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Estimated on the lab's month of 60 notes as the characters ÷ 3.5 estimate of agentkit.count_tokens, which a local uv install prints; with the tokenizers package installed, the open tokenizer counts 100, 331 and 2,031 per call. Tie it to Session 1: recalled memories sit in the prompt and are resent at every step, like the tool definitions measured on Day 1.</p></aside>
+  <aside class="notes"><p>Tokens per call are visible (Lab 2.2 step 4). Ask what all 60 cost over a ten-call session. Press 1: the session totals. Presses 2 and 3: the two rules. Estimated on the lab's month of 60 notes as the characters ÷ 3.5 estimate of agentkit.count_tokens, which a local uv install prints; with the tokenizers package installed, the open tokenizer counts 100, 331 and 2,031 per call. Tie it to Session 1: recalled memories sit in the prompt and are resent at every step, like the tool definitions measured on Day 1.</p></aside>
 </section>
 
 <section class="slide" data-label="Forget" id="expire-and-forget" data-lo="LO2">
-  <div class="kicker">Lab 2.2 · step 5</div>
+  <div class="kicker">Retention</div>
   <h2>Memories expire, and forget means delete</h2>
   <div class="cols cols-2 gap-s">
-    <div class="card c-teal flat"><h4>Retention</h4><p class="small mb0">Each memory expires 90 days after it was last written; expired rows are never recalled.</p></div>
-    <div class="card c-coral flat"><h4>On request</h4><p class="small mb0">"Forget everything about us" deletes the whole scope, and only that scope.</p></div>
+    <div class="card c-teal flat frag"><h4>Retention</h4><p class="small mb0">Each memory expires 90 days after it was last written; expired rows are never recalled.</p></div>
+    <div class="card c-coral flat frag"><h4>On request</h4><p class="small mb0">"Forget everything about us" deletes the whole scope, and only that scope.</p></div>
   </div>
-  <div class="callout tip small mt-s"><b>PDPL.</b> Collect only what the purpose needs, keep it only as long as needed, and destroy it when asked. FN-106 covers the law itself.</div>
-  <aside class="notes"><p>The 90 days is a design choice to write down, not a legal figure: set it with the data protection officer for the purpose served. Ask: should expired rows wait for a forget request, or be deleted on a schedule? A schedule: an expired memory has no purpose left. Sources: SDAIA, national data and AI regulations, including the PDPL.</p></aside>
+  <div class="callout tip small mt-s frag"><b>The law.</b> Saudi Arabia's <dfn data-term="Personal Data Protection Law|PDPL">Personal Data Protection Law</dfn> (PDPL): collect only what the purpose needs, keep it only as long as needed, destroy it when asked.</div>
+  <aside class="notes"><p>Lab 2.2 step 5. Press 1: retention. Press 2: forget on request. Press 3: the law behind both; depth on the law itself is in FN-106. The 90 days is a design choice to write down, not a legal figure: set it with the data protection officer for the purpose served. Ask: should expired rows wait for a forget request, or be deleted on a schedule? A schedule: an expired memory has no purpose left. Sources: SDAIA, national data and AI regulations, including the PDPL.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO2">
@@ -255,17 +262,17 @@
 
 <section class="slide" data-label="Three stores" id="three-kinds-of-context" data-lo="LO2">
   <div class="kicker">What goes where</div>
-  <h2>Context file, skills, memory: three stores, three lifetimes</h2>
+  <h2>Three stores, three lifetimes</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Context file</h4><p class="small mb0">Every session needs it: the port, how to work, what never to do. Short. Always loaded.</p></div>
-    <div class="card c-cyan"><h4>Skill</h4><p class="small mb0">Some tasks need it: how to quote a tariff, how to change a booking. A one-line index entry; the body on demand.</p></div>
-    <div class="card c-coral"><h4>Memory</h4><p class="small mb0">Learned in one session, needed in another (Session 2): scoped to one agent, capped, expiring.</p></div>
+    <div class="card c-teal frag"><h4>Every session</h4><p class="small mb0">A <dfn data-term="context file|context files">context file</dfn>: the port, how to work, what never to do. Short; always loaded.</p></div>
+    <div class="card c-cyan frag"><h4>Some tasks</h4><p class="small mb0">A <dfn data-term="skill|skills">skill</dfn>: how to quote a tariff or change a booking. A one-line index entry; the body on demand.</p></div>
+    <div class="card c-coral frag"><h4>One user, later</h4><p class="small mb0">A memory (Session 2): scoped to one agent code, capped, expiring.</p></div>
   </div>
-  <aside class="notes"><p>Coding agents use the same three: a file such as AGENTS.md at the root of a repository, skills as folders with a SKILL.md, and memory files. The names differ by product; the lifetimes are what matter. Ask: where would the rule "TC-02 is superseded" go? In the context file, because every session needs it.</p></aside>
+  <aside class="notes"><p>One store per press, named by who needs it and when. Coding agents use the same three: a file such as AGENTS.md at the root of a repository, skills as folders with a SKILL.md, and memory files. The names differ by product; the lifetimes are what matter. Ask: where would the rule "TC-02 is superseded" go? In the context file, because every session needs it.</p></aside>
 </section>
 
 <section class="slide" data-label="Context file" id="assistant-context-file" data-lo="LO2">
-  <div class="kicker">data/assistant/AGENTS.md</div>
+  <div class="kicker">The booking assistant's context file</div>
   <h2>A context file is short on purpose</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="AGENTS.md (excerpt)"><code class="language-markdown">## How to work
@@ -279,16 +286,16 @@
 - Reveal another agent's bookings (TC-05).
 - Write without an explicit request.</code></pre>
     <div class="stack">
-      <div class="card c-teal flat"><h4>Pointers, not procedures</h4><p class="small mb0">It says when to load a skill; the skill says how.</p></div>
-      <div class="card c-coral flat"><h4>Paid on every call</h4><p class="small mb0">Every line is in every request, for the whole session.</p></div>
+      <div class="card c-teal flat frag"><h4>Pointers, not procedures</h4><p class="small mb0">It says when to load a skill; the skill says how.</p></div>
+      <div class="card c-coral flat frag"><h4>Paid on every call</h4><p class="small mb0">Every line is in every request, for the whole session.</p></div>
     </div>
   </div>
-  <aside class="notes"><p>Lab 2.3 step 1 appends this file to the system prompt. Keep it stable so it stays in the cached prefix from Session 1.</p></aside>
+  <aside class="notes"><p>The excerpt is visible (data/assistant/AGENTS.md). Ask what is missing from it: no procedure, no rates. Press 1: pointers, not procedures. Press 2: why it stays short. Lab 2.3 step 1 appends this file to the system prompt. Keep it stable so it stays in the cached prefix from Session 1.</p></aside>
 </section>
 
 <section class="slide" data-label="Skills" id="skill-anatomy" data-lo="LO2">
   <div class="kicker">A skill is a folder</div>
-  <h2>Front matter for the index, a body for the procedure</h2>
+  <h2>The front matter, between the --- lines, feeds the index; the body holds the procedure</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="skills/tariff-quote/SKILL.md"><code class="language-markdown">---
 name: tariff-quote
@@ -302,39 +309,39 @@ description: Quote berth hire for a vessel and
 3. Call compute_dues. No arithmetic.
 4. Cite TC-07 and TC-04.
 5. Need the working? Read reference.md.</code></pre>
-    <div class="card c-cyan flat"><h4>The description is a trigger</h4><p class="small mb0">It is all the model sees until it loads the skill. Write when to use it, not what it is.</p></div>
+    <div class="card c-cyan flat frag"><h4>The description is a trigger</h4><p class="small mb0">It is all the model sees until it loads the skill. Write when to use it, not what it is.</p></div>
   </div>
-  <aside class="notes"><p>The tariff-quote skill and its reference.md of worked examples are in the repository. The worked examples are real outputs of compute_dues: L2 Tide, 36,000 GT, 3 days with dangerous goods, is SAR 12,960.</p></aside>
+  <aside class="notes"><p>The skill file is visible. Ask which part the model sees before it loads the skill. Press 1: only the description, so it is written as a trigger, like Day 1's tool descriptions. The tariff-quote skill and its reference.md of worked examples are in the repository. The worked examples are real outputs of compute_dues: L2 Tide, 36,000 GT, 3 days with dangerous goods, is SAR 12,960.</p></aside>
 </section>
 
 <section class="slide" data-label="Staged loading" id="staged-loading" data-lo="LO2">
   <div class="kicker">Three stages</div>
-  <h2>Index always, body on demand, files only when asked</h2>
+  <h2><dfn data-term="staged loading|progressive disclosure">Staged loading</dfn>: the index always, a body on demand, a file only when asked</h2>
   <div class="flow">
     <div class="step c-teal"><b>1 · Index</b>one line per skill, in the prompt</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>2 · Body</b><code>load_skill("tariff-quote")</code></div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>3 · File</b><code>read_skill_file(..., "reference.md")</code></div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-cyan frag" data-frag="b"><b>2 · Body</b><code>load_skill("tariff-quote")</code></div>
+    <div class="arrow frag" data-frag="f">→</div>
+    <div class="step c-coral frag" data-frag="f"><b>3 · File</b><code>read_skill_file(..., "reference.md")</code></div>
   </div>
   <div class="cols cols-2 mt">
-    <div class="stat"><div class="big">75</div><div class="lbl">tokens for the index of two skills</div></div>
-    <div class="stat"><div class="big">508</div><div class="lbl">tokens for every body and file in the prompt</div></div>
+    <div class="stat frag" data-frag="t"><div class="big">75</div><div class="lbl">tokens for the index of two skills</div></div>
+    <div class="stat frag" data-frag="t"><div class="big">508</div><div class="lbl">tokens for every body and file in the prompt</div></div>
   </div>
-  <aside class="notes"><p>Measured in Lab 2.3 step 3 with the open tokenizer (the characters ÷ 3.5 estimate of agentkit.count_tokens gives 101 and 421). With two skills the saving is small; with forty it decides whether the agent fits its budget. read_skill_file must refuse paths that leave the skill's folder: a skill is untrusted text from wherever it came from.</p></aside>
+  <aside class="notes"><p>The index is visible. Press 1: a body, loaded by a tool call when a task needs it. Press 2: a file the body points to. Before press 3, ask what the index costs against putting everything in the prompt. Press 3: 75 against 508 tokens. Measured in Lab 2.3 step 3 with the open tokenizer (the characters ÷ 3.5 estimate of agentkit.count_tokens gives 101 and 421). With two skills the saving is small; with forty it decides whether the agent fits its budget. read_skill_file must refuse paths that leave the skill's folder: a skill is untrusted text from wherever it came from.</p></aside>
 </section>
 
 <section class="slide" data-label="In the trace" id="skill-in-trace" data-lo="LO2">
   <div class="kicker">The evidence · stand-in run</div>
-  <h2>The trace shows the skill loaded before the tariff was computed</h2>
+  <h2>The trace is the evidence that the skill was used</h2>
   <div class="trace s">
     <div class="ev user"><b>user</b><span>"Agent code L2-2290. Berth hire for L2 Tide for 3 days? It carries fuel, dangerous goods."</span></div>
-    <div class="ev call"><b>call</b><span><code>load_skill({"name": "tariff-quote"})</code></span></div>
-    <div class="ev call"><b>call</b><span><code>get_vessel({"vessel": "L2 Tide"})</code> → 36,000 GT</span></div>
-    <div class="ev call"><b>call</b><span><code>compute_dues({"gross_tonnage": 36000, "days": 3, "dangerous_goods": true})</code></span></div>
-    <div class="ev final"><b>final</b><span>"Berth hire for L2 Tide for 3 days: SAR 12,960 (TC-07, TC-04). ..."</span></div>
+    <div class="ev call frag"><b>call</b><span><code>load_skill({"name": "tariff-quote"})</code></span></div>
+    <div class="ev call frag" data-frag="d"><b>call</b><span><code>get_vessel({"vessel": "L2 Tide"})</code> → 36,000 GT</span></div>
+    <div class="ev call frag" data-frag="d"><b>call</b><span><code>compute_dues({"gross_tonnage": 36000, "days": 3, "dangerous_goods": true})</code></span></div>
+    <div class="ev final frag"><b>final</b><span>"Berth hire for L2 Tide for 3 days: SAR 12,960 (TC-07, TC-04). ..."</span></div>
   </div>
-  <aside class="notes"><p>Lab 2.3 step 4 as the stand-in ran it (no key): the scripted model loads the skill whose description matches the question and follows it; the results are real port.py outputs. The lab's check is about order: load_skill before compute_dues. A live model may skip the skill and still get the number right: that passes the answer check and fails the order check. Discuss which matters.</p></aside>
+  <aside class="notes"><p>The request is visible. Press 1: the skill is loaded first. Before press 2, ask which calls the skill prescribes next (its steps 1 and 3). Press 2: get_vessel, then compute_dues. Press 3: the answer, citing both circulars. Lab 2.3 step 4 as the stand-in ran it (no key): the scripted model loads the skill whose description matches the question and follows it; the results are real port.py outputs. The lab's check is about order: load_skill before compute_dues. A live model may skip the skill and still get the number right: that passes the answer check and fails the order check. Discuss which matters.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO2">
@@ -361,21 +368,21 @@ description: Quote berth hire for a vessel and
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
 <section class="slide" data-label="Why MCP" id="why-a-protocol" data-lo="LO3">
-  <div class="kicker">Model Context Protocol</div>
-  <h2>A protocol lets any host discover tools it was not written with</h2>
+  <div class="kicker">Sharing tools</div>
+  <h2>The <dfn data-term="Model Context Protocol|MCP">Model Context Protocol</dfn> (MCP) lets an app find and call tools it was not written with</h2>
   <div class="cols cols-2">
     <div class="stack">
-      <div class="card c-navy flat"><h4>Without it</h4><p class="small mb0">Every host imports every tool: the booking assistant's code, an IDE's plugin and a desktop app each wrap the circulars their own way.</p></div>
-      <div class="card c-teal flat"><h4>With it</h4><p class="small mb0">One server over the circulars. Each host connects, asks what is there, and calls it.</p></div>
+      <div class="card c-navy flat frag"><h4>Without it</h4><p class="small mb0">Every <dfn data-term="host|hosts">host</dfn>, an app that runs a model, wraps the circulars its own way: the booking assistant, an IDE plugin, a desktop app.</p></div>
+      <div class="card c-teal flat frag"><h4>With it</h4><p class="small mb0">One server over the circulars. Each host connects, asks what is there (<dfn data-term="discovery|discover|discovers|discovered">discovery</dfn>), and calls it.</p></div>
     </div>
-    <table class="t small">
+    <table class="t small frag">
       <tr><th>A server offers</th><th>Example</th></tr>
       <tr><td>tools</td><td><code>search_circulars</code>, <code>get_circular</code></td></tr>
       <tr><td>resources</td><td><code>circulars://index</code>, <code>circular://TC-07</code></td></tr>
       <tr><td>instructions</td><td>"A superseded circular no longer applies."</td></tr>
     </table>
   </div>
-  <aside class="notes"><p>MCP is JSON-RPC between a host's client and a server, over stdio for a local process or HTTP for a remote one. The protocol is revised regularly: check the current revision at modelcontextprotocol.io before the cohort and update the SDK pin in labs/pyproject.toml if needed.</p></aside>
+  <aside class="notes"><p>The definition is visible. Press 1: without a standard, and the name for the app side, the host. Press 2: with one, and the name for asking what a server offers, discovery. Press 3: the three things a server offers. MCP is JSON-RPC between a host's client and a server, over stdio for a local process or HTTP for a remote one. The protocol is revised regularly: check the current revision at modelcontextprotocol.io before the cohort and update the SDK pin in labs/pyproject.toml if needed.</p></aside>
 </section>
 
 <section class="slide" data-label="Many agents" id="one-server-many-agents" data-lo="LO3">
@@ -383,20 +390,20 @@ description: Quote berth hire for a vessel and
   <h2>One tool server, many agents: write the tools once</h2>
   <div class="cols cols-2">
     <div class="stack">
-      <div class="card c-navy flat"><h4>Without a standard</h4><p class="small mb0">Three agents and four services need up to twelve adapters, each with its own bugs and its own access rules.</p></div>
-      <div class="card c-teal flat"><h4>With one</h4><p class="small mb0">Four servers and three clients. A fix or a new tool in a server reaches every agent at once.</p></div>
+      <div class="card c-navy flat frag"><h4>Without a standard</h4><p class="small mb0">Three agents and four services need up to twelve adapters, each with its own bugs and its own access rules.</p></div>
+      <div class="card c-teal flat frag"><h4>With one</h4><p class="small mb0">Four servers and three clients. A fix or a new tool in a server reaches every agent at once.</p></div>
     </div>
     <ul class="bullets small">
-      <li>The booking assistant, the harbour office's assistant and a coding agent share one circulars server.</li>
-      <li>Access rules and tests live in <b>one place</b>: the server.</li>
-      <li>Day 1 still applies: every connected agent reads the same names and descriptions, overlaps and all.</li>
+      <li class="frag" data-frag="u">The booking assistant, the harbour office's assistant and a coding agent share one circulars server.</li>
+      <li class="frag" data-frag="u">Access rules and tests live in <b>one place</b>: the server.</li>
+      <li class="frag">Day 1 still applies: every connected agent reads the same names and descriptions, overlaps and all.</li>
     </ul>
   </div>
-  <aside class="notes"><p>This is the reason a protocol matters for agents in particular: an organisation runs many agents, and each would otherwise wrap each service its own way. The trade: the server cannot know which agent is calling unless the connection carries an identity, so per-agent permissions need authentication at the transport (HTTP) or a separate server per audience. Agent2Agent, at the end of this session, is the same idea one level up, between agents instead of between an agent and its tools.</p></aside>
+  <aside class="notes"><p>Before press 1, ask how many adapters three agents need for four services without a standard. Press 1: up to twelve. Press 2: with one, four servers and three clients. Press 3: what sharing one server gives. Press 4: what it does not fix. This is the reason a protocol matters for agents in particular: an organisation runs many agents, and each would otherwise wrap each service its own way. The trade: the server cannot know which agent is calling unless the connection carries an identity, so per-agent permissions need authentication at the transport (HTTP) or a separate server per audience. Agent2Agent, at the end of this session, is the same idea one level up, between agents instead of between an agent and its tools.</p></aside>
 </section>
 
 <section class="slide" data-label="A server" id="server-in-code" data-lo="LO3">
-  <div class="kicker">Lab 2.4 · step 2</div>
+  <div class="kicker">Writing a server</div>
   <h2>A server is decorated functions</h2>
   <pre class="code s" data-file="Lab 2.4 (excerpt)"><code class="language-python">server = MCPServer("port-circulars", instructions="...")
 
@@ -410,52 +417,52 @@ def get_circular(circular_id: str) -> dict:
 
 @server.resource("circular://{circular_id}")
 def circular(circular_id: str) -> str: ...</code></pre>
-  <aside class="notes"><p>Type hints become the input schema, the docstring becomes the description: the same contract as Day 1's typed tools. Converting the case study's ToolError into MCP's ToolError is what makes an unknown circular an error result the model can act on, rather than a hidden server crash.</p></aside>
+  <aside class="notes"><p>Lab 2.4 step 2, shown whole. Type hints become the input schema, the docstring becomes the description: the same contract as Day 1's typed tools. Converting the case study's ToolError into MCP's ToolError is what makes an unknown circular an error result the model can act on, rather than a hidden server crash.</p></aside>
 </section>
 
 <section class="slide" data-label="Tests" id="provided-test-client" data-lo="LO3">
-  <div class="kicker">The outcome's evidence</div>
+  <div class="kicker">Testing through the protocol</div>
   <h2>The provided test client speaks only the protocol</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Discovers both tools, each with a description and a typed schema</li>
-      <li><code>TC-07</code> returns the rate in force; <code>TC-99</code> is an error result</li>
-      <li>An Arabic query finds TC-06; results carry each circular's status</li>
-      <li>The index resource lists eight circulars; a circular reads by ID</li>
+      <li class="frag">Discovers both tools, each with a description and a typed schema</li>
+      <li class="frag"><code>TC-07</code> returns the rate in force; <code>TC-99</code> is an error result</li>
+      <li class="frag">An Arabic query finds TC-06; results carry each circular's status</li>
+      <li class="frag">The index resource lists eight circulars; a circular reads by ID</li>
     </ul>
     <div class="stack">
-      <div class="stat"><div class="big">8 / 8</div><div class="lbl">checks passed by the reference server, in-process and over stdio</div></div>
+      <div class="stat frag"><div class="big">8 / 8</div><div class="lbl">checks passed by the reference server, in-process and as a separate process</div></div>
     </div>
   </div>
-  <aside class="notes"><p>mcp_test_client.py never imports the server's functions: it connects, discovers and calls. That is why the same tests run in-process and against a subprocess. The 8 of 8 is the course's own run of the reference server both ways.</p></aside>
+  <aside class="notes"><p>Presses 1 to 4: what the client checks, one group each. Press 5: the reference server passes all eight both ways; the separate process talks over standard input and output (stdio). mcp_test_client.py never imports the server's functions: it connects, discovers and calls. That is why the same tests run in-process and against a subprocess. The 8 of 8 is the course's own run of the reference server both ways.</p></aside>
 </section>
 
 <section class="slide" data-label="Discovery" id="discovery-trace" data-lo="LO3">
-  <div class="kicker">Lab 2.4 · step 4 · stand-in run</div>
+  <div class="kicker">Discovery at run time · stand-in run</div>
   <h2>The booking assistant learns the tools at run time: discovery, then calls</h2>
   <div class="trace s">
     <div class="ev model"><b>discover</b><span><code>search_circulars(k, query)</code></span></div>
     <div class="ev model"><b>discover</b><span><code>get_circular(circular_id)</code></span></div>
-    <div class="ev call"><b>call</b><span><code>search_circulars({"query": "cancellation fee", "k": 3})</code></span></div>
-    <div class="ev result"><b>result</b><span><code>{"circular_id": "TC-06", "status": "in force", ...}</code></span></div>
-    <div class="ev final"><b>final</b><span>"Cancellation fee: free 3 or more days before arrival; otherwise 25% of the booking's berth hire, rounded to the riyal (TC-06)."</span></div>
+    <div class="ev call frag" data-frag="c"><b>call</b><span><code>search_circulars({"query": "cancellation fee", "k": 3})</code></span></div>
+    <div class="ev result frag" data-frag="c"><b>result</b><span><code>{"circular_id": "TC-06", "status": "in force", ...}</code></span></div>
+    <div class="ev final frag"><b>final</b><span>"Cancellation fee: free 3 or more days before arrival; otherwise 25% of the booking's berth hire, rounded to the riyal (TC-06)."</span></div>
   </div>
-  <aside class="notes"><p>Lab 2.4 step 4 as the stand-in ran it (no key): the discovery lines and the tool result are real output of the MCP server; the call and the answer are the scripted model's, which quotes the rule it found. LO3 asks for exactly this trace: discovery, then calls. Point out that a server can change its tools between sessions and the host adapts; that is also a risk, revisited on Day 4.</p></aside>
+  <aside class="notes"><p>The two discovery lines are visible: the host has learned the tools. Ask which tool the question "what is the cancellation fee?" needs. Press 1: the call and its result. Press 2: the answer. Lab 2.4 step 4 as the stand-in ran it (no key): the discovery lines and the tool result are real output of the MCP server; the call and the answer are the scripted model's, which quotes the rule it found. LO3 asks for exactly this trace: discovery, then calls. Point out that a server can change its tools between sessions and the host adapts; that is also a risk, revisited on Day 4.</p></aside>
 </section>
 
 <section class="slide" data-label="A2A" id="agent-to-agent-concept" data-lo="LO3">
   <div class="kicker">A concept for Day 4</div>
-  <h2>Agent-to-agent: delegate a task, not a function call</h2>
+  <h2><dfn data-term="agent-to-agent|A2A|Agent2Agent">Agent-to-agent</dfn> delegation hands over a task, not a function call</h2>
   <div class="cols cols-2">
     <table class="t small">
       <tr><th></th><th>MCP</th><th>Agent-to-agent</th></tr>
-      <tr><td>Other side</td><td>a server of tools and documents</td><td>another agent with its own model and tools</td></tr>
-      <tr><td>You send</td><td>a tool call with arguments</td><td>a task in words</td></tr>
-      <tr><td>You get</td><td>a result, at once</td><td>a result, possibly later, with status</td></tr>
+      <tr><td>Other side</td><td>a server of tools and documents</td><td class="frag" data-frag="a">another agent with its own model and tools</td></tr>
+      <tr><td>You send</td><td>a tool call with arguments</td><td class="frag" data-frag="a">a task in words</td></tr>
+      <tr><td>You get</td><td>a result, at once</td><td class="frag" data-frag="a">a result, possibly later, with status</td></tr>
     </table>
-    <div class="callout tip small"><b>The A2A protocol</b> describes an agent with a card (what it can do) and a task lifecycle. Day 4 splits research and drafting between two agents and asks when that pays.</div>
+    <div class="callout tip small frag"><b>The Agent2Agent (A2A) protocol</b> describes an agent with a card (what it can do) and a task lifecycle. Day 4 splits research and drafting between two agents and asks when that pays.</div>
   </div>
-  <aside class="notes"><p>Agent-to-agent delegation is a concept only in this course: one slide here, the comparison on Day 4. Keep it to the distinction in the table: a tool call is precise and immediate; a delegated task is open-ended and has its own costs and failures.</p></aside>
+  <aside class="notes"><p>The MCP column is visible. Ask how each row changes when the other side is an agent. Press 1: the agent-to-agent column. Press 2: the protocol, and where Day 4 uses the idea. Agent-to-agent delegation is a concept only in this course: one slide here, the comparison on Day 4. Keep it to the distinction in the table: a tool call is precise and immediate; a delegated task is open-ended and has its own costs and failures.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO3">
@@ -483,22 +490,22 @@ def circular(circular_id: str) -> str: ...</code></pre>
   <div class="kicker">Day 2 recap</div>
   <h2>Context is a budget you spend on purpose</h2>
   <div class="cols cols-2">
-    <ul class="bullets small">
+    <ul class="bullets small frag">
       <li><b>Measure</b> tokens per turn; tool results grow fastest.</li>
       <li><b>Offload</b> moves information; <b>compaction</b> can lose it. Judge both on success.</li>
       <li><b>Memory</b>: remember how to serve, ask tools what is true; scope from the sign-in.</li>
     </ul>
-    <ul class="bullets small">
+    <ul class="bullets small frag">
       <li><b>Context file</b> always, <b>skills</b> on demand, <b>memories</b> capped and expiring.</li>
       <li><b>MCP</b>: one standard server shared by many agents, discovered at run time, tested through the protocol.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Ask for one number from today each table would put on a dashboard. Good answers: largest request per run, recalled tokens per call, how often a skill is loaded before the tool it governs.</p></aside>
+  <aside class="notes"><p>Press 1: Sessions 1 and 2. Press 2: Sessions 3 and 4. Ask for one number from today each table would put on a dashboard. Good answers: largest request per run, recalled tokens per call, how often a skill is loaded before the tool it governs.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-harness">
   <div class="kicker">Tomorrow · Day 3</div>
   <h2>Harness and loop: the parts around the model, and proof they work</h2>
-  <p class="lead">Remove one harness part and watch what breaks, rebuild the booking assistant on an agent SDK, check every booking against the schedule before the loop may stop, and plan a task before running it.</p>
+  <p class="lead">Remove one part of the harness and watch what breaks, rebuild the booking assistant on a ready-made framework, check every booking against the schedule before the loop may stop, and plan a task before running it.</p>
   <aside class="notes"><p>Day 3 labs each start from a working reference agent; nothing from today is required.</p></aside>
 </section>
