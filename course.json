@@ -970,6 +970,7 @@
     "trace|tracing|traced",
     "agent",
     "workflow",
-    "completion criteria|completion criterion"
+    "completion criteria|completion criterion",
+    "step budget"
   ]
 }

@@ -139,8 +139,8 @@ K.check(fixed > predicted_a and shorter > predicted_a, "both changes help")
 # its output is short. So input tokens grow with every step, and the input of a whole run grows roughly with the
 # **square** of its length.
 #
-# Prices below are **example prices** for a mid-sized hosted model, in SAR per million tokens. AE-203 showed how to read
-# a provider's real price page; AE-312 goes deeper into cost and capacity.
+# Prices below are **example prices** for a mid-sized hosted model, in SAR per million tokens. A provider's own price page
+# gives the real ones; AE-312 goes deeper into cost and capacity.
 #
 # ✏️ **Exercise** · Write `run_cost(run)`: SAR for all the calls of one run. Then print, for each design, the mean
 # input and output tokens per run, the mean SAR per run, and the SAR spent on runs that failed.

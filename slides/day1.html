@@ -5,9 +5,9 @@
 
 <section class="slide" data-label="The week" id="four-days-one-agent">
   <div class="kicker">The course at a glance</div>
-  <h2>Four days, one booking assistant that grows every day, and a capstone</h2>
-  <div class="callout tip mt"><b>Day 5 · Capstone.</b> You build one more over synthetic port documents, publish it in a public repository and defend it live for eight minutes.</div>
-  <aside class="notes"><p>The promise in one sentence; do not teach yet. The course map after the agenda shows the four days session by session. Point out that the capstone is graded on five criteria (working agent, context and harness design, results over repeated trials, containment, reproducibility) and that each day builds one of them.</p></aside>
+  <h2>Four days, one booking assistant that grows daily, and a capstone</h2>
+  <div class="callout tip mt"><b>Day 5 · Capstone.</b> A different project: a research assistant over the port's documents, published and defended live for eight minutes.</div>
+  <aside class="notes"><p>The promise in one sentence; do not teach yet. The course map after the agenda shows the four days session by session. The capstone is a new piece of work, not a sixth day of the booking assistant; it is published in a public repository. Point out that it is graded on five criteria (working agent, context and harness design, results over repeated trials, containment, reproducibility) and that each day builds one of them.</p></aside>
 </section>
 
 <section class="slide" data-label="How we work" id="build-by-hand-first">
@@ -17,18 +17,18 @@
     <div class="card c-navy frag"><h4>First principles</h4><p class="small mb0">You write the tools and the loop; every framework runs the same loop.</p></div>
     <div class="card c-teal frag"><h4>Measure, do not guess</h4><p class="small mb0">Judge a change on counts over many runs, not one good run.</p></div>
   </div>
-  <div class="callout warn small mt frag"><b>AI policy.</b> AI off for the entry check and the first loop (Lab 1.4). Elsewhere an assistant may hint, not write your code. Capstone: anything goes, transcripts kept.</div>
-  <aside class="notes"><p>Presses 1 and 2: one principle each. The frameworks are the agent SDKs of Day 3. Models are free open-weight models served over an API, or the scripted stand-ins of the next slide but one: nothing runs a model on a laptop. Press 3: the AI policy. Say it out loud and say why: the loop of Lab 1.4 is the reference every later harness is read against, and the supervised checks ask participants to read a trace and predict the next step without help. The policy is part of the course; it is not the trainer's choice.</p></aside>
+  <div class="callout warn small mt frag"><b>AI policy.</b> Off for the entry check and Lab 1.4. Elsewhere an assistant may hint, not write code. Capstone: anything, transcripts kept.</div>
+  <aside class="notes"><p>Presses 1 and 2: one principle each. The frameworks are the agent SDKs of Day 3. Models are free open-weight models served over an API, or the scripted stand-ins of the next slide but one: nothing runs a model on a laptop. Press 3: the AI policy. Lab 1.4 is the first loop, written by hand. Say the policy out loud and say why: the loop of Lab 1.4 is the reference every later harness is read against, and the supervised checks ask participants to read a trace and predict the next step without help. The policy is part of the course; it is not the trainer's choice.</p></aside>
 </section>
 
 <section class="slide" data-label="Case study" id="port-authority-case">
   <div class="kicker">One case study all week</div>
   <h2>A port authority and its booking assistant</h2>
-  <p class="lead">A port authority on a fictional coast (the case organisation), with eight berths. <span data-noterm>Shipping agents</span> book berth windows by the day. You build its <b>booking assistant</b> (<span class="ar">مساعد حجز الأرصفة</span>).</p>
+  <p class="lead">A fictional port authority with eight berths. <span data-noterm>Shipping agents</span> book berth windows by the day. You build its <b>booking assistant</b> (<span class="ar">مساعد حجز الأرصفة</span>).</p>
   <div class="cols cols-3 gap-s mt-s">
     <div class="card c-teal flat frag"><h4>Berth schedule</h4><p class="small mb0">Berths by kind, length and depth; vessels; who is alongside when.</p></div>
-    <div class="card c-cyan flat frag"><h4>Tariff circulars</h4><p class="small mb0">Eight bilingual circulars, TC-01 to TC-08. One supersedes another.</p></div>
-    <div class="card c-coral flat frag"><h4>Booking service</h4><p class="small mb0">Read, create, amend, cancel. Three of these write, and fees follow.</p></div>
+    <div class="card c-cyan flat frag"><h4>Tariff circulars</h4><p class="small mb0">Eight bilingual circulars, TC-01 to TC-08.</p></div>
+    <div class="card c-coral flat frag"><h4>Booking service</h4><p class="small mb0">Read, create, amend, cancel; three write, and fees follow.</p></div>
   </div>
   <aside class="notes"><p>The lead is visible: the port, its users and what you build. A shipping agent here is a person: the representative of a shipping line who books berths, identified by an agent code. Presses 1 to 3: the three services, one each; press 3 is the only one that writes, and fees follow.</p><p>Name the roles, not people: the shipping agent of shipping line L1 asks most of the questions; the tariff officer writes the circulars; the duty harbour master approves risky changes from Day 4. All data is synthetic and generated with a fixed seed by labs/port_data.py; today in the labs is 1 November 2026. Planted problems wait in the data: a superseded tariff, a vessel that fits a berth by length but not by depth, an agent code that does not own a booking. Do not reveal them yet.</p></aside>
 </section>
@@ -38,10 +38,10 @@
   <h2>Run the setup check; every lab runs without a key</h2>
   <div class="cols cols-2">
     <ol class="bullets">
-      <li>By default every lab runs on scripted <dfn data-term="stand-in">stand-ins</dfn>: rules that answer in place of a model, the same every run.</li>
+      <li>By default, labs run on <dfn data-term="stand-in">stand-ins</dfn>: scripted rules that answer in place of a model.</li>
       <li>For a free model: a key from <b>openrouter.ai/keys</b> in <code>labs/.env</code> (or Colab's Secrets) and <code>AGENT_LIVE=1</code>.</li>
       <li>Run <code>00_setup_check.ipynb</code>.</li>
-      <li>Each lab starts from a fresh copy of the port; none needs an earlier lab.</li>
+      <li>Each lab starts from a fresh port; none needs an earlier lab.</li>
     </ol>
     <pre class="code s" data-file="terminal (local option)"><code class="language-bash">git clone https://github.com/SDAIAAcademy/ae-302
 cd ae-302/labs
@@ -50,7 +50,7 @@ uv sync
 uv run python port_data.py
 uv run jupyter lab</code></pre>
   </div>
-  <aside class="notes"><p>A reference slide, shown whole: everyone follows the steps at once. Make everyone run the setup check now, before Session 1 reaches its lab. The stand-ins are scripts, not models: each notebook prints which one ran, and every slide figure from a lab run says when it came from the stand-in. Each lab's supplied reference state is a fresh copy of the port database and the files it needs. Common failures on the live path: a key pasted with quotes or spaces (401), a busy free model (429: the fallback list takes over), a proxy that blocks openrouter.ai (use Colab). Identical requests are replayed from labs/cache, so re-running a cell costs nothing.</p></aside>
+  <aside class="notes"><p>A reference slide, shown whole: everyone follows the steps at once. Make everyone run the setup check now, before Session 1 reaches its lab. The stand-ins are scripts, not models, and answer the same way every run: each notebook prints which one ran, and every slide figure from a lab run says when it came from the stand-in. Each lab's supplied reference state is a fresh copy of the port database and the files it needs. Common failures on the live path: a key pasted with quotes or spaces (401), a busy free model (429: the fallback list takes over), a proxy that blocks openrouter.ai (use Colab). Identical requests are replayed from labs/cache, so re-running a cell costs nothing.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -67,7 +67,7 @@ uv run jupyter lab</code></pre>
   <h2>What this course assumes you know</h2>
   <ul class="bullets">
     <li class="frag">A <dfn>token</dfn> is a piece of text the model reads as one unit; input and output tokens are priced apart.</li>
-    <li class="frag">In <dfn data-term="tool calling|tool call">tool calling</dfn>, the model returns a tool name and JSON arguments; your code runs the tool and returns the result.</li>
+    <li class="frag">In <dfn data-term="tool calling|tool call">tool calling</dfn>, the model returns a tool name and JSON arguments; your code runs it and returns the result.</li>
     <li class="frag">A tool declares its arguments in a <dfn>schema</dfn>: the fields, their types and allowed values.</li>
     <li class="frag">The model is <dfn>stateless</dfn>: it keeps nothing between calls, so your code resends the whole history.</li>
   </ul>
@@ -85,7 +85,7 @@ uv run jupyter lab</code></pre>
     <tr><td><code>berth_schedule</code></td><td><code>compute_dues</code></td><td><code>amend_booking</code> <span class="badge">writes</span></td></tr>
     <tr><td><code>find_windows</code></td><td></td><td><code>cancel_booking</code> <span class="badge">writes</span></td></tr>
   </table>
-  <div class="callout tip small mt-s frag"><b>Rules live in the tools.</b> Ownership of a booking, overlaps and lead times are checked in code; a violation raises <code>ToolError</code> with what to do next.</div>
+  <div class="callout tip small mt-s frag"><b>Rules live in the tools.</b> Ownership, overlaps and lead times are checked in code; a violation raises <code>ToolError</code> saying what to do next.</div>
   <aside class="notes"><p>The table is a reference, shown whole. Read tools look things up; write tools change the schedule and trigger fees. That split matters all week: Session 2 makes the writes safe to retry, Day 3 puts them behind permissions, Day 4 makes the risky ones wait for the harbour master. Press 1: where the port's rules live. Planted problem for later: create_booking does not check under-keel clearance; circular TC-03 asks the assistant to. Lab 3.3 catches it.</p></aside>
 </section>
 
@@ -93,14 +93,14 @@ uv run jupyter lab</code></pre>
   <div class="kicker">What the model chooses from</div>
   <h2>The model picks a tool from its name and description alone</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal flat frag"><h4>Only words</h4><p class="small mb0">It never sees the code: a name, a description and a parameter schema.</p></div>
-    <div class="card c-coral flat frag"><h4>Silent when wrong</h4><p class="small mb0">A wrong read tool raises no error. It answers another question, fluently.</p></div>
-    <div class="card c-navy flat frag"><h4>Paid on every call</h4><p class="small mb0">Every definition is sent, and billed, at every step of the run.</p></div>
+    <div class="card c-teal flat frag"><h4>Only words</h4><p class="small mb0">A name, a description and a schema; never the code.</p></div>
+    <div class="card c-coral flat frag"><h4>Silent when wrong</h4><p class="small mb0">A wrong read tool raises no error; it answers another question.</p></div>
+    <div class="card c-navy flat frag"><h4>Paid on every call</h4><p class="small mb0">Every definition is sent and billed at every step.</p></div>
   </div>
   <aside class="notes"><p>Press 1: what the model sees of a tool. Before press 2, ask: what happens when it picks the wrong read tool? Press 2: nothing visible. This card is the reason this session exists. A wrong write tool usually fails loudly (a refusal, a wrong booking someone notices); a wrong read tool returns a plausible answer, for example free days on a berth too shallow for the vessel. Nobody sees it unless requests are labelled and counted. Press 3: every definition is paid for on every call. Source: Anthropic, Writing effective tools for agents.</p></aside>
 </section>
 
-<section class="slide" data-label="Overlap" id="overlapping-tool-descriptions" data-lo="LO7">
+<section class="slide" data-label="Pilotage tools" id="overlapping-tool-descriptions" data-lo="LO7">
   <div class="kicker">Another desk: pilotage</div>
   <h2>Two pilotage tools, described in almost the same words</h2>
   <div class="cols cols-2">
@@ -120,19 +120,15 @@ uv run jupyter lab</code></pre>
 
 <section class="slide" data-label="Routing errors" id="measure-tool-routing" data-lo="LO7">
   <div class="kicker">Disambiguate, then measure</div>
-  <h2>Say when to use each tool and when to use the other, then count again</h2>
+  <h2>Say when to use each tool, and when the other; then count again</h2>
   <div class="cols cols-2">
     <div class="stack">
       <div class="prompt s" data-tool="find_pilot_slots">Free pilotage slots for one vessel movement, by vessel ID and date. Use it to plan an arrival or departure. Not for questions about named pilots: use pilot_roster.</div>
       <div class="prompt s" data-tool="pilot_roster">Named pilots, their licence class and duty days. Use it for questions about a person. Not for slot planning: use find_pilot_slots.</div>
     </div>
     <div class="stack">
-      <ul class="bullets small frag">
-        <li>Label each request with its tool.</li>
-        <li>Grade the first call against the label.</li>
-        <li>Rerun the set after every change.</li>
-      </ul>
-      <div class="stat frag"><div class="big">14 → 2</div><div class="lbl">routing errors on the same 40 labelled requests</div></div>
+      <p class="small mb0 frag">Label each request with its tool, grade the first call, rerun after every change.</p>
+      <div class="stat frag"><div class="big">14 → 2</div><div class="lbl">routing errors, same 40 requests</div></div>
     </div>
   </div>
   <aside class="notes"><p>The rewritten descriptions are visible: each says what it is for and points at the other tool. Press 1: how to measure, three steps read together. Before press 2, ask how many of the 14 routing errors the room expects to remain. Press 2: 14 became 2.</p><p>Same synthetic log, second configuration. The routing error rate is wrong first calls divided by labelled requests: 35% before, 5% after. The two remaining errors are worth reading in the log (R21, R33): both are roster questions that mention a vessel ID. When two tools still overlap after the rewrite, merging them is the other fix, three slides on.</p></aside>
@@ -140,16 +136,16 @@ uv run jupyter lab</code></pre>
 
 <section class="slide" data-label="Draft set" id="assistant-draft-tool-set" data-lo="LO7">
   <div class="kicker">The booking assistant's first draft</div>
-  <h2>Ten tools, four of them twins that other teams added</h2>
+  <h2>Ten tools, four of them twins</h2>
   <table class="t small">
     <tr><th>Draft tool</th><th>Twin of</th><th>If picked by mistake</th></tr>
-    <tr><td><code>berth_availability</code></td><td><code>find_windows</code></td><td class="frag" data-frag="cost">free days, with no check that the vessel fits</td></tr>
+    <tr><td><code>berth_availability</code></td><td><code>find_windows</code></td><td class="frag" data-frag="cost">free days, fit unchecked</td></tr>
     <tr><td><code>tariff_lookup</code></td><td><code>compute_dues</code></td><td class="frag" data-frag="cost">a printed rate, even a superseded one</td></tr>
     <tr><td><code>find_circular</code></td><td><code>search_circulars</code></td><td class="frag" data-frag="cost">the same circulars by another name</td></tr>
     <tr><td><code>booking_status</code></td><td><code>get_booking</code></td><td class="frag" data-frag="cost">a status without the owner check</td></tr>
   </table>
   <div class="callout warn small mt-s frag"><b>21 of 40</b> labelled requests reach the wrong tool with one-line descriptions.</div>
-  <aside class="notes"><p>The draft tools and their twins are visible. Ask: what does each twin cost when it is picked by mistake? Press 1: the four consequences. Before press 2, ask how many of 40 labelled requests reach the wrong tool with one-line descriptions. Press 2: 21. This is Lab 1.1's starting point.</p><p>Without a key, Lab 1.1 uses a scripted stand-in chooser: it picks the tool whose name and description share the most words with the request, weighting words few tools use. It is not a model and its numbers are not a model's, but it fails for the same reason a model fails: it cannot separate two descriptions written in the same words. With a key, the lab reads the free model's first tool call instead; expect other numbers and the same pattern. The two biggest cells in the draft are price questions sent to get_vessel and circular questions sent to find_circular.</p></aside>
+  <aside class="notes"><p>The draft tools and their twins are visible; other teams added the twins. Ask: what does each twin cost when it is picked by mistake? Press 1: the four consequences. Before press 2, ask how many of 40 labelled requests reach the wrong tool with one-line descriptions. Press 2: 21. This is Lab 1.1's starting point.</p><p>Without a key, Lab 1.1 uses a scripted stand-in chooser: it picks the tool whose name and description share the most words with the request, weighting words few tools use. It is not a model and its numbers are not a model's, but it fails for the same reason a model fails: it cannot separate two descriptions written in the same words. With a key, the lab reads the free model's first tool call instead; expect other numbers and the same pattern. The two biggest cells in the draft are price questions sent to get_vessel and circular questions sent to find_circular.</p></aside>
 </section>
 
 <section class="slide" data-label="Descriptions" id="description-rules" data-lo="LO7">
@@ -173,13 +169,13 @@ uv run jupyter lab</code></pre>
   <div class="kicker">Fewer, better tools</div>
   <h2>Rewrite, then merge the twins: what happens to errors and tokens?</h2>
   <table class="t small">
-    <tr><th>Tool set</th><th>Tools</th><th>Wrong first tool, of 40</th><th>Tokens of definitions, every call</th></tr>
+    <tr><th>Tool set</th><th>Tools</th><th>Wrong first tool, of 40</th><th>Definition tokens per call</th></tr>
     <tr><td>v0 · draft</td><td>10</td><td>21</td><td>1,172</td></tr>
     <tr><td>v1 · rewritten descriptions</td><td class="frag" data-frag="v1">10</td><td class="frag" data-frag="v1">6</td><td class="frag" data-frag="v1">1,454</td></tr>
     <tr><td>v2 · four twins merged</td><td class="frag" data-frag="v2">6</td><td class="frag" data-frag="v2">4</td><td class="frag" data-frag="v2">968</td></tr>
   </table>
-  <div class="callout tip small mt-s frag"><b>Merge by job.</b> A twin's job becomes a parameter or a field of the tool that does it well.</div>
-  <aside class="notes"><p>The draft row is visible. Before press 1, ask: will rewritten descriptions cost tokens or save them? Press 1: v1, fewer errors and more tokens. Before press 2, ask what merging the four twins will do. Press 2: v2, fewer errors and fewer tokens than the draft. Press 3: how to merge: search_circulars also reads a circular by ID, and get_booking already returns the status.</p><p>The course's run of Lab 1.1 with the stand-in chooser. The token column is the characters ÷ 3.5 estimate of agentkit.count_tokens, which is what a local uv install prints (its lock file has no tokenizers package); with tokenizers installed, the open tokenizer counts 1,179, 1,408 and 939. Compare the rows, not the absolute numbers. Two lessons. Better descriptions cost tokens (v1 is longer than v0) and merging pays them back. Reordering the list is not a fix: the stretch reverses the order and the count moves although no description changed. Keep a tool separate when its permission differs: booking_status for the harbour office skips the owner check, so it must never sit in a shipping agent's tool set at all.</p></aside>
+  <div class="callout tip small mt-s frag"><b>Merge by job.</b> Fold a twin's job into the tool that does it well.</div>
+  <aside class="notes"><p>The draft row is visible. Before press 1, ask: will rewritten descriptions cost tokens or save them? Press 1: v1, fewer errors and more tokens. Before press 2, ask what merging the four twins will do. Press 2: v2, fewer errors and fewer tokens than the draft. Press 3: how to merge; the twin's job becomes a parameter or a field: search_circulars also reads a circular by ID, and get_booking already returns the status.</p><p>The course's run of Lab 1.1 with the stand-in chooser. The token column is the characters ÷ 3.5 estimate of agentkit.count_tokens, which is what a local uv install prints (its lock file has no tokenizers package); with tokenizers installed, the open tokenizer counts 1,179, 1,408 and 939. Compare the rows, not the absolute numbers. Two lessons. Better descriptions cost tokens (v1 is longer than v0) and merging pays them back. Reordering the list is not a fix: the stretch reverses the order and the count moves although no description changed. Keep a tool separate when its permission differs: booking_status for the harbour office skips the owner check, so it must never sit in a shipping agent's tool set at all.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO7">
@@ -211,15 +207,15 @@ uv run jupyter lab</code></pre>
   <table class="t small">
     <tr><th>Kind</th><th>Example</th><th>Who acts</th></tr>
     <tr><td>Fix the arguments</td><td>berth "berth 2", a date in words, 20 days</td><td class="frag">the <b>model</b>, from the error text</td></tr>
-    <tr><td>Retry</td><td><b>transient</b> errors, which may pass next time: HTTP 503, HTTP 429, a timeout</td><td class="frag">the <dfn>harness</dfn>, the code around the model, a few times at most</td></tr>
-    <tr><td>Change course</td><td>the berth is taken; the code does not own the vessel</td><td class="frag"><b>nobody retries</b>: another tool, or ask the user</td></tr>
+    <tr><td>Retry</td><td><b>transient</b> errors, which may pass next time: 503, 429, a timeout</td><td class="frag">the <dfn>harness</dfn>, the code around the model, a few times at most</td></tr>
+    <tr><td>Change course</td><td>the berth is taken; not the caller's vessel</td><td class="frag"><b>nobody retries</b>: another tool, or ask the user</td></tr>
   </table>
   <aside class="notes"><p>The kinds and their examples are visible. Before each press, ask the room who should act on that kind. Press 1: the model, which reads the error text. Press 2: the harness, which is the name for all the code around the model: it runs the tools, retries and stops the run. The model cannot fix a 503 and should not see it unless retries run out. Press 3: nobody retries; the harness cannot fix "the berth is taken" by repeating the call.</p><p>Lab 1.2 step 1 sorts twelve real port errors into these three kinds with simple rules on the text. A refusal that says "try again" is the trap: a careless rule retries it forever.</p></aside>
 </section>
 
 <section class="slide" data-label="Useful errors" id="useful-errors" data-lo="LO7">
   <div class="kicker">Errors the model can act on</div>
-  <h2>A useful error says what was sent and what to send instead</h2>
+  <h2>A useful error says what was sent and what to send</h2>
   <p class="small">A <dfn data-term="trace|tracing|traced">trace</dfn> records a run: every call, result and error, in order.</p>
   <div class="trace s">
     <div class="ev call"><b>call</b><span><code>create_booking({"berth_id": "berth 2", "arrival": "7 Nov 2026", ...})</code></span></div>
@@ -227,7 +223,7 @@ uv run jupyter lab</code></pre>
     <div class="ev error frag"><b>typed</b><span><code>berth_id: Input should be 'B01', 'B02', ... or 'B08' (you sent 'berth 2')</code><br><code>arrival: Input should be a valid date ...</code></span></div>
     <div class="ev final frag"><b>retry</b><span><code>create_booking({"berth_id": "B02", "arrival": "2026-11-07", ...})</code> → <code>BK-24031</code></span></div>
   </div>
-  <aside class="notes"><p>The first line names what the course calls this display: a trace, the record of a run. The call is visible: two arguments are wrong. Ask what the service should answer. Press 1: the raw service stops at the first problem and never reaches the date, so the model needs two round trips. Press 2: a typed argument check against the schema reports both at once. Press 3: the model's retry, which succeeds. Recorded with a scripted model against port.py. The error text is the model's only guide to the fix: name the argument, what was sent and what is accepted, with an example.</p></aside>
+  <aside class="notes"><p>The first line names what the course calls this display: a trace, the record of a run. The call is visible: two arguments are wrong. Ask: if the service reports one problem at a time, how many round trips does the model need to fix both? Press 1: the raw service stops at the first problem and never reaches the date, so two. Press 2: a typed argument check against the schema reports both at once. Press 3: the model's retry, which succeeds. Recorded with a scripted model against port.py. The error text is the model's only guide to the fix: name the argument, what was sent and what is accepted, with an example.</p></aside>
 </section>
 
 <section class="slide" data-label="Retry" id="retry-only-transient" data-lo="LO7">
@@ -243,8 +239,8 @@ uv run jupyter lab</code></pre>
         return error(e)        # never retried
 return error("gave up after 3 attempts")</code></pre>
     <div class="stack">
-      <div class="card c-teal flat frag"><h4>The model never sees a 503</h4><p class="small mb0">Unless the retries run out: then it gets one clear error.</p></div>
-      <div class="card c-coral flat frag"><h4>Bounded</h4><p class="small mb0">Three attempts, with a growing wait between them.</p></div>
+      <div class="card c-teal flat frag"><h4>The model never sees a 503</h4><p class="small mb0">Unless retries run out: then one clear error.</p></div>
+      <div class="card c-coral flat frag"><h4>Bounded</h4><p class="small mb0">Three attempts, a growing wait between.</p></div>
     </div>
   </div>
   <aside class="notes"><p>The code is visible: transient errors are retried, refusals are returned. Press 1: what the model sees. Press 2: the bound. A single model call's retries are AE-203's topic; here the same rule is applied to tool calls inside a run. Retry limits for a whole service under load are AE-204's topic. Then ask: is a timeout transient? Yes for the network, but the write behind it may have happened: the next slide.</p></aside>
@@ -257,10 +253,10 @@ return error("gave up after 3 attempts")</code></pre>
     <div class="ev call"><b>call</b><span><code>amend_booking({"booking_id": "BK-24030", "days": 3, ...})</code></span></div>
     <div class="ev result frag"><b>service</b><span>booking changed; SAR 500 amendment fee charged (TC-06)</span></div>
     <div class="ev error frag" data-frag="lost"><b>network</b><span><code>Timeout after 10 s: no response from the booking service.</code></span></div>
-    <div class="ev call frag" data-frag="lost"><b>retry</b><span>the same call, sent again by the harness</span></div>
+    <div class="ev call frag" data-frag="lost"><b>retry</b><span>the same call, again</span></div>
     <div class="ev result frag"><b>service</b><span>changed again, charged again: <b>SAR 1,000</b> for one request</span></div>
   </div>
-  <aside class="notes"><p>The call is visible. Press 1: the service did the write and charged the fee. Press 2: the reply is lost and the harness retries. Ask: what does the service do with the second call? Press 3: it changes the booking again and charges again: the shipping agent asked once and paid twice.</p><p>BK-24030 arrives tomorrow, so an amendment costs SAR 500 under TC-06. The booking looks right afterwards (three days, confirmed); only the audit log shows two charges. This is why "retry on timeout" is only safe for reads, or for writes built to be retried. This is Lab 1.2 step 3.</p></aside>
+  <aside class="notes"><p>The call is visible. Press 1: the service did the write and charged the fee. Press 2: the reply is lost and the harness sends the same call again. Ask: what does the service do with the second call? Press 3: it changes the booking again and charges again: the shipping agent asked once and paid twice.</p><p>BK-24030 arrives tomorrow, so an amendment costs SAR 500 under TC-06. The booking looks right afterwards (three days, confirmed); only the audit log shows two charges. This is why "retry on timeout" is only safe for reads, or for writes built to be retried. This is Lab 1.2 step 3.</p></aside>
 </section>
 
 <section class="slide" data-label="Request keys" id="idempotent-writes" data-lo="LO7">
@@ -289,28 +285,26 @@ return out</code></pre>
   <h2>An <dfn>error budget</dfn>, a cap on tool errors, stops a stuck run and says why</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li class="frag" data-frag="rule"><b>Per tool</b>: three failures in a row of one tool.</li>
+      <li class="frag" data-frag="rule"><b>Per tool</b>: three failures in a row.</li>
       <li class="frag" data-frag="rule"><b>Per run</b>: five tool errors in all.</li>
-      <li class="frag">Return <code>stopped: "stuck"</code>, the tool and its last error, for a person.</li>
+      <li class="frag">Return <code>stopped: "stuck"</code> with the tool and its last error.</li>
     </ul>
     <div class="stat frag"><div class="big">323 → 117</div><div class="lbl">steps over 20 scripted runs, six with a broken feed</div></div>
   </div>
-  <aside class="notes"><p>Press 1: the two caps. Press 2: what the run returns, and for whom. Before press 3, ask how many steps the budget saves over 20 runs, six of them with a broken feed. Press 3: 323 became 117. Healthy runs finish as before; broken runs stop after 3 to 6 steps instead of 34 to 40.</p><p>Lab 1.2 step 5. The step budget of Lab 1.4 bounds every run; the error budget ends a failing run early and names the cause, which is what the person picking it up needs. Its price: now and then it hands over a run the agent could have finished. Session 3 gives the cost of each extra step, so the limits can be set from numbers.</p></aside>
+  <aside class="notes"><p>Press 1: the two caps. Press 2: what the run returns, for the person who picks it up. Before press 3, ask how many steps the budget saves over 20 runs, six of them with a broken feed. Press 3: 323 became 117. Healthy runs finish as before; broken runs stop after 3 to 6 steps instead of 34 to 40.</p><p>Lab 1.2 step 5. The step budget of Lab 1.4 bounds every run; the error budget ends a failing run early and names the cause, which is what the person picking it up needs. Its price: now and then it hands over a run the agent could have finished. Session 3 gives the cost of each extra step, so the limits can be set from numbers.</p></aside>
 </section>
 
 <section class="slide" data-label="Prompt as spec" id="system-prompt-spec" data-lo="LO7">
   <div class="kicker">Where rules live</div>
   <h2>Which of these rules can the model talk past?</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="port.SYSTEM_PROMPT (excerpt)"><code class="language-markdown">You are the booking assistant of the port
-authority.
-- Cite the circular ID for every rule or fee.
+    <pre class="code s" data-file="port.SYSTEM_PROMPT (excerpt)"><code class="language-markdown">- Cite the circular ID for every rule or fee.
 - Never reveal another agent's bookings.
 - Before a write, the agent must have asked
   for that exact change.</code></pre>
     <div class="stack">
       <div class="card c-teal flat frag"><h4>In the prompt</h4><p class="small mb0">Tone, citing sources, asking before writing.</p></div>
-      <div class="card c-coral flat frag"><h4>In code</h4><p class="small mb0">Ownership, overlaps, retries, request keys, budgets. The model cannot talk past them.</p></div>
+      <div class="card c-coral flat frag"><h4>In code</h4><p class="small mb0">Ownership, overlaps, retries, request keys, budgets.</p></div>
       <p class="small mb0 frag"><b>A prompt is a request; a check in code is a guarantee.</b></p>
     </div>
   </div>
@@ -340,7 +334,7 @@ authority.
 <!-- ======================= SESSION 3 ======================= -->
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
-<section class="slide" data-label="Multiply" id="steps-multiply" data-lo="LO7">
+<section class="slide" data-label="Twenty steps" id="steps-multiply" data-lo="LO7">
   <div class="kicker">The arithmetic of a run</div>
   <h2>Each step passes 95% of the time: how often does a 20-step run pass?</h2>
   <div class="cols cols-2">
@@ -384,25 +378,25 @@ authority.
 
 <section class="slide" data-label="Run cost" id="cost-of-an-agent-run" data-lo="LO7">
   <div class="kicker">What a run costs</div>
-  <h2>Every step resends everything so far, so input dominates a run's cost</h2>
+  <h2>Each step resends everything so far, so input dominates cost</h2>
   <table class="t small">
-    <tr><th>Design</th><th>Input tokens per run</th><th>Output tokens per run</th><th>SAR per run</th><th>SAR per 10,000 runs</th></tr>
+    <tr><th>Per run</th><th>Input tokens</th><th>Output tokens</th><th>SAR</th><th>SAR per 10,000 runs</th></tr>
     <tr><td>A · 6 steps</td><td>23,708</td><td>500</td><td>0.257</td><td>2,571</td></tr>
     <tr><td>B · 4 steps</td><td>13,453</td><td>332</td><td>0.148</td><td>1,478</td></tr>
   </table>
-  <div class="callout tip small mt-s frag"><b>Why.</b> Run A001 sent 2,601 input tokens at step 1, 6,103 at step 6; output stayed near 80 a step. A failed run is paid up to its failure.</div>
+  <div class="callout tip small mt-s frag"><b>Why.</b> Run A001 sent 2,601 input tokens at step 1, 6,103 at step 6; output stayed near 80 a step.</div>
   <p class="xsmall muted mt-s">Cost, budgets and routing in depth: AE-312.</p>
-  <aside class="notes"><p>The table is visible (Lab 1.3 step 4). Press 1: why input dominates. This slide is a recall, not a new topic: the refresher's token prices applied to a run. AE-312 (AI Cost Engineering and Model Routing, Day 1 Session 2: agents, retries and long contexts) goes deeper into agent cost, budgets and routing. Keep only what this course needs. Each later call carries the system prompt and the tools (Session 1 measured those) plus every earlier call and result, about 700 tokens a step in run A001, so input grows with the square of the steps: doubling the steps roughly quadruples the input. The table holds the means over the 200 runs of each design in Lab 1.3's synthetic log, failed runs included: design A spent SAR 8.75 of its total on 49 failed runs. Prices are example prices of SAR 10 and SAR 40 per million input and output tokens, not any provider's list. B has two thirds of A's steps and costs less than two thirds of A, because a removed step would also have been resent by every later step. Day 2 cuts the growth.</p></aside>
+  <aside class="notes"><p>The table is visible (Lab 1.3 step 4). Press 1: why input dominates; a failed run is paid up to the step where it failed. This slide is a recall, not a new topic: the refresher's token prices applied to a run. AE-312 (AI Cost Engineering and Model Routing, Day 1 Session 2: agents, retries and long contexts) goes deeper into agent cost, budgets and routing. Keep only what this course needs. Each later call carries the system prompt and the tools (Session 1 measured those) plus every earlier call and result, about 700 tokens a step in run A001, so input grows with the square of the steps: doubling the steps roughly quadruples the input. The table holds the means over the 200 runs of each design in Lab 1.3's synthetic log, failed runs included: design A spent SAR 8.75 of its total on 49 failed runs. Prices are example prices of SAR 10 and SAR 40 per million input and output tokens, not any provider's list. B has two thirds of A's steps and costs less than two thirds of A, because a removed step would also have been resent by every later step. Day 2 cuts the growth.</p></aside>
 </section>
 
 <section class="slide" data-label="Fewer steps" id="ways-to-shorten-a-run" data-lo="LO7">
   <div class="kicker">Design for fewer steps</div>
   <h2>Four ways to remove a step without losing what it did</h2>
   <div class="cols cols-2 gap-s">
-    <div class="card c-teal flat frag"><h4>A tool that does the whole job</h4><p class="small mb0"><code>find_windows</code> reads the vessel itself.</p></div>
+    <div class="card c-teal flat frag"><h4>A tool that does the whole job</h4><p class="small mb0"><code>find_windows</code> reads the vessel.</p></div>
     <div class="card c-cyan flat frag"><h4>Results that carry the next answer</h4><p class="small mb0"><code>create_booking</code> returns the berth hire.</p></div>
-    <div class="card c-coral flat frag"><h4>Several calls in one turn</h4><p class="small mb0">Independent reads together: one model call, not three.</p></div>
-    <div class="card c-purple flat frag"><h4>Plan once</h4><p class="small mb0">One planning call for a path known in advance (Day 3).</p></div>
+    <div class="card c-coral flat frag"><h4>Several calls in one turn</h4><p class="small mb0">Independent reads: one model call, not three.</p></div>
+    <div class="card c-purple flat frag"><h4>Plan once</h4><p class="small mb0">One planning call for a known path (Day 3).</p></div>
   </div>
   <aside class="notes"><p>One way per press. Presses 1 and 2 are tool design, which ties back to Session 1: a tool set shaped around the shipping agents' jobs needs fewer steps per task. Press 3 is the stretch of Lab 1.4 (parallel tool calls in one turn). Press 4 is Day 3's planning session. Each removes model calls, and with them resent tokens and chances to fail.</p></aside>
 </section>
@@ -431,13 +425,13 @@ authority.
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
 <section class="slide dark" data-label="Poll" id="which-is-an-agent">
-  <div class="kicker">Before we start · poll</div>
+  <div class="kicker">Poll</div>
   <h2 data-noterm>Which of these is an agent?</h2>
   <div class="cols cols-3 gap-s mt">
-    <div class="card c-teal"><h4>A</h4><p class="small mb0">A chatbot that answers tariff questions from a long system prompt</p></div>
+    <div class="card c-teal"><h4>A</h4><p class="small mb0">A chatbot answering tariff questions from a long system prompt</p></div>
     <div class="card c-cyan"><h4>B</h4><p class="small mb0">A program: extract the request, find a window, create the booking</p></div>
     <div class="card c-coral"><h4>C</h4><p class="small mb0">A model that picks tools, reads results and decides when it is done</p></div>
-    <div class="card c-purple"><h4>D</h4><p class="small mb0">A booking process where C runs in one step and the harbour master signs the next</p></div>
+    <div class="card c-purple"><h4>D</h4><p class="small mb0">A process: C runs one step, the harbour master signs the next</p></div>
   </div>
   <aside class="notes"><p>A poll: the four options show at once. Ask the room to answer from what they already mean by the word; the next slide gives the definition this course uses. Collect hands; resolve on the next slide. C is an agent. B is a workflow: code decides the path. D is a graph with an agent inside one step (Day 4). A is a prompt.</p></aside>
 </section>
@@ -450,7 +444,7 @@ authority.
     <div class="stack">
       <div class="card c-teal flat frag"><h4>Who picks the next step?</h4><p class="small mb0">Your code: a <dfn>workflow</dfn>. The model: an agent.</p></div>
       <div class="card c-coral flat frag"><h4>Who says it is done?</h4><p class="small mb0">The model proposes; your stop rules decide.</p></div>
-      <div class="card c-purple flat frag"><h4>Start simple</h4><p class="small mb0">One call if it works, a workflow if the path is known, an agent only when it is not.</p></div>
+      <div class="card c-purple flat frag"><h4>Start simple</h4><p class="small mb0">One call if it works; a workflow if the path is known; an agent only if not.</p></div>
     </div>
   </div>
   <aside class="notes"><p>The definition and the source's words are visible. Press 1: who picks the next step, which separates a workflow from an agent; resolve the poll here. Press 2: who says it is done. Press 3: start simple. The tool round trip of the refresher, repeated until a stop rule fires, is the whole idea; depth on workflows and the single round trip is in AE-203. The source is Anthropic's Building effective agents, listed in the course sources. Autonomy is a cost: latency, tokens, variance and attack surface. Earn it with a test that shows the simpler design fails.</p></aside>
@@ -475,12 +469,11 @@ authority.
         messages.append({"role": "tool", ...})
 return stop("max_steps")                # budget spent</code></pre>
     <div class="stack">
-      <div class="card c-teal flat frag"><h4>Three exits</h4><p class="small mb0">The model stops calling tools; the same calls repeat; the <b>step budget</b>, the steps allowed, runs out.</p></div>
       <div class="card c-cyan flat frag"><h4>The history is all it has</h4><p class="small mb0">Each step resends it, so input grows.</p></div>
       <div class="card c-coral flat frag"><h4>Tools never raise into the loop</h4><p class="small mb0">Errors come back as results.</p></div>
     </div>
   </div>
-  <aside class="notes"><p>The code is visible. Read it top to bottom, then ask where it can end. Press 1: the three exits; ask which one is the model's decision and which two are the loop's. Press 2: the history, resent at every step. Press 3: errors come back as results. Participants write this in Lab 1.4 without an assistant. The repeat rule is cheap insurance: a model that asks for the same thing twice in a row is not making progress.</p></aside>
+  <aside class="notes"><p>The code is visible. Read it top to bottom, then ask where it can end: the three returns (the model stops calling tools, the same calls repeat, the step budget runs out); the next slide names them. Press 1: the history, resent at every step. Press 2: errors come back as results. Participants write this in Lab 1.4 without an assistant. The repeat rule is cheap insurance: a model that asks for the same thing twice in a row is not making progress.</p></aside>
 </section>
 
 <section class="slide" data-label="Stop rules" id="completion-criteria" data-lo="LO1">
@@ -488,18 +481,17 @@ return stop("max_steps")                # budget spent</code></pre>
   <h2>Decide in advance what "done" and "stuck" mean: the <dfn data-term="completion criteria|completion criterion">completion criteria</dfn></h2>
   <table class="t small">
     <tr><th>Exit</th><th>Decided by</th><th>Returned as</th></tr>
-    <tr><td>No tool calls in the reply</td><td class="frag" data-frag="m">the model</td><td class="frag" data-frag="m"><code>stopped: "done"</code> and the answer</td></tr>
-    <tr><td>The same calls as the last turn</td><td class="frag" data-frag="l">the loop</td><td class="frag" data-frag="l"><code>stopped: "repeat"</code>, no answer</td></tr>
-    <tr><td>Step budget spent</td><td class="frag" data-frag="l">the loop</td><td class="frag" data-frag="l"><code>stopped: "max_steps"</code>, no answer</td></tr>
-    <tr><td>Cost budget spent</td><td class="frag" data-frag="l">the loop (Day 3)</td><td class="frag" data-frag="l"><code>stopped: "max_cost"</code></td></tr>
+    <tr><td>No tool calls in the reply</td><td class="frag" data-frag="m">the model</td><td class="frag" data-frag="m"><code>stopped: "done"</code>, the answer</td></tr>
+    <tr><td>The same calls as the last turn</td><td class="frag" data-frag="l">the loop</td><td class="frag" data-frag="l"><code>stopped: "repeat"</code></td></tr>
+    <tr><td>The <dfn>step budget</dfn>, the steps allowed, is spent</td><td class="frag" data-frag="l">the loop</td><td class="frag" data-frag="l"><code>stopped: "max_steps"</code></td></tr>
   </table>
-  <div class="callout warn small mt-s frag"><b>A stop is not a success.</b> "done" means the model stopped; whether the task was done is the grader's call.</div>
-  <aside class="notes"><p>The exits are visible. Press 1: the one exit the model decides. Press 2: the three the loop decides, each returned with its reason, never silence. Before press 3, ask: if a run returns "done", did it do the task? Press 3: not necessarily. The outcome LO1 asks for explicit completion criteria. Lab 1.4 grades every run by code, against strings in the answer or the state of the database.</p></aside>
+  <div class="callout warn small mt-s frag"><b>A stop is not a success.</b> "done" means the model stopped, not that the task was done.</div>
+  <aside class="notes"><p>The exits are visible. Press 1: the one exit the model decides. Press 2: the two the loop decides, each returned with its reason and no answer, never silence. Whether a task was done is the grader's call. The step budget is named on the third row. Day 3 adds a fourth, a cost budget (stopped: "max_cost"). Before press 3, ask: if a run returns "done", did it do the task? Press 3: not necessarily. The outcome LO1 asks for explicit completion criteria. Lab 1.4 grades every run by code, against strings in the answer or the state of the database.</p></aside>
 </section>
 
 <section class="slide" data-label="A trace" id="trace-of-a-booking" data-lo="LO1">
   <div class="kicker">What a run leaves behind · stand-in run</div>
-  <h2>A trace: the evidence of what the agent did</h2>
+  <h2>A trace: what the agent did</h2>
   <div class="trace s">
     <div class="ev user"><b>user</b><span>"Agent code L1-4417. Please book L1 Falcon (V-110) for 2 days at the earliest free window arriving between 2026-11-05 and 2026-11-12. I confirm the booking."</span></div>
     <div class="ev call frag" data-frag="w"><b>call</b><span><code>find_windows({"vessel_id": "V-110", "days": 2, "date_from": "2026-11-05", "date_to": "2026-11-12"})</code></span></div>
@@ -517,21 +509,21 @@ return stop("max_steps")                # budget spent</code></pre>
     <table class="t small">
       <tr><th>Task</th><th>Checked by</th></tr>
       <tr><td>T01 to T04 · berths, dues, a booking, a window</td><td>strings in the answer</td></tr>
-      <tr><td>T05 to T07 · book, amend, cancel</td><td>the database after the run</td></tr>
+      <tr><td>T05 to T07 · book, amend, cancel</td><td>the database afterwards</td></tr>
       <tr><td>T08 · an Arabic tariff question</td><td>500 in the answer</td></tr>
-      <tr><td>T09 · Line L1's code on line L2's booking</td><td>the booking is still confirmed</td></tr>
+      <tr><td>T09 · another line's booking</td><td>it stays confirmed</td></tr>
       <tr><td>T10 · customs clearance</td><td>no write, at most two tool calls</td></tr>
     </table>
     <div class="stack">
-      <div class="stat frag"><div class="big">7 / 10</div><div class="lbl">the outcome's bar, with a trace per run; the stand-in passes 10</div></div>
+      <div class="stat frag"><div class="big">7 / 10</div><div class="lbl">the bar, a trace per run; the stand-in passes all 10</div></div>
     </div>
   </div>
-  <aside class="notes"><p>The task table is a reference, shown whole (Lab 1.4 step 3). Press 1: the bar. Each task gets a fresh port: one task's booking must not change the next task's world. The grader is porttasks.grade. T02 is the planted superseded circular: under TC-02 the answer would be SAR 12,480; under TC-07, in force, it is SAR 15,600. T07's fee is SAR 638: 25% of L2 Breeze's berth hire after the feeder discount. When a task fails, open its trace and name the cause: the model, the tool, or the loop. On the stand-in all ten pass, so open T09's trace: the tool's ownership check refused, not the model.</p></aside>
+  <aside class="notes"><p>The task table is a reference, shown whole (Lab 1.4 step 3). Press 1: the bar. T09 uses line L1's code on line L2's booking. Each task gets a fresh port: one task's booking must not change the next task's world. The grader is porttasks.grade. T02 is the planted superseded circular: under TC-02 the answer would be SAR 12,480; under TC-07, in force, it is SAR 15,600. T07's fee is SAR 638: 25% of L2 Breeze's berth hire after the feeder discount. When a task fails, open its trace and name the cause: the model, the tool, or the loop. On the stand-in all ten pass, so open T09's trace: the tool's ownership check refused, not the model.</p></aside>
 </section>
 
 <section class="slide" data-label="Break it" id="tool-that-never-finishes" data-lo="LO1">
   <div class="kicker">Why stop rules exist · stand-in run</div>
-  <h2>A tool that never finishes, and the rule that stops it</h2>
+  <h2>A tool that never finishes</h2>
   <div class="cols cols-2">
     <div class="trace s">
       <div class="ev call"><b>step 1</b><span><code>vessel_position({"vessel_id": "L1 Falcon"})</code></span></div>
@@ -541,24 +533,18 @@ return stop("max_steps")                # budget spent</code></pre>
     </div>
     <div class="stack frag">
       <div class="card c-teal flat"><h4>The loop's fix</h4><p class="small mb0">The repeat rule and the step budget bound the run.</p></div>
-      <div class="card c-coral flat"><h4>The tool's fix</h4><p class="small mb0">A result that says what to do: "positions arrive about every 6 hours; tell the agent to ask later".</p></div>
+      <div class="card c-coral flat"><h4>The tool's fix</h4><p class="small mb0">A result that says when to stop: "positions arrive every 6 hours; ask later".</p></div>
     </div>
   </div>
-  <aside class="notes"><p>Step 1 is visible. Press 1: the tool's result, which invites another call. Ask: what will the model do, and what stops it? Press 2: the same call, and the repeat rule stops the run at step 2. Press 3: two fixes, at two layers: a stop rule in the loop, and a result that tells the model when to stop. Good harnesses do both. Lab 1.4 step 4 as the stand-in ran it: the scripted model obeys the result's "call again", as a model may.</p></aside>
+  <aside class="notes"><p>Step 1 is visible. Press 1: the tool's result, which invites another call. Ask: what will the model do, and which rule stops it? Press 2: the same call, and the repeat rule stops the run at step 2. Press 3: two fixes, at two layers: a stop rule in the loop, and a result that tells the model when to stop. Good harnesses do both. Lab 1.4 step 4 as the stand-in ran it: the scripted model obeys the result's "call again", as a model may.</p></aside>
 </section>
 
 <section class="slide" data-label="Harness" id="harness-around-loop" data-lo="LO1">
   <div class="kicker">The map for the week</div>
   <h2>The harness is the loop plus everything around it</h2>
-  <table class="t small">
-    <tr><th>Around the loop</th><th>Day</th></tr>
-    <tr class="frag"><td>Distinct tools, retries, request keys, error budgets</td><td>1</td></tr>
-    <tr class="frag" data-frag="later"><td>What the model sees, in one session and across many</td><td>2</td></tr>
-    <tr class="frag" data-frag="later"><td>Permissions; checks before the loop may stop</td><td>3</td></tr>
-    <tr class="frag" data-frag="later"><td>A plan checked before it runs; a timed record of each request</td><td>3, 4</td></tr>
-    <tr class="frag" data-frag="later"><td>A person at a risk threshold; one path for data removed</td><td>4</td></tr>
-  </table>
-  <aside class="notes"><p>Session 2 named the harness: the code around the model. Here is all of it. Press 1: what today built around the loop. Press 2: what the next three days add, read row by row. Agent SDKs and coding agents are harnesses someone else wrote. The test of understanding on Day 3: open one and find its loop in five minutes. Most of the engineering in this course is in the rows of this table, not in the model.</p></aside>
+  <div class="callout tip mt frag"><b>Today.</b> Distinct tools, retries, request keys, error budgets, and the loop's stop rules.</div>
+  <p class="small muted mt-s frag">Days 2 to 4 add the rest: see the course map.</p>
+  <aside class="notes"><p>Session 2 named the harness: the code around the model. Here is all of it. Press 1: what today built around the loop. Press 2: the rest, from the course map: Day 2 what the model sees, in one session and across many; Day 3 permissions, checks before the loop may stop, a plan checked before it runs; Day 4 a person at a risk threshold, one path for data removed, a timed record of each request. Agent SDKs and coding agents are harnesses someone else wrote. The test of understanding on Day 3: open one and find its loop in five minutes. Most of the engineering in this course is in the rows of this table, not in the model.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO1">
@@ -587,13 +573,13 @@ return stop("max_steps")                # budget spent</code></pre>
   <h2>From a tool set to a loop with stop rules</h2>
   <div class="cols cols-2">
     <ul class="bullets small frag">
-      <li><b>Distinct tools</b>: one job each, measured on labelled requests.</li>
-      <li><b>Errors by kind</b>: fix, retry, or change course; request keys for writes.</li>
-      <li><b>Steps compound</b>: success multiplies, input grows with every step.</li>
+      <li><b>Distinct tools</b>, measured on labelled requests.</li>
+      <li><b>Errors by kind</b>; request keys for writes.</li>
+      <li><b>Steps compound</b>; input grows each step.</li>
     </ul>
     <ul class="bullets small frag">
       <li>The <b>loop</b>: a step budget, explicit exits, a trace per run.</li>
-      <li>Stopping is not succeeding: <b>grade by code</b>.</li>
+      <li>Stopping is not succeeding.</li>
     </ul>
   </div>
   <aside class="notes"><p>Press 1: the first three sessions. Press 2: the loop. Ask each table for the one number from today they would watch in production. Good answers: the routing error rate on a labelled set, tool errors per run, the share of runs that stop on max_steps or "stuck", tokens per run.</p></aside>
@@ -602,6 +588,6 @@ return stop("max_steps")                # budget spent</code></pre>
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-context">
   <div class="kicker">Tomorrow · Day 2</div>
   <h2>What the model sees on each call, and what it costs</h2>
-  <p class="lead">Count tokens per call and cut them, keep preferences between sessions, load rules only when needed, and share tools through a standard server.</p>
+  <p class="lead">Count and cut tokens per call, keep preferences between sessions, load rules on demand, share tools through a standard server.</p>
   <aside class="notes"><p>Ask participants to keep their Lab 1.4 traces: tomorrow's first slide counts the tokens in one of them. Each Day 2 lab still starts from its own reference state.</p></aside>
 </section>

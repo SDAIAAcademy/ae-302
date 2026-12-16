@@ -2,7 +2,7 @@
 # # Lab 1.2 · Tool errors and recovery
 #
 # Day 1 · Session 2 · 25 min. Tools fail in three different ways, and each needs a different response: the model
-# sends **different arguments**, the harness **retries the same call**, or nobody retries and the agent **changes
+# sends **different arguments**, the harness **retries the same call**, or nobody retries and the model **changes
 # course**. In this lab you sort a log of real port errors, retry only what may pass next time, find a retried write
 # that charged a shipping agent twice, make the write tools safe to retry with a request key, and give a run an
 # error budget.
@@ -17,7 +17,7 @@
 # - [ ] 3 · A lost response, retried: what did the agent pay? (4')
 # - [ ] 4 · Request keys make a retried write safe (6')
 # - [ ] 5 · An error budget for the run (5')
-# - [ ] ✱ Stretch · The same tools in a live agent loop (needs a key)
+# - [ ] ✱ Stretch · The same tools in a live loop (needs a key)
 
 # %%
 import os, sys, subprocess
@@ -300,7 +300,7 @@ K.check(steps_with < steps_without and all(b[1].startswith("stuck") for _, b in 
         "every broken run stops early and says why")
 
 # %% [markdown]
-# 🔍 Did the budget stop any healthy run? That is its price: a person gets a run the agent could have finished.
+# 🔍 Did the budget stop any healthy run? That is its price: a person gets a run the model could have finished.
 # Session 3 shows what each extra step costs, so you can set the limits from numbers.
 
 # %% [markdown]

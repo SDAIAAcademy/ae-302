@@ -1,7 +1,7 @@
 # %% [markdown]
 # # Lab 1.1 · Designing a tool set
 #
-# Day 1 · Session 1 · 25 min. An agent chooses a tool from its **name and description** only. When two tools describe
+# Day 1 · Session 1 · 25 min. A model chooses a tool from its **name and description** only. When two tools describe
 # the same job in the same words, calls go to the wrong one, and a wrong read tool raises no error: it answers another
 # question. In this lab you measure how often the booking assistant's first draft tool set sends a request to the wrong
 # tool, rewrite the descriptions, merge the near-twins, and count again.
