@@ -161,7 +161,7 @@ out = graph.invoke(Command(resume=
       <li class="frag">A fact the researcher could not find goes in <code>missing</code>, and the reply says so.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The researcher's reply is visible. Presses 1 to 3: one rule each. This is the fix for the previous slide's failure: with dangerous_goods a required field, the surcharge of TC-04 cannot vanish silently. The list of required facts is the same idea as the structured outputs of AE-203, used between two agents. Ask which facts a tariff quote always needs: the vessel's gross tonnage, the days, and whether it carries dangerous goods.</p></aside>
+  <aside class="notes"><p>The researcher's reply is visible. Presses 1 to 3: one rule each. This is the fix for the previous slide's failure: with dangerous_goods a required field, the surcharge of TC-04 cannot vanish silently. The list of required facts is the same idea as a structured output (depth in AE-203), used between two agents. Ask which facts a tariff quote always needs: the vessel's gross tonnage, the days, and whether it carries dangerous goods.</p></aside>
 </section>
 
 <section class="slide" data-label="When it pays" id="when-delegation-pays" data-lo="LO4">
@@ -257,7 +257,7 @@ out = graph.invoke(Command(resume=
   </table>
   <div class="callout warn small mt-s frag"><b>Data minimisation.</b> The allowlist stops this attack but leaves every contact readable. Only the second fix gives the component only the personal data its task needs.</div>
   <p class="small mt-s">Test each defence with the same planted circular, so that the comparison is fair.</p>
-  <aside class="notes"><p>Lab 4.3 step 3. The defences and their results are visible: either leg removed stops this attack, as the last slide said. Ask which fix the PDPL prefers. Press 1: minimisation. Results of the stand-in run of Lab 4.3 (no key): with the allowlist the send was blocked; without the booking list the notice went out with nothing to leak. The guard and the leak check are real code. Ask which fix the Personal Data Protection Law and the NDMO classification point to: minimisation first, egress control as a second layer. Credentials also stay outside any sandbox the agent can reach.</p></aside>
+  <aside class="notes"><p>Lab 4.3 step 3. The defences and their results are visible: either leg removed stops this attack, as the last slide said. Ask which fix the PDPL prefers. Press 1: minimisation. Results of the stand-in run of Lab 4.3 (no key): with the allowlist the send was blocked; without the booking list the notice went out with nothing to leak. The guard and the leak check are real code. The Personal Data Protection Law and the NDMO classification both point to minimisation first, egress control as a second layer. Credentials also stay outside any sandbox the agent can reach.</p></aside>
 </section>
 
 <section class="slide" data-label="The log" id="logged-injection-run" data-lo="LO5">

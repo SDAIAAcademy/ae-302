@@ -29,7 +29,7 @@
     <tr><td><code>context_file</code></td><td class="frag" data-frag="d">data/assistant/AGENTS.md in the prompt</td></tr>
     <tr><td><code>useful_errors</code></td><td class="frag" data-frag="d">errors that say what to send instead</td></tr>
     <tr><td><code>step_budget</code></td><td class="frag" data-frag="d">8 model calls, not 40</td></tr>
-    <tr><td><code>write_gate</code></td><td class="frag" data-frag="d">writes run only when the agent's message says "I confirm"</td></tr>
+    <tr><td><code>write_gate</code></td><td class="frag" data-frag="d">writes run only when the shipping agent's message says "I confirm"</td></tr>
   </table>
   <aside class="notes"><p>The part names are visible (labs/assistant.py). Ask what each does, from its name and Days 1 and 2. Press 1: the answers; "the agent's message" is the shipping agent's. Every Day 3 and Day 4 lab starts from this file, so a participant who struggled yesterday starts level today. Show the run function: thirty lines that assemble the prompt, the hooks and the budget around K.run_agent.</p></aside>
 </section>
@@ -106,7 +106,7 @@
   <div class="kicker">Ready-made harnesses</div>
   <h2>An agent <dfn data-term="SDK|SDKs|software development kit">SDK</dfn> (software development kit) is a harness someone else wrote</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal frag"><h4>OpenAI Agents SDK</h4><p class="small mb0">Agents, tools, handoffs, guardrails, sessions, tracing. Used in Lab 3.2.</p></div>
+    <div class="card c-teal frag"><h4>OpenAI Agents SDK</h4><p class="small mb0">Agents, tools, handoffs, <dfn data-term="guardrail|guardrails">guardrails</dfn> (checks on input or output), sessions, tracing. Used in Lab 3.2.</p></div>
     <div class="card c-cyan frag"><h4>smolagents</h4><p class="small mb0">Hugging Face's small agent library; agents that can write code as actions.</p></div>
     <div class="card c-coral frag"><h4>Google ADK</h4><p class="small mb0">Agent Development Kit: agents, tools and workflows.</p></div>
   </div>
@@ -399,6 +399,6 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-graph">
   <div class="kicker">Tomorrow · Day 4</div>
   <h2>Graph and production: approvals, two agents, an attack, an API</h2>
-  <p class="lead">Rebuild the booking flow as a fixed path that pauses for the harbour master and survives a restart, split work between two agents, plant an instruction in a circular and stop it, and ship the booking assistant behind an API that is tested on every change.</p>
+  <p class="lead">Rebuild the booking flow as a fixed path that pauses for the harbour master and survives a restart. Split work between two agents, plant an instruction in a circular and stop it, and ship the booking assistant behind an API that is tested on every change.</p>
   <aside class="notes"><p>Every Day 4 lab starts from assistant.py and a fresh port.</p></aside>
 </section>

@@ -1007,6 +1007,8 @@
     "smoke evaluation|smoke evaluations",
     "regression|regressions",
     "pass^5",
-    "pass@5"
+    "pass@5",
+    "system prompt|system prompts",
+    "guardrail|guardrails"
   ]
 }

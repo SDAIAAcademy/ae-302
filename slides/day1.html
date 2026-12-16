@@ -6,7 +6,7 @@
 <section class="slide" data-label="The week" id="four-days-one-agent">
   <div class="kicker">The course at a glance</div>
   <h2>Four days, one booking assistant that grows daily, and a capstone</h2>
-  <div class="callout tip mt"><b>Day 5 · Capstone.</b> A different project: a research assistant over the port's documents, published and defended live for eight minutes.</div>
+  <div class="callout tip mt"><b>Day 5 · Capstone.</b> A different project: a research assistant over the port's documents, published and defended live.</div>
   <aside class="notes"><p>The promise in one sentence; do not teach yet. The course map after the agenda shows the four days session by session. The capstone is a new piece of work, not a sixth day of the booking assistant; it is published in a public repository. Point out that it is graded on five criteria (working agent, context and harness design, results over repeated trials, containment, reproducibility) and that each day builds one of them.</p></aside>
 </section>
 
@@ -69,10 +69,10 @@ uv run jupyter lab</code></pre>
     <li class="frag">A <dfn>token</dfn> is a piece of text the model reads as one unit; input and output tokens are priced apart.</li>
     <li class="frag">In <dfn data-term="tool calling|tool call">tool calling</dfn>, the model returns a tool name and JSON arguments; your code runs it and returns the result.</li>
     <li class="frag">A tool declares its arguments in a <dfn>schema</dfn>: the fields, their types and allowed values.</li>
-    <li class="frag">The model is <dfn>stateless</dfn>: it keeps nothing between calls, so your code resends the whole history.</li>
+    <li class="frag">The model is <dfn>stateless</dfn>: it keeps nothing between calls, so your code resends the <dfn data-term="system prompt|system prompts">system prompt</dfn>, its standing instructions, and the whole history.</li>
   </ul>
   <p class="xsmall muted mt-s">More depth: AE-203.</p>
-  <aside class="notes"><p>Two minutes: a refresher, not a lesson. Before each press, name the next idea (token, tool calling, schema, stateless) and ask someone to say it in their own words; then show the line.</p><p>Press 1: token, and input and output priced apart; Session 1 counts the tokens tool definitions add to every call, and Session 3 prices a run. Press 2: tool calling, one round trip; this course starts where the booking assistant chooses among many tools, many times in one run. Press 3: schema; the model chooses a tool from its name, description and schema alone. Press 4: stateless; every call resends the whole history and every tool definition, and Session 3 prices a run from exactly that.</p><p>If the room is unsure of a line, the line is all the course needs; depth is in AE-203, and what a language model is, in FN-105. If some participants have never called a tool, pair them with someone who has for Lab 1.1; the lab needs no model call of its own.</p></aside>
+  <aside class="notes"><p>Two minutes: a refresher, not a lesson. Before each press, name the next idea (token, tool calling, schema, stateless and the system prompt) and ask someone to say it in their own words; then show the line.</p><p>Press 1: token, and input and output priced apart; Session 1 counts the tokens tool definitions add to every call, and Session 3 prices a run. Press 2: tool calling, one round trip; this course starts where the booking assistant chooses among many tools, many times in one run. Press 3: schema; the model chooses a tool from its name, description and schema alone. Press 4: stateless; every call resends the system prompt, the whole history and every tool definition, and Session 3 prices a run from exactly that.</p><p>If the room is unsure of a line, the line is all the course needs; depth is in AE-203, and what a language model is, in FN-105. If some participants have never called a tool, pair them with someone who has for Lab 1.1; the lab needs no model call of its own.</p></aside>
 </section>
 
 <section class="slide" data-label="Three services" id="assistant-three-services" data-lo="LO7">
@@ -150,7 +150,7 @@ uv run jupyter lab</code></pre>
 
 <section class="slide" data-label="Descriptions" id="description-rules" data-lo="LO7">
   <div class="kicker">Writing a description</div>
-  <h2>One object, one job, the users' words, and when not to use it</h2>
+  <h2>Two descriptions of compute_dues: what does the second add?</h2>
   <div class="cols cols-2">
     <div class="stack">
       <div class="prompt s" data-tool="compute_dues · before">Compute dues.</div>
@@ -320,7 +320,7 @@ return out</code></pre>
       <div class="opt" data-why="Treats every timeout as safe to repeat, though this write may already have happened">Send the same call again at once, since a timeout is transient</div>
       <div class="opt" data-ok>Read the booking, and retry with the same request key only if it is still confirmed</div>
       <div class="opt" data-why="Reports a failure that may not have happened, after a fee may have been charged">Tell the <span data-noterm>shipping agent</span> the cancellation failed and to try again later</div>
-      <div class="opt" data-why="Treats a known network failure as a bug and leaves the agent without an answer">Raise the timeout as an exception so the developer can read the trace</div>
+      <div class="opt" data-why="Treats a known network failure as a bug and leaves the shipping agent without an answer">Raise the timeout as an exception so the developer can read the trace</div>
     </div>
     <div class="callout tip why"><b>Why.</b> After a timeout on a write, the write may or may not have happened. Check the state first; a retry is safe only with the same request key.</div>
   </div>
@@ -486,7 +486,7 @@ return stop("max_steps")                # budget spent</code></pre>
     <tr><td>The <dfn>step budget</dfn>, the steps allowed, is spent</td><td class="frag" data-frag="l">the loop</td><td class="frag" data-frag="l"><code>stopped: "max_steps"</code></td></tr>
   </table>
   <div class="callout warn small mt-s frag"><b>A stop is not a success.</b> "done" means the model stopped, not that the task was done.</div>
-  <aside class="notes"><p>The exits are visible. Press 1: the one exit the model decides. Press 2: the two the loop decides, each returned with its reason and no answer, never silence. Whether a task was done is the grader's call. The step budget is named on the third row. Day 3 adds a fourth, a cost budget (stopped: "max_cost"). Before press 3, ask: if a run returns "done", did it do the task? Press 3: not necessarily. The outcome LO1 asks for explicit completion criteria. Lab 1.4 grades every run by code, against strings in the answer or the state of the database.</p></aside>
+  <aside class="notes"><p>The exits are visible. Press 1: the one exit the model decides. Press 2: the two the loop decides, each returned with its reason and no answer, never silence. Whether a task was done is the grader's call. The step budget is named on the third row. The capstone starter adds a fourth, a cost budget (stopped: "max_cost"). Before press 3, ask: if a run returns "done", did it do the task? Press 3: not necessarily. The outcome LO1 asks for explicit completion criteria. Lab 1.4 grades every run by code, against strings in the answer or the state of the database.</p></aside>
 </section>
 
 <section class="slide" data-label="A trace" id="trace-of-a-booking" data-lo="LO1">
@@ -544,7 +544,7 @@ return stop("max_steps")                # budget spent</code></pre>
   <h2>The harness is the loop plus everything around it</h2>
   <div class="callout tip mt frag"><b>Today.</b> Distinct tools, retries, request keys, error budgets, and the loop's stop rules.</div>
   <p class="small muted mt-s frag">Days 2 to 4 add the rest: see the course map.</p>
-  <aside class="notes"><p>Session 2 named the harness: the code around the model. Here is all of it. Press 1: what today built around the loop. Press 2: the rest, from the course map: Day 2 what the model sees, in one session and across many; Day 3 permissions, checks before the loop may stop, a plan checked before it runs; Day 4 a person at a risk threshold, one path for data removed, a timed record of each request. Agent SDKs and coding agents are harnesses someone else wrote. The test of understanding on Day 3: open one and find its loop in five minutes. Most of the engineering in this course is in the rows of this table, not in the model.</p></aside>
+  <aside class="notes"><p>Session 2 named the harness: the code around the model. Press 1: what today built around the loop. Press 2: the rest, from the course map: Day 2 what the model sees, in one session and across many; Day 3 permissions, checks before the loop may stop, a plan checked before it runs; Day 4 a person at a risk threshold, one path for data removed, a timed record of each request. Agent SDKs and coding agents are harnesses someone else wrote. The test of understanding on Day 3: open one and find its loop in five minutes. Most of the engineering in this course is in these parts, not in the model.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO1">
