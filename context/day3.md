@@ -40,6 +40,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Remove one part from a working agent and measure the effect
 - Read from paired traces where two runs part ways
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#harness-four-parts] The model is one part; the harness is the rest
 
 *Anatomy of a harness*
@@ -132,6 +134,8 @@ Run the reference booking assistant on ten tasks, remove one harness part, run a
 - Grade the SDK agent on the same tasks as the own loop
 - Compare code size, traces and control
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#sdk-is-a-harness] An agent SDK is a harness someone else wrote
 
 *Agent SDKs*
@@ -212,6 +216,8 @@ Rebuild the booking assistant on the OpenAI Agents SDK, run the same ten tasks, 
 - Write a check of agent actions against the rules
 - Keep the loop running while the check fails, within a budget
 - Compare outcomes with and without verification
+
+Course map: Day 3 of 4, session 3 of 4
 
 #### [day3#stop-is-not-done] "Done" is the model's opinion; a check is evidence
 
@@ -295,6 +301,8 @@ Add a check of each booking against the schedule and the berth rules, and keep t
 - Validate a plan with code before any step runs
 - Execute independent steps together and re-plan after a failed step
 - Compare model calls and tokens with the reactive loop
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#reactive-or-plan] Who decides each step: the model every time, or a plan made once?
 

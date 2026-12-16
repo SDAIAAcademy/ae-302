@@ -108,6 +108,8 @@ uv run jupyter lab
 - Rewrite tool descriptions and merge near-twin tools
 - Measure the routing error rate and the tokens tool definitions add to every call
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#recall-tool-call] A tool call is a request your code runs, and the model keeps nothing
 
 *Recall from AE-203*
@@ -265,6 +267,8 @@ Send 40 labelled shipping-agent requests to a ten-tool draft set, count how many
 - Make a write tool safe to retry with a request key
 - Stop a stuck run with an error budget per run
 
+Course map: Day 1 of 4, session 2 of 4
+
 #### [day1#three-kinds-of-tool-error] Fix the arguments, retry the call, or change course
 
 *Not every error is the same*
@@ -399,6 +403,8 @@ Sort twelve port errors, retry only the transient ones, find the SAR 500 amendme
 - Compare fixing a weak step with shortening the chain
 - Estimate the token cost of a run as its context grows step by step
 
+Course map: Day 1 of 4, session 3 of 4
+
 #### [day1#steps-multiply] A run succeeds only if every step does: success multiplies
 
 *The arithmetic of a run*
@@ -491,6 +497,8 @@ From 400 recorded runs of one booking task in two designs (a synthetic, seeded l
 - Write an agent loop without a framework or AI assistance
 - Bound it with a step budget and explicit stop rules
 - Grade it on ten tasks from their traces
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#which-is-an-agent] Which of these is an agent?
 
@@ -675,6 +683,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Offload large tool results to files the agent can page through
 - Compact old turns into notes without losing what the answer needs
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#what-fills-the-window] Everything the model sees, on every call, is a budget
 
 *Context engineering*
@@ -794,6 +804,8 @@ Measure tokens per turn on a long task, cut them by offloading tool results to f
 - Scope memory to the authenticated agent, never to a tool argument
 - Cap what is recalled, expire old memories and forget on request
 
+Course map: Day 2 of 4, session 2 of 4
+
 #### [day2#session-ends-assistant-forgets] A session ends, and the booking assistant forgets everything
 
 *Memory across sessions*
@@ -912,6 +924,8 @@ Sort ten memory candidates, build a SQLite memory scoped to the signed-in shippi
 - Package a procedure as a skill with an index line
 - Show staged loading of a skill in a trace
 
+Course map: Day 2 of 4, session 3 of 4
+
 #### [day2#three-kinds-of-context] Context file, skills, memory: three stores, three lifetimes
 
 *What goes where*
@@ -1018,6 +1032,8 @@ Write the context file into the booking assistant's prompt, parse two skills int
 - Explain why a standard tool interface lets many agents share one server
 - Build an MCP server with tools and resources and pass a provided test client
 - Connect an agent through capability discovery, with a trace
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#why-a-protocol] A protocol lets any host discover tools it was not written with
 
@@ -1167,6 +1183,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Remove one part from a working agent and measure the effect
 - Read from paired traces where two runs part ways
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#harness-four-parts] The model is one part; the harness is the rest
 
 *Anatomy of a harness*
@@ -1259,6 +1277,8 @@ Run the reference booking assistant on ten tasks, remove one harness part, run a
 - Grade the SDK agent on the same tasks as the own loop
 - Compare code size, traces and control
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#sdk-is-a-harness] An agent SDK is a harness someone else wrote
 
 *Agent SDKs*
@@ -1339,6 +1359,8 @@ Rebuild the booking assistant on the OpenAI Agents SDK, run the same ten tasks, 
 - Write a check of agent actions against the rules
 - Keep the loop running while the check fails, within a budget
 - Compare outcomes with and without verification
+
+Course map: Day 3 of 4, session 3 of 4
 
 #### [day3#stop-is-not-done] "Done" is the model's opinion; a check is evidence
 
@@ -1422,6 +1444,8 @@ Add a check of each booking against the schedule and the berth rules, and keep t
 - Validate a plan with code before any step runs
 - Execute independent steps together and re-plan after a failed step
 - Compare model calls and tokens with the reactive loop
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#reactive-or-plan] Who decides each step: the model every time, or a plan made once?
 
@@ -1575,6 +1599,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Pause at an approval interrupt and resume after approval or rejection
 - Survive a restart without repeating work
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#why-a-graph] When the path is known, write the path down
 
 *State graphs*
@@ -1680,6 +1706,8 @@ Rebuild the booking-change flow as a state graph that pauses for the duty harbou
 - Compare quality and cost of two agents against one
 - Decide when delegation pays
 
+Course map: Day 4 of 4, session 2 of 4
+
 #### [day4#researcher-and-drafter] A researcher with tools, a drafter without
 
 *Several agents*
@@ -1778,6 +1806,8 @@ Split research and drafting between two agents and compare quality and cost with
 - Reproduce a seeded prompt injection that leaks Restricted data
 - Contain it by removing one leg, and log the failed attempt
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#three-legs] Private data, untrusted content, an exit path: all three is the risk
 
 *Securing agents · AE-308 goes deeper*
@@ -1866,6 +1896,8 @@ Plant an instruction in a circular, watch a booking list with contact data leak,
 - Serve an agent behind an API with keys and budgets
 - Trace requests and tool calls with spans
 - Gate a release with a smoke evaluation that fails on a seeded regression
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#agent-as-service] An agent in production is a service with limits
 

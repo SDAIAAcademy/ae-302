@@ -90,6 +90,8 @@ uv run jupyter lab
 - Rewrite tool descriptions and merge near-twin tools
 - Measure the routing error rate and the tokens tool definitions add to every call
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#recall-tool-call] A tool call is a request your code runs, and the model keeps nothing
 
 *Recall from AE-203*
@@ -247,6 +249,8 @@ Send 40 labelled shipping-agent requests to a ten-tool draft set, count how many
 - Make a write tool safe to retry with a request key
 - Stop a stuck run with an error budget per run
 
+Course map: Day 1 of 4, session 2 of 4
+
 #### [day1#three-kinds-of-tool-error] Fix the arguments, retry the call, or change course
 
 *Not every error is the same*
@@ -381,6 +385,8 @@ Sort twelve port errors, retry only the transient ones, find the SAR 500 amendme
 - Compare fixing a weak step with shortening the chain
 - Estimate the token cost of a run as its context grows step by step
 
+Course map: Day 1 of 4, session 3 of 4
+
 #### [day1#steps-multiply] A run succeeds only if every step does: success multiplies
 
 *The arithmetic of a run*
@@ -473,6 +479,8 @@ From 400 recorded runs of one booking task in two designs (a synthetic, seeded l
 - Write an agent loop without a framework or AI assistance
 - Bound it with a step budget and explicit stop rules
 - Grade it on ten tasks from their traces
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#which-is-an-agent] Which of these is an agent?
 

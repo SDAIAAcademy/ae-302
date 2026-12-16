@@ -40,6 +40,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Offload large tool results to files the agent can page through
 - Compact old turns into notes without losing what the answer needs
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#what-fills-the-window] Everything the model sees, on every call, is a budget
 
 *Context engineering*
@@ -159,6 +161,8 @@ Measure tokens per turn on a long task, cut them by offloading tool results to f
 - Scope memory to the authenticated agent, never to a tool argument
 - Cap what is recalled, expire old memories and forget on request
 
+Course map: Day 2 of 4, session 2 of 4
+
 #### [day2#session-ends-assistant-forgets] A session ends, and the booking assistant forgets everything
 
 *Memory across sessions*
@@ -277,6 +281,8 @@ Sort ten memory candidates, build a SQLite memory scoped to the signed-in shippi
 - Package a procedure as a skill with an index line
 - Show staged loading of a skill in a trace
 
+Course map: Day 2 of 4, session 3 of 4
+
 #### [day2#three-kinds-of-context] Context file, skills, memory: three stores, three lifetimes
 
 *What goes where*
@@ -383,6 +389,8 @@ Write the context file into the booking assistant's prompt, parse two skills int
 - Explain why a standard tool interface lets many agents share one server
 - Build an MCP server with tools and resources and pass a provided test client
 - Connect an agent through capability discovery, with a trace
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#why-a-protocol] A protocol lets any host discover tools it was not written with
 

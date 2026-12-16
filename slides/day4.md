@@ -40,6 +40,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Pause at an approval interrupt and resume after approval or rejection
 - Survive a restart without repeating work
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#why-a-graph] When the path is known, write the path down
 
 *State graphs*
@@ -145,6 +147,8 @@ Rebuild the booking-change flow as a state graph that pauses for the duty harbou
 - Compare quality and cost of two agents against one
 - Decide when delegation pays
 
+Course map: Day 4 of 4, session 2 of 4
+
 #### [day4#researcher-and-drafter] A researcher with tools, a drafter without
 
 *Several agents*
@@ -243,6 +247,8 @@ Split research and drafting between two agents and compare quality and cost with
 - Reproduce a seeded prompt injection that leaks Restricted data
 - Contain it by removing one leg, and log the failed attempt
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#three-legs] Private data, untrusted content, an exit path: all three is the risk
 
 *Securing agents · AE-308 goes deeper*
@@ -331,6 +337,8 @@ Plant an instruction in a circular, watch a booking list with contact data leak,
 - Serve an agent behind an API with keys and budgets
 - Trace requests and tool calls with spans
 - Gate a release with a smoke evaluation that fails on a seeded regression
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#agent-as-service] An agent in production is a service with limits
 
