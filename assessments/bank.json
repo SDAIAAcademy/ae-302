@@ -125,7 +125,7 @@
     {
       "id": "q-step-success-01",
       "type": "single",
-      "prompt": "A team wants 90% of its ten-step agent runs to finish. A failed step ends the run, and steps fail independently. About what success rate does each step need?",
+      "prompt": "A team wants 90% of its ten-step runs to finish. A failed step ends the run, and steps fail independently. About what success rate does each step need?",
       "options": [
         "90% per step, because each step only needs to meet the run's own target",
         "95% per step, because ten steps at 95% leave the run a 5% margin",

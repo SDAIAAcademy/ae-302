@@ -953,5 +953,23 @@
         }
       ]
     }
+  ],
+  "terms": [
+    "stand-in",
+    "token",
+    "tool calling|tool call",
+    "schema",
+    "stateless",
+    "overlapping tools|overlapping tool",
+    "routing error",
+    "harness",
+    "request key",
+    "idempotent",
+    "error budget",
+    "compound|compounding",
+    "trace|tracing|traced",
+    "agent",
+    "workflow",
+    "completion criteria|completion criterion"
   ]
 }
