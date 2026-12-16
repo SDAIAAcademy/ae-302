@@ -211,4 +211,4 @@ An individual research agent over the synthetic documents of the port authority 
 
 SDAIA Academy · AI Engineering Track · Agentic Systems Engineering: Loops, Context and Harnesses
 
-Course version 2027.3.0 · engine 1.1.1 · built 2026-12-15 · commit eafb8cf
+Course version 2027.3.0 · engine 1.1.1 · built 2026-12-16 · commit 1e26742

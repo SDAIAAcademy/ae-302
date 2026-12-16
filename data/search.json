@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.1",
   "build": {
-    "at": "2026-12-15T11:36:17Z",
+    "at": "2026-12-16T01:27:46Z",
     "version": "2027.3.0",
-    "commit": "eafb8cf"
+    "commit": "1e26742"
   },
   "lang": "en",
   "dir": "ltr",
@@ -906,7 +906,7 @@
       "n": 12,
       "session": 2,
       "title": "An agent SDK is a harness someone else wrote",
-      "text": "Agent SDKs An agent SDK is a harness someone else wrote OpenAI Agents SDK Agents, tools, handoffs, guardrails, sessions, tracing. Used in Lab 3.2. smolagents Hugging Face's small agent library; agents that can write code as actions. Google ADK Agent Development Kit: agents, tools and workflows. The entry names these three as interchangeable examples. Each has a loop inside: find it, and the rest is configuration.",
+      "text": "Agent SDKs An agent SDK is a harness someone else wrote OpenAI Agents SDK Agents, tools, handoffs, guardrails, sessions, tracing. Used in Lab 3.2. smolagents Hugging Face's small agent library; agents that can write code as actions. Google ADK Agent Development Kit: agents, tools and workflows. These three are interchangeable examples. Each has a loop inside: find it, and the rest is configuration.",
       "href": "../slides/day3.html#sdk-is-a-harness"
     },
     {

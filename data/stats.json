@@ -2,16 +2,16 @@
   "v": 1,
   "engine": "1.1.1",
   "build": {
-    "at": "2026-12-15T11:36:17Z",
+    "at": "2026-12-16T01:27:46Z",
     "version": "2027.3.0",
-    "commit": "eafb8cf"
+    "commit": "1e26742"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
     "slides": 171,
-    "words": 12222,
+    "words": 12219,
     "notes": 151,
     "notes_ratio": 0.88,
     "activities": 16,
@@ -467,7 +467,7 @@
       "label": "Day 3",
       "title": "Harness and Loop",
       "slides": 36,
-      "words": 2567,
+      "words": 2564,
       "notes": 31,
       "notes_ratio": 0.86,
       "activities": 4,
@@ -548,7 +548,7 @@
           "label": "Session 2",
           "title": "Agent SDKs and hosted agents",
           "slides": 7,
-          "words": 522,
+          "words": 519,
           "notes": 6,
           "notes_ratio": 0.86,
           "activities": 1,

@@ -1287,7 +1287,7 @@ Course map: Day 3 of 4, session 2 of 4
 - **smolagents.** Hugging Face's small agent library; agents that can write code as actions.
 - **Google ADK.** Agent Development Kit: agents, tools and workflows.
 
-The entry names these three as interchangeable examples. Each has a loop inside: find it, and the rest is configuration.
+These three are interchangeable examples. Each has a loop inside: find it, and the rest is configuration.
 
 #### [day3#sdk-on-free-model] The SDK on any model: wrap a client, list the tools
 
