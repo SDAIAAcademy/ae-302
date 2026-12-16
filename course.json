@@ -986,6 +986,14 @@
     "Model Context Protocol|MCP",
     "host|hosts",
     "discovery|discover|discovers|discovered",
-    "agent-to-agent|A2A|Agent2Agent"
+    "agent-to-agent|A2A|Agent2Agent",
+    "scaffolding",
+    "SDK|SDKs|software development kit",
+    "hosted agent|hosted agents",
+    "data classification",
+    "verification|verified",
+    "reactive loop|reactive loops",
+    "plan-and-execute",
+    "wave|waves"
   ]
 }

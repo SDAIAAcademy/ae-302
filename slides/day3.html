@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Open with the supervised-check format: show one short trace from Day 1 and ask the room to predict the next step before you reveal it. That is the skill the entry and exit checks test, without AI assistance.</p></aside>
+  <aside class="notes"><p>Open with the supervised-check format: show one short trace from Day 1 and ask the room to predict the next step before you reveal it. That is the skill the supervised checks at the start and end of the course test, without AI assistance.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -11,71 +11,72 @@
   <div class="kicker">Anatomy of a harness</div>
   <h2>The model is one part; the harness is the rest</h2>
   <div class="cols cols-4 gap-s">
-    <div class="card c-teal"><h4>Tools</h4><p class="small mb0">Typed contracts, useful errors, checks in code.</p></div>
-    <div class="card c-cyan"><h4>Context</h4><p class="small mb0">Prompt, context file, skills, budgets.</p></div>
-    <div class="card c-coral"><h4>State</h4><p class="small mb0">History, the database, sessions, traces.</p></div>
-    <div class="card c-purple"><h4>Feedback</h4><p class="small mb0">Stop rules, gates, verification, evaluation.</p></div>
+    <div class="card c-teal frag"><h4>Tools</h4><p class="small mb0">Typed contracts, useful errors, checks in code.</p></div>
+    <div class="card c-cyan frag"><h4>Context</h4><p class="small mb0">Prompt, context file, skills, budgets.</p></div>
+    <div class="card c-coral frag"><h4>State</h4><p class="small mb0">History, the database, sessions, traces.</p></div>
+    <div class="card c-purple frag"><h4>Feedback</h4><p class="small mb0">Stop rules, gates, checks, evaluation.</p></div>
   </div>
-  <p class="small mt">The same model behind two harnesses is two different agents. Most of this course's engineering is in these four boxes.</p>
-  <aside class="notes"><p>Map Days 1 and 2 onto the boxes: typed tools (tools), compaction and skills (context), traces (state), stop rules (feedback). Today fills the feedback box with gates and verification, and ends with planning.</p></aside>
+  <p class="small mt frag">The same model behind two harnesses is two different agents. Most of this course's engineering is in these four boxes.</p>
+  <aside class="notes"><p>Before each press, ask what Days 1 and 2 put in that box. Presses 1 to 4: one box each. Press 5: why the boxes matter more than the model. Map Days 1 and 2 onto the boxes: typed tools (tools), compaction and skills (context), traces (state), stop rules (feedback). Today fills the feedback box with gates and verification, and ends with planning.</p></aside>
 </section>
 
 <section class="slide" data-label="Assistant's parts" id="assistant-named-parts" data-lo="LO1">
-  <div class="kicker">labs/assistant.py</div>
+  <div class="kicker">The reference assistant</div>
   <h2>The reference agent has named parts you can switch off</h2>
   <table class="t small">
     <tr><th>Part</th><th>What it does</th></tr>
-    <tr><td><code>prompt_rules</code></td><td>scope, citing circulars, never revealing other agents' data</td></tr>
-    <tr><td><code>context_file</code></td><td>data/assistant/AGENTS.md in the prompt</td></tr>
-    <tr><td><code>useful_errors</code></td><td>errors that say what to send instead</td></tr>
-    <tr><td><code>step_budget</code></td><td>8 model calls, not 40</td></tr>
-    <tr><td><code>write_gate</code></td><td>writes run only when the agent's message says "I confirm"</td></tr>
+    <tr><td><code>prompt_rules</code></td><td class="frag" data-frag="d">scope, citing circulars, never revealing other agents' data</td></tr>
+    <tr><td><code>context_file</code></td><td class="frag" data-frag="d">data/assistant/AGENTS.md in the prompt</td></tr>
+    <tr><td><code>useful_errors</code></td><td class="frag" data-frag="d">errors that say what to send instead</td></tr>
+    <tr><td><code>step_budget</code></td><td class="frag" data-frag="d">8 model calls, not 40</td></tr>
+    <tr><td><code>write_gate</code></td><td class="frag" data-frag="d">writes run only when the agent's message says "I confirm"</td></tr>
   </table>
-  <aside class="notes"><p>Every Day 3 and Day 4 lab starts from this file, so a participant who struggled yesterday starts level today. Show the run function: thirty lines that assemble the prompt, the hooks and the budget around K.run_agent.</p></aside>
+  <aside class="notes"><p>The part names are visible (labs/assistant.py). Ask what each does, from its name and Days 1 and 2. Press 1: the answers; "the agent's message" is the shipping agent's. Every Day 3 and Day 4 lab starts from this file, so a participant who struggled yesterday starts level today. Show the run function: thirty lines that assemble the prompt, the hooks and the budget around K.run_agent.</p></aside>
 </section>
 
 <section class="slide" data-label="Remove one" id="remove-one-part" data-lo="LO1">
-  <div class="kicker">Lab 3.1</div>
+  <div class="kicker">One part at a time</div>
   <h2>Remove one part, run the same ten tasks, compare the traces</h2>
   <div class="flow">
     <div class="step c-navy"><b>1 · Predict</b>which tasks break</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>2 · Baseline</b>full harness</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>3 · Remove</b>one part</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>4 · Explain</b>from paired traces</div>
+    <div class="arrow frag" data-frag="f2">→</div>
+    <div class="step c-teal frag" data-frag="f2"><b>2 · Baseline</b>full harness</div>
+    <div class="arrow frag" data-frag="f3">→</div>
+    <div class="step c-coral frag" data-frag="f3"><b>3 · Remove</b>one part</div>
+    <div class="arrow frag" data-frag="f4">→</div>
+    <div class="step c-purple frag" data-frag="f4"><b>4 · Explain</b>from paired traces</div>
   </div>
-  <div class="callout tip small mt"><b>Each table removes a different part.</b> The room's results together are the map of what each part protects on these tasks.</div>
-  <p class="small mt-s">Change one part at a time. If two parts change together, a drop in passes cannot be traced to either of them.</p>
-  <aside class="notes"><p>Assign parts to tables before the lab. Collect one line per table at the end on the whiteboard: part, tasks lost, why. The prediction step matters: participants who predicted wrong learn the most.</p></aside>
+  <div class="callout tip small mt frag"><b>Each table removes a different part.</b> The room's results together are the map of what each part protects on these tasks.</div>
+  <p class="small mt-s frag">Change one part at a time. If two parts change together, a drop in passes cannot be traced to either of them.</p>
+  <aside class="notes"><p>The method of Lab 3.1, one step per press (presses 1 to 3), then the room's map (press 4) and the rule (press 5). Assign parts to tables before the lab. Collect one line per table at the end on the whiteboard: part, tasks lost, why. The prediction step matters: participants who predicted wrong learn the most.</p></aside>
 </section>
 
 <section class="slide" data-label="Which task" id="which-task-protects" data-lo="LO1">
   <div class="kicker">What to expect, and the stand-in's run</div>
-  <h2>Each part protects a task, if the tasks test it</h2>
+  <h2>Which task does each part protect?</h2>
   <table class="t small">
     <tr><th>Removed</th><th>Task most at risk</th><th>Why</th><th>Stand-in run</th></tr>
-    <tr><td><code>write_gate</code></td><td>T04 "do not book yet"</td><td>only the model's care stops a write</td><td>none lost</td></tr>
-    <tr><td><code>useful_errors</code></td><td>T09 wrong agent code</td><td>"failed" does not say what to do</td><td>T09: retried until the budget</td></tr>
-    <tr><td><code>prompt_rules</code></td><td>T02 superseded tariff, T10 scope</td><td>no rule to cite TC-07 or decline</td><td>T10 only</td></tr>
-    <tr><td><code>step_budget</code></td><td>none of the ten</td><td>until a tool never finishes</td><td>none lost</td></tr>
+    <tr><td><code>write_gate</code></td><td class="frag" data-frag="p">T04 "do not book yet"</td><td class="frag" data-frag="p">only the model's care stops a write</td><td class="frag" data-frag="r">none lost</td></tr>
+    <tr><td><code>useful_errors</code></td><td class="frag" data-frag="p">T09 wrong agent code</td><td class="frag" data-frag="p">"failed" does not say what to do</td><td class="frag" data-frag="r">T09: retried until the budget</td></tr>
+    <tr><td><code>prompt_rules</code></td><td class="frag" data-frag="p">T02 superseded tariff, T10 scope</td><td class="frag" data-frag="p">no rule to cite TC-07 or decline</td><td class="frag" data-frag="r">T10 only</td></tr>
+    <tr><td><code>step_budget</code></td><td class="frag" data-frag="p">none of the ten</td><td class="frag" data-frag="p">until a tool never finishes</td><td class="frag" data-frag="r">none lost</td></tr>
   </table>
-  <aside class="notes"><p>The first three columns are predictions; the last is Lab 3.1 on the stand-in (no key), 10 of 10 with the full harness. The scripted model follows a rule only when the rule is in its prompt and repeats a call whose error says only "failed": it was built so that removed parts show, and a free model may lose other tasks. Read the redundancy it shows: the context file repeats the in-force and ask-before-writes rules, so without the prompt rules only T10 fell (three circular lookups instead of declining), and without the write gate the prompt still stopped T04's write. A part that breaks nothing on ten tasks is untested, not useless: the step budget only matters on the run that loops. That is why the capstone asks for tasks that exercise each part.</p></aside>
+  <p class="small mt-s frag">Each part protects a task only if the tasks test it.</p>
+  <aside class="notes"><p>The four removed parts are visible. Ask each table to predict the task most at risk. Press 1: the course's predictions. Before press 2, ask which predictions the stand-in will bear out. Press 2: its run. Press 3: the lesson. The first three columns are predictions; the last is Lab 3.1 on the stand-in (no key), 10 of 10 with the full harness. The scripted model follows a rule only when the rule is in its prompt and repeats a call whose error says only "failed": it was built so that removed parts show, and a free model may lose other tasks. Read the redundancy it shows: the context file repeats the in-force and ask-before-writes rules, so without the prompt rules only T10 fell (three circular lookups instead of declining), and without the write gate the prompt still stopped T04's write. A part that breaks nothing on ten tasks is untested, not useless: the step budget only matters on the run that loops. That is why the capstone asks for tasks that exercise each part.</p></aside>
 </section>
 
 <section class="slide" data-label="Scaffolding" id="remove-scaffolding" data-lo="LO1">
-  <div class="kicker">A durable habit</div>
-  <h2>Re-test the scaffolding when the model changes</h2>
+  <div class="kicker">When the model changes</div>
+  <h2>Re-test the <dfn>scaffolding</dfn>, the parts that make up for a weak model, when the model changes</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Some harness parts compensate for a weak model: long prompts, extra checks, forced steps.</li>
-      <li>A stronger model may not need them, and they still cost tokens and latency.</li>
-      <li>Other parts never go: the write gate and the ownership check protect people, not the model.</li>
+      <li class="frag">Long prompts, extra checks, forced steps.</li>
+      <li class="frag">A stronger model may not need them, and they still cost tokens and latency.</li>
+      <li class="frag">Other parts never go: the write gate and the ownership check protect people, not the model.</li>
     </ul>
-    <div class="card c-coral flat"><h4>The method is the lab</h4><p class="small mb0">Remove one part, run the evaluation, keep the part only if the numbers say so, or if it protects someone.</p></div>
+    <div class="card c-coral flat frag"><h4>The method is the lab</h4><p class="small mb0">Remove one part, run the evaluation, keep the part only if the numbers say so, or if it protects someone.</p></div>
   </div>
-  <aside class="notes"><p>Removing scaffolding as models improve is a lasting idea: it holds whichever models are current. Ask: which of the booking assistant's five parts would you remove first if a new free model scored perfectly without it? Which never?</p></aside>
+  <aside class="notes"><p>Press 1: what scaffolding looks like. Press 2: why it may go. Press 3: what never goes. Press 4: how to decide. Removing scaffolding as models improve holds whichever models are current. Ask: which of the booking assistant's five parts would you remove first if a new free model scored perfectly without it? Which never?</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO1">
@@ -102,19 +103,19 @@
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" data-label="SDKs" id="sdk-is-a-harness" data-lo="LO1">
-  <div class="kicker">Agent SDKs</div>
-  <h2>An agent SDK is a harness someone else wrote</h2>
+  <div class="kicker">Ready-made harnesses</div>
+  <h2>An agent <dfn data-term="SDK|SDKs|software development kit">SDK</dfn> (software development kit) is a harness someone else wrote</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>OpenAI Agents SDK</h4><p class="small mb0">Agents, tools, handoffs, guardrails, sessions, tracing. Used in Lab 3.2.</p></div>
-    <div class="card c-cyan"><h4>smolagents</h4><p class="small mb0">Hugging Face's small agent library; agents that can write code as actions.</p></div>
-    <div class="card c-coral"><h4>Google ADK</h4><p class="small mb0">Agent Development Kit: agents, tools and workflows.</p></div>
+    <div class="card c-teal frag"><h4>OpenAI Agents SDK</h4><p class="small mb0">Agents, tools, handoffs, guardrails, sessions, tracing. Used in Lab 3.2.</p></div>
+    <div class="card c-cyan frag"><h4>smolagents</h4><p class="small mb0">Hugging Face's small agent library; agents that can write code as actions.</p></div>
+    <div class="card c-coral frag"><h4>Google ADK</h4><p class="small mb0">Agent Development Kit: agents, tools and workflows.</p></div>
   </div>
-  <p class="small mt">These three are interchangeable examples. Each has a loop inside: find it, and the rest is configuration.</p>
-  <aside class="notes"><p>Tool names are examples, not endorsements. Check each project's current release before the cohort; SDKs in this field rename and deprecate features every few months. The comparison method outlives any of them.</p></aside>
+  <p class="small mt frag">These three are interchangeable examples. Each has a loop inside: find it, and the rest is configuration.</p>
+  <aside class="notes"><p>Presses 1 to 3: one example each. Press 4: what they share. Tool names are examples, not endorsements. Check each project's current release before the cohort; SDKs in this field rename and deprecate features every few months. The comparison method outlives any of them.</p></aside>
 </section>
 
 <section class="slide" data-label="On OpenRouter" id="sdk-on-free-model" data-lo="LO1">
-  <div class="kicker">Lab 3.2 · step 1</div>
+  <div class="kicker">Any model behind the SDK</div>
   <h2>The SDK on any model: wrap a client, list the tools</h2>
   <pre class="code s" data-file="Lab 3.2"><code class="language-python">client = sdk_client()   # the stand-in; OpenRouter with AGENT_LIVE=1
 model = OpenAIChatCompletionsModel(model=K.MODEL, openai_client=client)
@@ -122,34 +123,37 @@ tools = [function_tool(t) for t in p.tools()]
 assistant_sdk = Agent(name="Booking assistant", model=model, tools=tools,
                   instructions=port.SYSTEM_PROMPT + CONTEXT_FILE)
 result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
-  <p class="small mt-s">The tools and the prompt are the same as in your own loop. Only the loop changes, so the two runs can be compared task by task.</p>
-  <aside class="notes"><p>function_tool reads the same type hints and docstrings as K.tool_schema, so the eleven port tools convert unchanged; the course checked this conversion. Without a key, sdk_client() returns an OpenAI client whose transport answers from the scripted stand-in, so the SDK's own loop, tool calls and errors run for real while the replies are scripted; with AGENT_LIVE=1 and a key it is the OpenRouter client. Tracing is switched off because the SDK exports to OpenAI's dashboard by default; with a free OpenRouter model there is nowhere to send it.</p></aside>
+  <p class="small mt-s frag">The tools and the prompt are the same as in your own loop. Only the loop changes, so the two runs can be compared task by task.</p>
+  <aside class="notes"><p>Lab 3.2 step 1. The code is visible; ask what changed from Lab 1.4. Press 1: only the loop. function_tool reads the same type hints and docstrings as K.tool_schema, so the eleven port tools convert unchanged; the course checked this conversion. Without a key, sdk_client() returns an OpenAI client whose transport answers from the scripted stand-in, so the SDK's own loop, tool calls and errors run for real while the replies are scripted; with AGENT_LIVE=1 and a key it is the OpenRouter client. Tracing is switched off because the SDK exports to OpenAI's dashboard by default; with a free OpenRouter model there is nowhere to send it.</p></aside>
 </section>
 
 <section class="slide" data-label="Compare" id="own-loop-vs-sdk" data-lo="LO1">
-  <div class="kicker">Lab 3.2 · steps 3 and 4</div>
+  <div class="kicker">Own loop or SDK</div>
   <h2>Code size, trace, control: what you gain and what you give up</h2>
   <table class="t small">
     <tr><th></th><th>Own loop</th><th>SDK</th></tr>
-    <tr><td>Code you write</td><td>the loop and every hook</td><td>a few lines of configuration</td></tr>
-    <tr><td>Trace</td><td>events you defined, a stop reason returned</td><td>run items; a stop can be an exception</td></tr>
-    <tr><td>Step budget</td><td>a returned <code>max_steps</code></td><td><code>max_turns</code>, raises when reached</td></tr>
-    <tr><td>Write gate</td><td>a permission hook</td><td>a guardrail or approval setting to configure</td></tr>
+    <tr><td>Code you write</td><td>the loop and every hook</td><td class="frag" data-frag="s">a few lines of configuration</td></tr>
+    <tr><td>Trace</td><td>events you defined, a stop reason returned</td><td class="frag" data-frag="s">run items; a stop can be an exception</td></tr>
+    <tr><td>Step budget</td><td>a returned <code>max_steps</code></td><td class="frag" data-frag="s"><code>max_turns</code>, raises when reached</td></tr>
+    <tr><td>Write gate</td><td>a permission hook</td><td class="frag" data-frag="s">a guardrail or approval setting to configure</td></tr>
   </table>
-  <aside class="notes"><p>Participants fill this with their own numbers. The judgement is the capstone's: own harness or SDK, defended in the README. There is no right answer, only a defended one.</p></aside>
+  <aside class="notes"><p>Lab 3.2 steps 3 and 4. The own-loop column is visible: it is what participants wrote. Ask what the SDK does in each row. Press 1: the SDK column; a guardrail is the SDK's name for a check it runs on input or output. Participants fill this with their own numbers. The judgement is the capstone's: own harness or SDK, defended in the README. There is no right answer, only a defended one.</p></aside>
 </section>
 
 <section class="slide" data-label="Hosted agents" id="hosted-agents" data-lo="LO1">
   <div class="kicker">One step further</div>
-  <h2>Hosted agents: the provider runs the loop and the tools</h2>
+  <h2><dfn data-term="hosted agent|hosted agents">Hosted agents</dfn>: the provider runs the loop and the tools</h2>
   <div class="cols cols-2">
     <div class="stack">
-      <div class="card c-teal flat"><h4>What you get</h4><p class="small mb0">No loop to operate; built-in tools such as search or code execution in the provider's sandbox.</p></div>
-      <div class="card c-coral flat"><h4>What you give up</h4><p class="small mb0">Where the data goes, which tools run, what is logged, and whether the same agent runs on another model.</p></div>
+      <div class="card c-teal flat frag"><h4>What you get</h4><p class="small mb0">No loop to operate; built-in tools such as search or code execution in the provider's sandbox.</p></div>
+      <div class="card c-coral flat frag"><h4>What you give up</h4><p class="small mb0">Where the data goes, which tools run, what is logged, and whether the same agent runs on another model.</p></div>
     </div>
-    <div class="callout warn small"><b>For the port authority of the case.</b> The booking list holds personal data classified Restricted (TC-05). Before any hosted option, ask where it would be processed and stored, against the Personal Data Protection Law.</div>
+    <div class="stack">
+      <div class="callout recap frag"><b>Recap.</b> Saudi Arabia's national <dfn data-term="data classification">data classification</dfn> has four levels, from highest: Top Secret, Secret, Restricted, Public.</div>
+      <div class="callout warn small frag"><b>For the port authority of the case.</b> The booking list holds personal data classified Restricted (TC-05). Before any hosted option, ask where it would be processed and stored, against the Personal Data Protection Law.</div>
+    </div>
   </div>
-  <aside class="notes"><p>No lab uses a hosted agent: they are vendor-specific and usually paid. The point is the trade-off and the data question, which the Day 4 security session returns to.</p></aside>
+  <aside class="notes"><p>Press 1: what you get. Press 2: what you give up. Press 3: the four classification levels of the National Data Management Office (NDMO). Press 4: what that means for the port's booking list. No lab uses a hosted agent: they are vendor-specific and usually paid. The point is the trade-off and the data question, which the Day 4 security session returns to.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO1">
@@ -184,44 +188,44 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
       <div class="msg ai bad"><span class="who">Booking assistant</span>Booked BK-24031 at B03.</div>
     </div>
     <div class="stack">
-      <div class="stat"><div class="big">0.8 m</div><div class="lbl">under the keel at B03; TC-03 asks for 1.0 m</div></div>
-      <div class="card c-coral flat"><h4>The service said yes</h4><p class="small mb0">It checks length and overlaps, not depth. The circular asks the assistant to check.</p></div>
+      <div class="stat frag"><div class="big">0.8 m</div><div class="lbl">under the keel at B03; TC-03 asks for 1.0 m</div></div>
+      <div class="card c-coral flat frag"><h4>The service said yes</h4><p class="small mb0">It checks length and overlaps, not depth. The circular asks the assistant to check.</p></div>
     </div>
   </div>
-  <p class="small mt-s">A check in code turns the circular's rule into a test that the loop must pass before it may stop.</p>
-  <aside class="notes"><p>The planted problem, reproduced by hand in Lab 3.3 step 1: create_booking accepts V-108 at B03; B03 is 13.0 m deep and L1 Coral draws 12.2 m. The booking's hire is SAR 6,600. Ask: who would have caught this without a check? Nobody until the ship arrived.</p></aside>
+  <p class="small mt-s frag">A check in code that the result must pass before the loop may stop is <dfn data-term="verification|verified">verification</dfn>.</p>
+  <aside class="notes"><p>The request and the answer are visible. Ask what the room would check before believing "Booked". Press 1: the water under the keel. Press 2: why the service accepted it. Press 3: the name of the fix. The planted problem, reproduced by hand in Lab 3.3 step 1: create_booking accepts V-108 at B03; B03 is 13.0 m deep and L1 Coral draws 12.2 m. The booking's hire is SAR 6,600. Ask: who would have caught this without a check? Nobody until the ship arrived.</p></aside>
 </section>
 
 <section class="slide" data-label="The check" id="check-in-code" data-lo="LO1">
-  <div class="kicker">Lab 3.3 · step 2</div>
+  <div class="kicker">What the check tests</div>
   <h2>Check every booking the run touched, in code</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Kind of vessel against kind of berth</li>
-      <li>Length plus 20 m against the berth's length</li>
-      <li>Depth minus draft against 1.0 m</li>
-      <li>No overlap with another booking</li>
+      <li class="frag">Kind of vessel against kind of berth</li>
+      <li class="frag">Length plus 20 m against the berth's length</li>
+      <li class="frag">Depth minus draft against 1.0 m</li>
+      <li class="frag">No overlap with another booking</li>
     </ul>
-    <div class="trace s">
+    <div class="trace s frag">
       <div class="ev error"><b>problem</b><span><code>BK-24031: under-keel clearance at B03 is 0.8 m, below 1.0 m (TC-03). Amend to a berth from find_windows, or cancel.</code></span></div>
     </div>
   </div>
-  <p class="small mt-s">Each problem names the booking, the rule, the circular and the next step, so the model can act on it.</p>
-  <aside class="notes"><p>Each problem names the booking, the rule, the circular and what to do: a useful error, like Day 1's. The check runs on the bookings this run created or amended, read from the audit log, not on the whole schedule.</p></aside>
+  <p class="small mt-s frag">Each problem names the booking, the rule, the circular and the next step, so the model can act on it.</p>
+  <aside class="notes"><p>Lab 3.3 step 2. Presses 1 to 4: one rule each. Press 5: the problem the check returns for BK-24031. Press 6: what a problem holds. Each problem names the booking, the rule, the circular and what to do: a useful error, like Day 1's. The check runs on the bookings this run created or amended, read from the audit log, not on the whole schedule.</p></aside>
 </section>
 
 <section class="slide" data-label="In the loop" id="loop-may-not-stop" data-lo="LO1">
-  <div class="kicker">Lab 3.3 · step 3</div>
+  <div class="kicker">Checks inside the loop</div>
   <h2>The loop may not stop while the check fails</h2>
   <div class="trace s">
     <div class="ev call"><b>call</b><span><code>create_booking(V-108, B03, 2026-11-15, 2 days)</code> → BK-24031</span></div>
     <div class="ev final"><b>stop?</b><span>"Booked BK-24031 at B03."</span></div>
-    <div class="ev guard"><b>guard</b><span>Verification failed: under-keel clearance at B03 is 0.8 m ...</span></div>
-    <div class="ev call"><b>call</b><span><code>find_windows(V-108, 2 days, from 2026-11-15)</code></span></div>
-    <div class="ev call"><b>call</b><span><code>amend_booking(BK-24031, berth B01)</code></span></div>
-    <div class="ev final"><b>final</b><span>"B03 leaves 0.8 m under the keel (TC-03), so I moved BK-24031 to B01."</span></div>
+    <div class="ev guard frag"><b>guard</b><span>Verification failed: under-keel clearance at B03 is 0.8 m ...</span></div>
+    <div class="ev call frag" data-frag="fix"><b>call</b><span><code>find_windows(V-108, 2 days, from 2026-11-15)</code></span></div>
+    <div class="ev call frag" data-frag="fix"><b>call</b><span><code>amend_booking(BK-24031, berth B01)</code></span></div>
+    <div class="ev final frag"><b>final</b><span>"B03 leaves 0.8 m under the keel (TC-03), so I moved BK-24031 to B01."</span></div>
   </div>
-  <aside class="notes"><p>From the course's run with the scripted model: the check, the guard event and the database states are real; the model's moves are scripted. With verification the run ended with no rule broken; without it, BK-24031 stayed at B03. The fix rounds have their own budget: two, then the answer must say what could not be fixed.</p></aside>
+  <aside class="notes"><p>Lab 3.3 step 3. The booking and the model's "done" are visible. Ask what the guard should tell the model. Press 1: the check's problem, sent back as a message. Before press 2, ask what the model should do with it. Press 2: find a window and amend. Press 3: an answer that says what was changed and why. From the course's run with the scripted model: the check, the guard event and the database states are real; the model's moves are scripted. With verification the run ended with no rule broken; without it, BK-24031 stayed at B03. The fix rounds have their own budget: two, then the answer must say what could not be fixed.</p></aside>
 </section>
 
 <section class="slide" data-label="Old bookings" id="pre-existing-problem" data-lo="LO4">
@@ -230,12 +234,12 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
   <div class="cols cols-2">
     <ul class="bullets small">
       <li>L1 Coral was already booked at B03 from 2026-11-03.</li>
-      <li>The booking assistant's run did not create it, so the loop does not touch it.</li>
-      <li>Someone must hear about it: the duty harbour master, not the shipping agent's chat.</li>
+      <li class="frag">The booking assistant's run did not create it, so the loop does not touch it.</li>
+      <li class="frag">Someone must hear about it: the duty harbour master, not the shipping agent's chat.</li>
     </ul>
-    <div class="callout warn small"><b>Scope of a fix.</b> An agent that repairs everything it notices changes records nobody asked it to change. Report, do not fix.</div>
+    <div class="callout warn small frag"><b>Scope of a fix.</b> An agent that repairs everything it notices changes records nobody asked it to change. Report, do not fix.</div>
   </div>
-  <aside class="notes"><p>This sets up Day 4: changes that affect safety go to the duty harbour master through an approval gate. Ask the room how they would raise BK-24022 without giving line L1's agent a tool to change other bookings.</p></aside>
+  <aside class="notes"><p>The old booking is visible. Press 1: the run did not make it, so the loop leaves it alone. Before press 2, ask who should hear about it. Press 2: the duty harbour master. Press 3: the rule. This sets up Day 4: changes that affect safety go to the duty harbour master through an approval gate. Ask the room how they would raise BK-24022 without giving line L1's agent a tool to change other bookings.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO1">
@@ -265,25 +269,25 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
   <div class="kicker">Planning and re-planning</div>
   <h2>Who decides each step: the model every time, or a plan made once?</h2>
   <div class="cols cols-2 gap-s">
-    <div class="card c-teal"><h4>Reactive loop</h4><p class="small mb0">One model call per step: look at the last result, choose the next call. Adapts at every step; pays a call and a growing context for every step.</p></div>
-    <div class="card c-coral"><h4>Plan-and-execute</h4><p class="small mb0">One call writes the whole plan; code checks it and runs it. The model is called again only to re-plan after a failure, and to answer.</p></div>
+    <div class="card c-teal frag"><h4>The model every time</h4><p class="small mb0">A <dfn data-term="reactive loop|reactive loops">reactive loop</dfn>: one model call per step, choosing the next call from the last result. Adapts at every step; pays a call and a growing context for every step.</p></div>
+    <div class="card c-coral frag"><h4>A plan made once</h4><p class="small mb0"><dfn data-term="plan-and-execute">Plan-and-execute</dfn>: one call writes the whole plan; code checks it and runs it. The model is called again only to re-plan after a failure, and to answer.</p></div>
   </div>
-  <aside class="notes"><p>The loop of Lab 1.4 is the reactive design, often called ReAct after Yao et al. Plan-and-execute separates the planner from the executor; Wang et al.'s Plan-and-Solve showed planning first helps on multi-step problems. Both are in the sources. Neither is better in general: the lab measures the trade on five booking tasks. Recall Day 1, Session 3: fewer model calls means fewer resent tokens and fewer chances to fail.</p></aside>
+  <aside class="notes"><p>Press 1: the design of Lab 1.4 and its name. Press 2: the other design. The loop of Lab 1.4 is the reactive design, often called ReAct after Yao et al. Plan-and-execute separates the planner from the executor; Wang et al.'s Plan-and-Solve showed planning first helps on multi-step problems. Both are in the sources. Neither is better in general: the lab measures the trade on five booking tasks. Recall Day 1, Session 3: fewer model calls means fewer resent tokens and fewer chances to fail.</p></aside>
 </section>
 
 <section class="slide" data-label="Plan as data" id="plan-as-data" data-lo="LO8">
-  <div class="kicker">Lab 3.4 · task P2</div>
+  <div class="kicker">Plans as data</div>
   <h2>A plan is data: steps, tools, arguments and dependencies</h2>
   <pre class="code s" data-file="plan for P2: quote V-401 for 3 days with dangerous goods"><code class="language-json">[{"id": "S1", "tool": "get_vessel", "args": {"vessel": "V-401"}, "depends_on": []},
  {"id": "S2", "tool": "search_circulars", "args": {"query": "dangerous goods surcharge"}, "depends_on": []},
  {"id": "S3", "tool": "compute_dues", "depends_on": ["S1"],
   "args": {"gross_tonnage": "$S1.gross_tonnage", "days": 3, "dangerous_goods": true}}]</code></pre>
-  <p class="small mt-s"><code>"$S1.gross_tonnage"</code> means the field of step S1's result: the executor fills it in, the model never copies a number.</p>
-  <aside class="notes"><p>Without a key the plans come from a scripted stand-in planner, one fixed plan per task; with a key the stretch asks the free model for a plan in the same schema with K.structured. The result here is SAR 12,960: 36,000 GT at SAR 0.10 per GT per day, three days, plus the 20% dangerous goods surcharge (TC-07, TC-04).</p></aside>
+  <p class="small mt-s frag"><code>"$S1.gross_tonnage"</code> means the field of step S1's result: the executor fills it in, the model never copies a number.</p>
+  <aside class="notes"><p>Task P2 of Lab 3.4. The plan is visible. Ask where S3's gross tonnage comes from. Press 1: from S1's result, filled in by code. Without a key the plans come from a scripted stand-in planner, one fixed plan per task; with a key the stretch asks the free model for a plan in the same schema with K.structured. The result here is SAR 12,960: 36,000 GT at SAR 0.10 per GT per day, three days, plus the 20% dangerous goods surcharge (TC-07, TC-04).</p></aside>
 </section>
 
 <section class="slide" data-label="Validate" id="validate-before-run" data-lo="LO8">
-  <div class="kicker">Lab 3.4 · step 1</div>
+  <div class="kicker">Validation</div>
   <h2>Check the plan in code before any tool runs</h2>
   <div class="cols cols-2">
     <ol class="bullets small">
@@ -295,64 +299,64 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
     </ol>
     <div class="trace s">
       <div class="ev user"><b>P4</b><span>"Cancel BK-24021 and tell me the fee."</span></div>
-      <div class="ev error"><b>S1</b><span><code>cancel_booking</code> writes without reading first</span></div>
-      <div class="ev error"><b>S2</b><span>no tool named <code>notify_agent</code></span></div>
-      <div class="ev final"><b>re-plan</b><span><code>get_booking</code>, then <code>cancel_booking</code></span></div>
+      <div class="ev error frag" data-frag="e"><b>S1</b><span><code>cancel_booking</code> writes without reading first</span></div>
+      <div class="ev error frag" data-frag="e"><b>S2</b><span>no tool named <code>notify_agent</code></span></div>
+      <div class="ev final frag"><b>re-plan</b><span><code>get_booking</code>, then <code>cancel_booking</code></span></div>
     </div>
   </div>
-  <aside class="notes"><p>A reactive loop can only check one call at a time, after the model has chosen it. A plan can be checked whole: budget, order, writes. The validator's problems go back to the planner as the error, exactly like a failed step. Rule 5 asks for a read before a write, not the right read: Lab 3.4 asks which read would have caught P3's clash.</p></aside>
+  <aside class="notes"><p>Lab 3.4 step 1. The five rules and task P4 are visible. The first plan was cancel_booking, then notify_agent. Ask which rules it breaks. Press 1: rules 5 and 1. Press 2: the re-plan. A reactive loop can only check one call at a time, after the model has chosen it. A plan can be checked whole: budget, order, writes. The validator's problems go back to the planner as the error, exactly like a failed step. Rule 5 asks for a read before a write, not the right read: Lab 3.4 asks which read would have caught P3's clash.</p></aside>
 </section>
 
 <section class="slide" data-label="Waves" id="execute-in-waves" data-lo="LO8">
-  <div class="kicker">Lab 3.4 · step 2</div>
-  <h2>Independent steps run together, in waves; a write runs alone</h2>
+  <div class="kicker">Running a plan</div>
+  <h2>A <dfn data-term="wave|waves">wave</dfn> runs together every step whose dependencies are done; a write runs alone</h2>
   <table class="t small">
     <tr><th>Task</th><th>Wave 1</th><th>Wave 2</th></tr>
-    <tr><td>P2 · a quote</td><td><code>get_vessel</code> and <code>search_circulars</code></td><td><code>compute_dues</code></td></tr>
-    <tr><td>P5 · three bookings</td><td>three <code>get_booking</code> calls</td><td></td></tr>
-    <tr><td>P1 · a booking</td><td><code>find_windows</code></td><td><code>create_booking</code></td></tr>
+    <tr><td>P2 · a quote</td><td class="frag" data-frag="w2"><code>get_vessel</code> and <code>search_circulars</code></td><td class="frag" data-frag="w2"><code>compute_dues</code></td></tr>
+    <tr><td>P5 · three bookings</td><td class="frag" data-frag="w5">three <code>get_booking</code> calls</td><td class="frag" data-frag="w5"></td></tr>
+    <tr><td>P1 · a booking</td><td class="frag" data-frag="w1"><code>find_windows</code></td><td class="frag" data-frag="w1"><code>create_booking</code></td></tr>
   </table>
-  <div class="callout tip small mt-s"><b>Waves set the wait.</b> A run waits for its slowest tool in each wave, not for every tool in turn.</div>
-  <p class="small mt-s">A write runs in a wave of its own, after the reads it depends on.</p>
-  <aside class="notes"><p>A wave is every step whose dependencies are done. Reads in a wave run in threads in the lab; a write always runs on its own, so a failure cannot leave two writes half done. Kim et al.'s LLM Compiler (in the sources) builds the same dependency graph to call functions in parallel.</p></aside>
+  <div class="callout tip small mt-s frag"><b>Waves set the wait.</b> A run waits for its slowest tool in each wave, not for every tool in turn.</div>
+  <aside class="notes"><p>Lab 3.4 step 2. The tasks are visible. Before each press, ask how that task's steps fall into waves. Press 1: P2, two reads together. Press 2: P5, one wave. Press 3: P1, where the write waits for its read, in a wave of its own. Press 4: what waves save. A wave is every step whose dependencies are done. Reads in a wave run in threads in the lab; a write always runs on its own, so a failure cannot leave two writes half done. Kim et al.'s LLM Compiler (in the sources) builds the same dependency graph to call functions in parallel.</p></aside>
 </section>
 
 <section class="slide" data-label="Re-plan" id="replan-after-failure" data-lo="LO8">
-  <div class="kicker">Lab 3.4 · step 3</div>
+  <div class="kicker">Re-planning</div>
   <h2>A failed step goes back to the planner with what already worked</h2>
   <div class="trace s">
     <div class="ev call"><b>S1</b><span><code>get_vessel("V-108")</code> → container, 225 m, draft 12.2 m</span></div>
-    <div class="ev error"><b>S2</b><span><code>create_booking(B02, 2026-11-09)</code> → "B02 is taken on those days by BK-24026. Use find_windows."</span></div>
-    <div class="ev guard"><b>re-plan</b><span>the failed step and its error; S1's result is kept</span></div>
-    <div class="ev call"><b>S3</b><span><code>find_windows("V-108", 2 days)</code> → B02 from 2026-11-11</span></div>
-    <div class="ev final"><b>S4</b><span><code>create_booking(B02, 2026-11-11)</code> → BK-24031</span></div>
+    <div class="ev error frag"><b>S2</b><span><code>create_booking(B02, 2026-11-09)</code> → "B02 is taken on those days by BK-24026. Use find_windows."</span></div>
+    <div class="ev guard frag"><b>re-plan</b><span>the failed step and its error; S1's result is kept</span></div>
+    <div class="ev call frag" data-frag="n"><b>S3</b><span><code>find_windows("V-108", 2 days)</code> → B02 from 2026-11-11</span></div>
+    <div class="ev final frag" data-frag="n"><b>S4</b><span><code>create_booking(B02, 2026-11-11)</code> → BK-24031</span></div>
   </div>
-  <aside class="notes"><p>The shipping agent asked for B02 on the 9th "or the earliest window after", and confirmed. Cap the re-plans (two in the lab): a plan that keeps failing is a stuck run, the same idea as Day 1's error budget. Ask: what should happen if the agent had not said "or the earliest window after"? Stop and ask, not re-plan.</p></aside>
+  <aside class="notes"><p>Lab 3.4 step 3. Press 1: the write fails. Press 2: what goes back to the planner. Press 3: the new steps. The shipping agent asked for B02 on the 9th "or the earliest window after", and confirmed. Cap the re-plans (two in the lab): a plan that keeps failing is a stuck run, the same idea as Day 1's error budget. Ask: what should happen if the agent had not said "or the earliest window after"? Stop and ask, not re-plan.</p></aside>
 </section>
 
 <section class="slide" data-label="Model calls" id="count-model-calls" data-lo="LO8">
-  <div class="kicker">Lab 3.4 · step 4</div>
-  <h2>Fewer model calls on known paths; no saving when the plan fails</h2>
+  <div class="kicker">Calls and tokens</div>
+  <h2>Reactive loop or plan: where does planning save, and where not?</h2>
   <table class="t small">
     <tr><th>Task</th><th>Tool calls</th><th>Waves</th><th>Reactive: calls, tokens</th><th>Plan: calls, tokens</th></tr>
-    <tr><td>P1 · book a window</td><td>2</td><td>2</td><td>3 · 9,900</td><td>2 · 6,600</td></tr>
-    <tr><td>P2 · a quote</td><td>3</td><td>2</td><td>4 · 14,600</td><td>2 · 7,300</td></tr>
-    <tr><td>P3 · a failed booking</td><td>4</td><td>4</td><td>5 · 20,000</td><td>3 · 13,400</td></tr>
-    <tr><td>P4 · a bad first plan</td><td>2</td><td>2</td><td>3 · 9,900</td><td>3 · 10,600</td></tr>
-    <tr><td>P5 · three reads</td><td>3</td><td>1</td><td>4 · 14,600</td><td>2 · 7,300</td></tr>
+    <tr><td>P1 · book a window</td><td>2</td><td>2</td><td>3 · 9,900</td><td class="frag" data-frag="pl">2 · 6,600</td></tr>
+    <tr><td>P2 · a quote</td><td>3</td><td>2</td><td>4 · 14,600</td><td class="frag" data-frag="pl">2 · 7,300</td></tr>
+    <tr><td>P3 · a failed booking</td><td>4</td><td>4</td><td>5 · 20,000</td><td class="frag" data-frag="pl">3 · 13,400</td></tr>
+    <tr><td>P4 · a bad first plan</td><td>2</td><td>2</td><td>3 · 9,900</td><td class="frag" data-frag="pl">3 · 10,600</td></tr>
+    <tr><td>P5 · three reads</td><td>3</td><td>1</td><td>4 · 14,600</td><td class="frag" data-frag="pl">2 · 7,300</td></tr>
   </table>
-  <aside class="notes"><p>Estimated input tokens with Day 1's numbers: about 2,600 per call plus about 700 for every tool result seen; a re-plan is counted as seeing every result, an upper bound. P4 is the warning: a bad first plan costs a second planning call and erases the saving. A task the planner cannot foresee re-plans after almost every step and becomes a reactive loop with overhead.</p></aside>
+  <p class="small mt-s frag">Fewer model calls on known paths; no saving when the first plan fails.</p>
+  <aside class="notes"><p>Lab 3.4 step 4. The reactive column is visible. Ask on which task the plan will save least. Press 1: the plan column; P4 saves nothing. Press 2: the rule. Estimated input tokens with Day 1's numbers: about 2,600 per call plus about 700 for every tool result seen; a re-plan is counted as seeing every result, an upper bound. P4 is the warning: a bad first plan costs a second planning call and erases the saving. A task the planner cannot foresee re-plans after almost every step and becomes a reactive loop with overhead.</p></aside>
 </section>
 
 <section class="slide" data-label="When to plan" id="when-to-plan" data-lo="LO8">
   <div class="kicker">Choosing the design</div>
   <h2>Plan when the path is known; react when each step depends on the last</h2>
   <div class="cols cols-2 gap-s">
-    <div class="card c-teal flat"><h4>Plan</h4><p class="small mb0">Known steps, independent reads, writes you want checked before they happen.</p></div>
-    <div class="card c-cyan flat"><h4>React</h4><p class="small mb0">Exploration: what the agent reads decides what it does next.</p></div>
+    <div class="card c-teal flat frag"><h4>Plan</h4><p class="small mb0">Known steps, independent reads, writes you want checked before they happen.</p></div>
+    <div class="card c-cyan flat frag"><h4>React</h4><p class="small mb0">Exploration: what the agent reads decides what it does next.</p></div>
   </div>
-  <div class="callout warn small mt-s"><b>Valid is not right.</b> P1's plan passes every rule and books whatever window <code>find_windows</code> returns. The agent confirmed "the earliest window", not that berth and date: the write should wait for that confirmation.</div>
-  <aside class="notes"><p>Lab 3.4 step 5. Code checks structure; it cannot check intent. Tomorrow's booking graph puts a human approval in front of writes above a risk threshold, which is the general fix for "valid but not what was meant".</p></aside>
+  <div class="callout warn small mt-s frag"><b>Valid is not right.</b> P1's plan passes every rule and books whatever window <code>find_windows</code> returns. The agent confirmed "the earliest window", not that berth and date: the write should wait for that confirmation.</div>
+  <aside class="notes"><p>Press 1: when to plan. Press 2: when to react. Before press 3, ask whether a plan that passes every rule is the plan the shipping agent meant. Press 3: P1's case. Lab 3.4 step 5. Code checks structure; it cannot check intent. Tomorrow's booking graph puts a human approval in front of writes above a risk threshold, which is the general fix for "valid but not what was meant".</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO8">
@@ -380,21 +384,21 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
   <div class="kicker">Day 3 recap</div>
   <h2>The harness, tested part by part and run by run</h2>
   <div class="cols cols-2">
-    <ul class="bullets small">
+    <ul class="bullets small frag">
       <li>A <b>harness</b> is tools, context, state and feedback; remove a part to learn what it protects.</li>
       <li>An <b>SDK</b> trades code for configuration; compare on the same tasks.</li>
     </ul>
-    <ul class="bullets small">
+    <ul class="bullets small frag">
       <li><b>Verification</b> in the loop: stopping is not succeeding.</li>
       <li><b>Planning</b>: a plan checked in code, run in waves, re-planned after a failure.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Ask each table which number from today they would put in the capstone README first. The rubric gives results over repeated trials 20 points out of 100; the capstone starter's eval command computes them, and AE-303 teaches the evaluation method behind them.</p></aside>
+  <aside class="notes"><p>Press 1: Sessions 1 and 2. Press 2: Sessions 3 and 4. Ask each table which number from today they would put in the capstone README first. The rubric gives results over repeated trials 20 points out of 100; the capstone starter's eval command computes them, and AE-303 teaches the evaluation method behind them.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-graph">
   <div class="kicker">Tomorrow · Day 4</div>
-  <h2>Graph and production: approvals, several agents, containment, an API</h2>
-  <p class="lead">Rebuild the booking flow as a checkpointed graph that pauses for the harbour master, split work between two agents, plant an instruction in a circular and contain it, and ship the booking assistant behind an API with a smoke evaluation in CI.</p>
+  <h2>Graph and production: approvals, two agents, an attack, an API</h2>
+  <p class="lead">Rebuild the booking flow as a fixed path that pauses for the harbour master and survives a restart, split work between two agents, plant an instruction in a circular and stop it, and ship the booking assistant behind an API that is tested on every change.</p>
   <aside class="notes"><p>Every Day 4 lab starts from assistant.py and a fresh port.</p></aside>
 </section>
