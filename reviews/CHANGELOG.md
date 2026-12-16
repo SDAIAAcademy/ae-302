@@ -1,5 +1,15 @@
 # Changes
 
+## 2027.4.0 (2026-12-16)
+
+- Changed (pacing): every deck now reveals lists, cards, flows, trace events and result cells one press at a time, in speaking order; the speaker notes say what each press shows and what to ask before it.
+- Added: `course-map` (the engine course map) after the Day 1 agenda. `recall-tool-call` is now the opening refresher "What this course assumes you know" (token, tool calling, schema, stateless), with "More depth: AE-203" in small text. Removed the four day cards from `four-days-one-agent` (the course map shows the days).
+- Changed: each term is defined with `<dfn>` where the room first meets it, and course.json lists the terms the build checks. Recap callouts for context window and personal data (Day 2), the national data classification levels (Day 3), indirect prompt injection, continuous integration and regression (Day 4). The PDPL, SDK, MCP, A2A, CI and OWASP are spelled out. "Agent" is defined after the Session 4 poll; earlier uses of "shipping agent" mean the person.
+- Changed: headings of slides that ask the room to predict are neutral and the result is the last press (`overlapping-tool-descriptions`, `merge-near-twins`, `retried-write-charged-twice`, `steps-multiply`, `tokens-per-turn`, `before-after-table`, `cache-aware-layout`, `which-task-protects`, `count-model-calls`, `smoke-gate`); kickers name the idea, and lab step numbers moved to the notes.
+- Changed: Day 1 trimmed to the pace band (3,032 to 2,598 words on the slides): duplicated cards and table rows moved to the notes, and `harness-around-loop` points to the course map for Days 2 to 4.
+- Labs (wording only, same text in `_src`, the notebook and `solutions`): Labs 1.1 and 1.2 say "model" where the term agent is not yet defined; Labs 1.3 and 3.3 no longer presume another course.
+- Practice bank: `q-step-success-01` says "ten-step runs" (was "ten-step agent runs"); its key is unchanged.
+
 ## 2027.3.0 (2026-12-14)
 
 - Day 1 is now "Tools and the Agent Loop". Its first three sessions teach what only an agent needs, and the opening no longer re-teaches what a language model is (AE-203 owns single calls, structured output and typed tools).

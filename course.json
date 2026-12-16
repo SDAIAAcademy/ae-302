@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-302",
   "code": "AE-302",
-  "version": "2027.3.0",
+  "version": "2027.4.0",
   "lang": "en",
   "title": "Agentic Systems Engineering: Loops, Context and Harnesses",
   "tagline": "Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness",
@@ -1005,6 +1005,8 @@
     "continuous integration|CI",
     "span|spans",
     "smoke evaluation|smoke evaluations",
-    "regression|regressions"
+    "regression|regressions",
+    "pass^5",
+    "pass@5"
   ]
 }
