@@ -89,7 +89,7 @@ out = graph.invoke(Command(resume=
     <div class="callout warn small"><b>Test it.</b> Show a colleague two payload designs for ten seconds each on the +36,400 case. Did they see the change?</div>
   </div>
   <p class="small mt-s">Every approval request should say why this change crossed the threshold, so the approver checks a reason, not a guess.</p>
-  <aside class="notes"><p>The entry asks participants to test whether an approver would notice a bad change: that is the stretch of Lab 4.1. Discuss approval fatigue: a threshold set too low is as unsafe as none, because approvals stop being decisions.</p></aside>
+  <aside class="notes"><p>Participants test whether an approver would notice a bad change: that is the stretch of Lab 4.1. Discuss approval fatigue: a threshold set too low is as unsafe as none, because approvals stop being decisions.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO4">
@@ -226,7 +226,7 @@ out = graph.invoke(Command(resume=
   </div>
   <p class="small mt">Remove any one leg and the attack below cannot complete. The OWASP agentic risk list catalogues this and related risks; check its current edition.</p>
   <p class="small mt-s">The legs come from the tools, not from the model: list what each tool reads and where each tool can send data.</p>
-  <aside class="notes"><p>The three-leg framing is widely used by practitioners; the entry names it "remove one leg". The OWASP project publishes a list of agentic AI risks; editions change, so open the current one before the cohort and map today's attack to its entry. AE-308 (Securing Language Model and Agent Applications) maps data flows, trust boundaries and exfiltration paths in depth; this session is the agent's own containment.</p></aside>
+  <aside class="notes"><p>The three-leg framing is widely used by practitioners; this course calls it "remove one leg". The OWASP project publishes a list of agentic AI risks; editions change, so open the current one before the cohort and map today's attack to its entry. AE-308 (Securing Language Model and Agent Applications) maps data flows, trust boundaries and exfiltration paths in depth; this session is the agent's own containment.</p></aside>
 </section>
 
 <section class="slide" data-label="The attack" id="planted-instruction" data-lo="LO5">
@@ -304,7 +304,7 @@ out = graph.invoke(Command(resume=
     <div class="card c-coral"><h4>Gate</h4><p class="small mb0">A smoke evaluation in CI that stops a release that got worse.</p></div>
   </div>
   <p class="small mt-s">Each limit can be tested before release: a request without a valid key fails, a spent budget stops the session, and a worse build fails the gate.</p>
-  <aside class="notes"><p>Lab 4.4 builds all three in-process with FastAPI's TestClient and an in-memory span exporter. The entry's tool slots name FastAPI, GitHub Actions or GitLab CI, and OpenTelemetry with a collector such as Langfuse or Arize Phoenix: interchangeable examples.</p></aside>
+  <aside class="notes"><p>Lab 4.4 builds all three in-process with FastAPI's TestClient and an in-memory span exporter. FastAPI, GitHub Actions or GitLab CI, and OpenTelemetry with a collector such as Langfuse or Arize Phoenix are interchangeable examples, not endorsements.</p></aside>
 </section>
 
 <section class="slide" data-label="Endpoint" id="key-decides-identity" data-lo="LO6">
@@ -336,7 +336,7 @@ def ask(body: Ask, x_api_key: str = Header(default="")):
     </ul>
   </div>
   <p class="small mt-s">A trace id links the answer a user complains about to the tool calls that produced it.</p>
-  <aside class="notes"><p>The stand-in run produced exactly these two spans; the spans come from real code, only the model is scripted. Check the current OpenTelemetry semantic conventions for generative AI before naming model-call attributes; the entry lists tracing attribute names as content to refresh.</p></aside>
+  <aside class="notes"><p>The stand-in run produced exactly these two spans; the spans come from real code, only the model is scripted. Tracing attribute names change between releases: before each cohort, check the current OpenTelemetry semantic conventions for generative AI and use their names for model-call attributes.</p></aside>
 </section>
 
 <section class="slide" data-label="The gate" id="smoke-gate" data-lo="LO6">
@@ -368,7 +368,7 @@ def ask(body: Ask, x_api_key: str = Header(default="")):
   </div>
   <div class="callout warn small mt"><b>Never alone:</b> waive a fee, share another agent's contacts, approve its own risky change, follow instructions found in documents.</div>
   <p class="small mt-s">A reader should learn from the README what the agent can do, what it may never do alone, and whom to call when it stops.</p>
-  <aside class="notes"><p>The entry's responsible-use line asks the README to list what the agent must never decide alone. The capstone README carries the same sections, with the numbers from the participant's own evaluation.</p></aside>
+  <aside class="notes"><p>For responsible use, the README lists what the agent must never decide alone. The capstone README carries the same sections, with the numbers from the participant's own evaluation.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO6">
