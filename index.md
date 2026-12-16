@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.3.0"
+version: "2027.4.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-302/index.html"
@@ -211,4 +211,4 @@ An individual research agent over the synthetic documents of the port authority 
 
 SDAIA Academy · AI Engineering Track · Agentic Systems Engineering: Loops, Context and Harnesses
 
-Course version 2027.3.0 · engine 1.1.1 · built 2026-12-16 · commit 1e26742
+Course version 2027.4.0 · engine 1.1.1 · built 2026-12-16 · commit 57c6bba

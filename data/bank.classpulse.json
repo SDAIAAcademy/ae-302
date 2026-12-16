@@ -71,9 +71,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
-      "slide": 16
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
+      "slide": 17
     },
     {
       "id": "checkpoint-2-q1",
@@ -102,14 +102,14 @@
         "Treats every timeout as safe to repeat, though this write may already have happened",
         "",
         "Reports a failure that may not have happened, after a fee may have been charged",
-        "Treats a known network failure as a bug and leaves the agent without an answer"
+        "Treats a known network failure as a bug and leaves the shipping agent without an answer"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
-      "slide": 26
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
+      "slide": 27
     },
     {
       "id": "checkpoint-3-q1",
@@ -143,9 +143,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
-      "slide": 34
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
+      "slide": 35
     },
     {
       "id": "checkpoint-4-q1",
@@ -179,9 +179,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
-      "slide": 45
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
+      "slide": 46
     },
     {
       "id": "checkpoint-1-q1",
@@ -215,8 +215,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 10
     },
     {
@@ -251,8 +251,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 20
     },
     {
@@ -287,8 +287,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 28
     },
     {
@@ -323,8 +323,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 37
     },
     {
@@ -359,8 +359,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 9
     },
     {
@@ -395,8 +395,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 16
     },
     {
@@ -431,8 +431,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 23
     },
     {
@@ -467,8 +467,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 33
     },
     {
@@ -503,8 +503,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 9
     },
     {
@@ -539,8 +539,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 17
     },
     {
@@ -575,8 +575,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 24
     },
     {
@@ -611,8 +611,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 32
     },
     {
@@ -647,9 +647,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
-      "slide": 12
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
+      "slide": 13
     },
     {
       "id": "q-tool-set-tokens-01",
@@ -683,9 +683,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
-      "slide": 15
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
+      "slide": 16
     },
     {
       "id": "q-retried-write-01",
@@ -713,15 +713,15 @@
       "misconceptions": [
         "Assumes the service removes duplicate writes by itself",
         "",
-        "Stops the double charge but loses recovery from real transient errors, and the agent still hears 'failed' after a charge",
+        "Stops the double charge but loses recovery from real transient errors, and the shipping agent still hears 'failed' after a charge",
         "Believes a timeout proves the write did not happen"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
-      "slide": 22
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
+      "slide": 23
     },
     {
       "id": "q-error-budget-01",
@@ -755,14 +755,14 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
-      "slide": 24
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
+      "slide": 25
     },
     {
       "id": "q-step-success-01",
       "type": "single",
-      "prompt": "A team wants 90% of its ten-step agent runs to finish. A failed step ends the run, and steps fail independently. About what success rate does each step need?",
+      "prompt": "A team wants 90% of its ten-step runs to finish. A failed step ends the run, and steps fail independently. About what success rate does each step need?",
       "options": [
         "90% per step, because each step only needs to meet the run's own target",
         "95% per step, because ten steps at 95% leave the run a 5% margin",
@@ -791,9 +791,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
-      "slide": 29
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
+      "slide": 30
     },
     {
       "id": "q-run-cost-01",
@@ -827,9 +827,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
-      "slide": 32
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
+      "slide": 33
     },
     {
       "id": "q-stop-rules-01",
@@ -863,9 +863,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
-      "slide": 40
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
+      "slide": 41
     },
     {
       "id": "q-context-cuts-01",
@@ -899,8 +899,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 8
     },
     {
@@ -936,8 +936,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 14
     },
     {
@@ -972,8 +972,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 26
     },
     {
@@ -1008,8 +1008,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 32
     },
     {
@@ -1044,8 +1044,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 8
     },
     {
@@ -1080,8 +1080,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 14
     },
     {
@@ -1116,8 +1116,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 22
     },
     {
@@ -1153,8 +1153,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 28
     },
     {
@@ -1189,8 +1189,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 31
     },
     {
@@ -1225,8 +1225,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 5
     },
     {
@@ -1261,8 +1261,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 13
     },
     {
@@ -1297,8 +1297,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 22
     },
     {
@@ -1333,8 +1333,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797384466000,
-      "updatedAt": 1797384466000,
+      "createdAt": 1797434202000,
+      "updatedAt": 1797434202000,
       "slide": 28
     }
   ]

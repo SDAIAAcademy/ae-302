@@ -1,6 +1,6 @@
 # Agentic Systems Engineering: labs
 
-Hands-on notebooks for the SDAIA Academy course **AE-302 Agentic Systems Engineering: Loops, Context and Harnesses (هندسة الأنظمة الوكيلية: الحلقات والسياق وأطر التشغيل)**. Every lab builds a piece of the **booking assistant** (مساعد حجز الأرصفة) of **a port authority on a fictional coast** (هيئة موانئ على ساحل خيالي, the case organisation), which runs a berth schedule, bilingual tariff circulars and a booking service with write actions. Each lab starts from a supplied reference state, so none depends on an earlier one.
+Hands-on notebooks for the SDAIA Academy course **AE-302 Agentic Systems Engineering: Loops, Context and Harnesses (هندسة الأنظمة التوكيلية: الحلقات والسياق وبيئات التشغيل)**. Every lab builds a piece of the **booking assistant** (مساعد حجز الأرصفة) of **a port authority on a fictional coast** (هيئة موانئ على ساحل خيالي, the case organisation), which runs a berth schedule, bilingual tariff circulars and a booking service with write actions. Each lab starts from a supplied reference state, so none depends on an earlier one.
 
 Every lab runs end to end **without a key**, and that is the default: the model's part is played by scripted stand-ins (`standin.py`) or recorded runs, and each notebook prints which one ran. The stand-ins are scripts, not models: their numbers describe the script. To run the labs on **free models over an API**, set `AGENT_LIVE=1` with a key (below). Nothing runs a model on your machine, and a laptop CPU or a Colab CPU runtime is enough.
 

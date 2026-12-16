@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "day5"
 day: 5
 language: "en"
@@ -45,6 +45,8 @@ AI Engineering Track · 4 teaching days + capstone day · 8 min talk and demo ·
 #### [day5#report-over-trials] Success over repeated trials, and what a completed task costs
 
 *The numbers the README reports*
+
+pass^5: the share of tasks passed in all five trials. pass@5: the share passed in at least one.
 
 | Config | pass^5 | pass@5 | per trial | cost per completed task |
 | --- | --- | --- | --- | --- |

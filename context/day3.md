@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -49,13 +49,13 @@ Course map: Day 3 of 4, session 1 of 4
 - **Tools.** Typed contracts, useful errors, checks in code.
 - **Context.** Prompt, context file, skills, budgets.
 - **State.** History, the database, sessions, traces.
-- **Feedback.** Stop rules, gates, verification, evaluation.
+- **Feedback.** Stop rules, gates, checks, evaluation.
 
 The same model behind two harnesses is two different agents. Most of this course's engineering is in these four boxes.
 
 #### [day3#assistant-named-parts] The reference agent has named parts you can switch off
 
-*labs/assistant.py*
+*The reference assistant*
 
 | Part | What it does |
 | --- | --- |
@@ -63,11 +63,11 @@ The same model behind two harnesses is two different agents. Most of this course
 | `context_file` | data/assistant/AGENTS.md in the prompt |
 | `useful_errors` | errors that say what to send instead |
 | `step_budget` | 8 model calls, not 40 |
-| `write_gate` | writes run only when the agent's message says "I confirm" |
+| `write_gate` | writes run only when the shipping agent's message says "I confirm" |
 
 #### [day3#remove-one-part] Remove one part, run the same ten tasks, compare the traces
 
-*Lab 3.1*
+*One part at a time*
 
 1. **1 · Predict** which tasks break
 2. **2 · Baseline** full harness
@@ -78,7 +78,7 @@ The same model behind two harnesses is two different agents. Most of this course
 
 Change one part at a time. If two parts change together, a drop in passes cannot be traced to either of them.
 
-#### [day3#which-task-protects] Each part protects a task, if the tasks test it
+#### [day3#which-task-protects] Which task does each part protect?
 
 *What to expect, and the stand-in's run*
 
@@ -89,11 +89,13 @@ Change one part at a time. If two parts change together, a drop in passes cannot
 | `prompt_rules` | T02 superseded tariff, T10 scope | no rule to cite TC-07 or decline | T10 only |
 | `step_budget` | none of the ten | until a tool never finishes | none lost |
 
-#### [day3#remove-scaffolding] Re-test the scaffolding when the model changes
+Each part protects a task only if the tasks test it.
 
-*A durable habit*
+#### [day3#remove-scaffolding] Re-test the scaffolding, the parts that make up for a weak model, when the model changes
 
-- Some harness parts compensate for a weak model: long prompts, extra checks, forced steps.
+*When the model changes*
+
+- Long prompts, extra checks, forced steps.
 - A stronger model may not need them, and they still cost tokens and latency.
 - Other parts never go: the write gate and the ownership check protect people, not the model.
 
@@ -136,11 +138,11 @@ Run the reference booking assistant on ten tasks, remove one harness part, run a
 
 Course map: Day 3 of 4, session 2 of 4
 
-#### [day3#sdk-is-a-harness] An agent SDK is a harness someone else wrote
+#### [day3#sdk-is-a-harness] An agent SDK (software development kit) is a harness someone else wrote
 
-*Agent SDKs*
+*Ready-made harnesses*
 
-- **OpenAI Agents SDK.** Agents, tools, handoffs, guardrails, sessions, tracing. Used in Lab 3.2.
+- **OpenAI Agents SDK.** Agents, tools, handoffs, guardrails (checks on input or output), sessions, tracing. Used in Lab 3.2.
 - **smolagents.** Hugging Face's small agent library; agents that can write code as actions.
 - **Google ADK.** Agent Development Kit: agents, tools and workflows.
 
@@ -148,7 +150,7 @@ These three are interchangeable examples. Each has a loop inside: find it, and t
 
 #### [day3#sdk-on-free-model] The SDK on any model: wrap a client, list the tools
 
-*Lab 3.2 · step 1*
+*Any model behind the SDK*
 
 ```python
 # file: Lab 3.2
@@ -164,7 +166,7 @@ The tools and the prompt are the same as in your own loop. Only the loop changes
 
 #### [day3#own-loop-vs-sdk] Code size, trace, control: what you gain and what you give up
 
-*Lab 3.2 · steps 3 and 4*
+*Own loop or SDK*
 
 |  | Own loop | SDK |
 | --- | --- | --- |
@@ -179,6 +181,8 @@ The tools and the prompt are the same as in your own loop. Only the loop changes
 
 - **What you get.** No loop to operate; built-in tools such as search or code execution in the provider's sandbox.
 - **What you give up.** Where the data goes, which tools run, what is logged, and whether the same agent runs on another model.
+
+> **Recap.** Saudi Arabia's national data classification has four levels, from highest: Top Secret, Secret, Restricted, Public.
 
 > **For the port authority of the case.** The booking list holds personal data classified Restricted (TC-05). Before any hosted option, ask where it would be processed and stored, against the Personal Data Protection Law.
 
@@ -231,11 +235,11 @@ Course map: Day 3 of 4, session 3 of 4
 
 - **The service said yes.** It checks length and overlaps, not depth. The circular asks the assistant to check.
 
-A check in code turns the circular's rule into a test that the loop must pass before it may stop.
+A check in code that the result must pass before the loop may stop is verification.
 
 #### [day3#check-in-code] Check every booking the run touched, in code
 
-*Lab 3.3 · step 2*
+*What the check tests*
 
 - Kind of vessel against kind of berth
 - Length plus 20 m against the berth's length
@@ -248,7 +252,7 @@ Each problem names the booking, the rule, the circular and the next step, so the
 
 #### [day3#loop-may-not-stop] The loop may not stop while the check fails
 
-*Lab 3.3 · step 3*
+*Checks inside the loop*
 
 - call: `create_booking(V-108, B03, 2026-11-15, 2 days)` → BK-24031
 - stop?: "Booked BK-24031 at B03."
@@ -308,12 +312,12 @@ Course map: Day 3 of 4, session 4 of 4
 
 *Planning and re-planning*
 
-- **Reactive loop.** One model call per step: look at the last result, choose the next call. Adapts at every step; pays a call and a growing context for every step.
-- **Plan-and-execute.** One call writes the whole plan; code checks it and runs it. The model is called again only to re-plan after a failure, and to answer.
+- **The model every time.** A reactive loop: one model call per step, choosing the next call from the last result. Adapts at every step; pays a call and a growing context for every step.
+- **A plan made once.** Plan-and-execute: one call writes the whole plan; code checks it and runs it. The model is called again only to re-plan after a failure, and to answer.
 
 #### [day3#plan-as-data] A plan is data: steps, tools, arguments and dependencies
 
-*Lab 3.4 · task P2*
+*Plans as data*
 
 ```json
 // file: plan for P2: quote V-401 for 3 days with dangerous goods
@@ -327,7 +331,7 @@ Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#validate-before-run] Check the plan in code before any tool runs
 
-*Lab 3.4 · step 1*
+*Validation*
 
 1. Every tool exists.
 2. At most six steps.
@@ -340,9 +344,9 @@ Course map: Day 3 of 4, session 4 of 4
 - S2: no tool named `notify_agent`
 - re-plan: `get_booking`, then `cancel_booking`
 
-#### [day3#execute-in-waves] Independent steps run together, in waves; a write runs alone
+#### [day3#execute-in-waves] A wave runs together every step whose dependencies are done; a write runs alone
 
-*Lab 3.4 · step 2*
+*Running a plan*
 
 | Task | Wave 1 | Wave 2 |
 | --- | --- | --- |
@@ -352,11 +356,9 @@ Course map: Day 3 of 4, session 4 of 4
 
 > **Waves set the wait.** A run waits for its slowest tool in each wave, not for every tool in turn.
 
-A write runs in a wave of its own, after the reads it depends on.
-
 #### [day3#replan-after-failure] A failed step goes back to the planner with what already worked
 
-*Lab 3.4 · step 3*
+*Re-planning*
 
 - S1: `get_vessel("V-108")` → container, 225 m, draft 12.2 m
 - S2: `create_booking(B02, 2026-11-09)` → "B02 is taken on those days by BK-24026. Use find_windows."
@@ -364,9 +366,9 @@ A write runs in a wave of its own, after the reads it depends on.
 - S3: `find_windows("V-108", 2 days)` → B02 from 2026-11-11
 - S4: `create_booking(B02, 2026-11-11)` → BK-24031
 
-#### [day3#count-model-calls] Fewer model calls on known paths; no saving when the plan fails
+#### [day3#count-model-calls] Reactive loop or plan: where does planning save, and where not?
 
-*Lab 3.4 · step 4*
+*Calls and tokens*
 
 | Task | Tool calls | Waves | Reactive: calls, tokens | Plan: calls, tokens |
 | --- | --- | --- | --- | --- |
@@ -376,6 +378,8 @@ A write runs in a wave of its own, after the reads it depends on.
 | P4 · a bad first plan | 2 | 2 | 3 · 9,900 | 3 · 10,600 |
 | P5 · three reads | 3 | 1 | 4 · 14,600 | 2 · 7,300 |
 
+Fewer model calls on known paths; no saving when the first plan fails.
+
 #### [day3#when-to-plan] Plan when the path is known; react when each step depends on the last
 
 *Choosing the design*
@@ -383,7 +387,7 @@ A write runs in a wave of its own, after the reads it depends on.
 - **Plan.** Known steps, independent reads, writes you want checked before they happen.
 - **React.** Exploration: what the agent reads decides what it does next.
 
-> **Valid is not right.** P1's plan passes every rule and books whatever window `find_windows` returns. The agent confirmed "the earliest window", not that berth and date: the write should wait for that confirmation.
+> **Valid is not right.** P1's plan passes every rule and books whatever window `find_windows` returns. The shipping agent confirmed "the earliest window", not that berth and date: the write should wait for that confirmation.
 
 #### [day3#checkpoint-4] Three bookings, two calls
 
@@ -421,8 +425,8 @@ Validate the plans for five booking tasks and catch a bad one, execute the rest 
 - **Verification** in the loop: stopping is not succeeding.
 - **Planning**: a plan checked in code, run in waves, re-planned after a failure.
 
-#### [day3#tomorrow-graph] Graph and production: approvals, several agents, containment, an API
+#### [day3#tomorrow-graph] Graph and production: approvals, two agents, an attack, an API
 
 *Tomorrow · Day 4*
 
-Rebuild the booking flow as a checkpointed graph that pauses for the harbour master, split work between two agents, plant an instruction in a circular and contain it, and ship the booking assistant behind an API with a smoke evaluation in CI.
+Rebuild the booking flow as a fixed path that pauses for the harbour master and survives a restart. Split work between two agents, plant an instruction in a circular and stop it, and ship the booking assistant behind an API that is tested on every change.

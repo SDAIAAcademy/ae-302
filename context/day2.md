@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -44,11 +44,13 @@ Course map: Day 2 of 4, session 1 of 4
 
 #### [day2#what-fills-the-window] Everything the model sees, on every call, is a budget
 
-*Context engineering*
+*What the model sees*
+
+> **Recap.** The context window is the most tokens a model accepts in one request: prompt, tools, history and results together.
 
 | Part of each request | Grows? |
 | --- | --- |
-| System prompt and context file | no |
+| System prompt | no |
 | Tool definitions (the booking assistant's eleven: 1,754 tokens) | no |
 | The task | no |
 | Assistant turns and tool calls | every step |
@@ -57,17 +59,21 @@ Course map: Day 2 of 4, session 1 of 4
 - **Cost.** Each step pays for all earlier steps again.
 - **Quality.** A long context buries the facts that matter among the ones that do not.
 
-#### [day2#tokens-per-turn] A nineteen-call task crosses a 4,000-token budget at turn 10
+Choosing what enters each request, and what stays out, is context engineering.
+
+#### [day2#tokens-per-turn] A nineteen-call task meets a 4,000-token budget: at which turn does it cross?
 
 *Measured on the reference long task*
 
+The task: every line L1 booking in November with berth and dues, free berths from 2026-11-15, and the circulars that apply.
+
 - **2,022** tokens in the first request
-- **6,665** tokens in the last request
 - **10** first turn over the 4,000-token budget
+- **6,665** tokens in the last request
 
-The task: every line L1 booking in November with berth and dues, free berths from 2026-11-15, and the circulars that apply. Most of the growth is tool results: schedules and whole circulars.
+Most of the growth is tool results: schedules and whole circulars.
 
-#### [day2#offload-to-files] Offload: keep big results in files, give the model a stub
+#### [day2#offload-to-files] Offloading keeps a big result in a file and gives the model a short stub
 
 *Cut 1*
 
@@ -85,11 +91,13 @@ def offload(name, args, result):
 # plus a tool: read_result(file, start, length)
 ```
 
+It runs as a hook: code the harness calls at a fixed point, here after every tool call.
+
 **5,389 → 4,138** history tokens, six results offloaded
 
 - **Nothing is lost.** The full result is one tool call away.
 
-#### [day2#compact-old-turns] Compaction: replace old turns with notes, keep recent ones
+#### [day2#compact-old-turns] Compaction replaces old turns with short notes and keeps the recent ones
 
 *Cut 2*
 
@@ -101,9 +109,9 @@ def offload(name, args, result):
 
 - **A bug we hit.** The second compaction dropped the first one's notes. Carry them forward.
 
-#### [day2#before-after-table] A cut that saves tokens and fails the task is not a saving
+#### [day2#before-after-table] Three configurations on one long task: which would you ship?
 
-*The evidence the outcome asks for · stand-in run*
+*Before and after · stand-in run*
 
 | Configuration | Largest request | Input tokens, whole run | Cost | Success |
 | --- | --- | --- | --- | --- |
@@ -111,20 +119,23 @@ def offload(name, args, result):
 | offload | 6,717 | 28,380 | 0 | yes |
 | offload + compact | 4,853 | 22,365 | 0 | yes, but the berth hire is gone |
 
-> **Read the success column first.** Then the traces: which fact did the cut lose, and did the check notice?
+> **A cut that saves tokens and fails the task is not a saving.** Read the success column first, then the traces: which fact did the cut lose, and did the check notice?
 
-#### [day2#cache-aware-layout] Stable first, volatile last: the prefix is what providers reuse
+#### [day2#cache-aware-layout] Where should the date go in the system prompt: top or bottom?
 
-*Cache-aware layout · AE-312 goes deeper*
+*Request layout*
+
+Providers cache the work on a request's unchanged start, its prefix, and often charge less to reuse it.
 
 | Where the date goes | Shared prefix of two days' requests |
 | --- | --- |
 | Top of the system prompt | 12 of 188 tokens |
 | Bottom of the system prompt | 186 of 188 tokens |
 
-- Providers can reuse the work on an unchanged request prefix, often at a lower price.
-- Order: system prompt, tool definitions, context file, then the conversation.
+- Stable first, volatile last: system prompt, tool definitions, then the conversation.
 - Compaction rewrites the middle: do it rarely, not every turn.
+
+Prompt caching in depth: AE-312.
 
 #### [day2#checkpoint-1] Which cut loses information?
 
@@ -165,17 +176,21 @@ Course map: Day 2 of 4, session 2 of 4
 
 #### [day2#session-ends-assistant-forgets] A session ends, and the booking assistant forgets everything
 
-*Memory across sessions*
+*Between sessions*
 
 - **One call.** What the model sees now: prompt, tools, history.
 - **One session.** The history your loop resends, then throws away.
 - **Across sessions.** Nothing, unless you store it and load it next time.
 
-> **The cost of forgetting.** The shipping agent of line L1 states the same two preferences every week, and the booking assistant ignores them whenever they are not restated.
+> **The cost of forgetting.** The shipping agent of line L1 restates the same two preferences every week; unstated, they are ignored.
+
+A memory is stored text that the harness puts back into context in a later session; the model itself learns nothing.
 
 #### [day2#what-deserves-memory] Remember how to serve; ask a tool what is true
 
-*Lab 2.2 · step 1*
+*Preference or fact*
+
+> **Recap.** Personal data is any information that identifies a person, directly or indirectly.
 
 | Candidate | Decision | Why |
 | --- | --- | --- |
@@ -211,9 +226,9 @@ CREATE TABLE memories (
 - unsafe: `recall(agent_code="L1-4417")` → line L1's two working preferences
 - scoped: `recall()` on the store bound to L2-2290 → nothing
 
-#### [day2#ten-sessions-three-writers] Ten sessions, three memory writers
+#### [day2#ten-sessions-three-writers] Ten sessions, three memory writers: what the harness stores when a session ends
 
-*Lab 2.2 · step 3*
+*Comparing memory writers*
 
 | Memory writer | Checks passed | Recalled tokens, all sessions |
 | --- | --- | --- |
@@ -225,9 +240,9 @@ CREATE TABLE memories (
 
 #### [day2#recall-a-capped-few] Everything recalled is resent on every call of the session
 
-*Lab 2.2 · step 4*
+*The cost of recall*
 
-| Recall from 60 memories | Tokens per call | Over 10 calls |
+| Memories recalled, of 60 | Tokens per call | Over 10 calls |
 | --- | --- | --- |
 | newest 3 | 79 | 790 |
 | newest 10 | 263 | 2,630 |
@@ -238,12 +253,12 @@ CREATE TABLE memories (
 
 #### [day2#expire-and-forget] Memories expire, and forget means delete
 
-*Lab 2.2 · step 5*
+*Retention*
 
 - **Retention.** Each memory expires 90 days after it was last written; expired rows are never recalled.
 - **On request.** "Forget everything about us" deletes the whole scope, and only that scope.
 
-> **PDPL.** Collect only what the purpose needs, keep it only as long as needed, and destroy it when asked. FN-106 covers the law itself.
+> **The law.** Saudi Arabia's Personal Data Protection Law (PDPL): collect only what the purpose needs, keep it only as long as needed, destroy it when asked.
 
 #### [day2#checkpoint-2] Another company's memories
 
@@ -283,17 +298,17 @@ Sort ten memory candidates, build a SQLite memory scoped to the signed-in shippi
 
 Course map: Day 2 of 4, session 3 of 4
 
-#### [day2#three-kinds-of-context] Context file, skills, memory: three stores, three lifetimes
+#### [day2#three-kinds-of-context] Three stores, three lifetimes
 
 *What goes where*
 
-- **Context file.** Every session needs it: the port, how to work, what never to do. Short. Always loaded.
-- **Skill.** Some tasks need it: how to quote a tariff, how to change a booking. A one-line index entry; the body on demand.
-- **Memory.** Learned in one session, needed in another (Session 2): scoped to one agent, capped, expiring.
+- **Every session.** A context file, standing instructions loaded at the start of every session: the port, how to work, what never to do. Short.
+- **Some tasks.** A skill, instructions for one kind of task, loaded only when needed: quoting a tariff, changing a booking. A one-line index entry; the body on demand.
+- **One user, later.** A memory (Session 2): scoped to one agent code, capped, expiring.
 
 #### [day2#assistant-context-file] A context file is short on purpose
 
-*data/assistant/AGENTS.md*
+*The booking assistant's context file*
 
 ```markdown
 <!-- file: AGENTS.md (excerpt) -->
@@ -312,7 +327,7 @@ Course map: Day 2 of 4, session 3 of 4
 - **Pointers, not procedures.** It says when to load a skill; the skill says how.
 - **Paid on every call.** Every line is in every request, for the whole session.
 
-#### [day2#skill-anatomy] Front matter for the index, a body for the procedure
+#### [day2#skill-anatomy] A skill file has two parts: the front matter between the --- lines, and the body
 
 *A skill is a folder*
 
@@ -334,7 +349,7 @@ description: Quote berth hire for a vessel and
 
 - **The description is a trigger.** It is all the model sees until it loads the skill. Write when to use it, not what it is.
 
-#### [day2#staged-loading] Index always, body on demand, files only when asked
+#### [day2#staged-loading] Staged loading: the index always, a body on demand, a file only when asked
 
 *Three stages*
 
@@ -345,7 +360,7 @@ description: Quote berth hire for a vessel and
 - **75** tokens for the index of two skills
 - **508** tokens for every body and file in the prompt
 
-#### [day2#skill-in-trace] The trace shows the skill loaded before the tariff was computed
+#### [day2#skill-in-trace] The trace is the evidence that the skill was used
 
 *The evidence · stand-in run*
 
@@ -392,12 +407,12 @@ Write the context file into the booking assistant's prompt, parse two skills int
 
 Course map: Day 2 of 4, session 4 of 4
 
-#### [day2#why-a-protocol] A protocol lets any host discover tools it was not written with
+#### [day2#why-a-protocol] The Model Context Protocol (MCP) lets an app find and call tools it was not written with
 
-*Model Context Protocol*
+*Sharing tools*
 
-- **Without it.** Every host imports every tool: the booking assistant's code, an IDE's plugin and a desktop app each wrap the circulars their own way.
-- **With it.** One server over the circulars. Each host connects, asks what is there, and calls it.
+- **Without it.** Every host, an app that runs a model, wraps the circulars its own way: the booking assistant, an IDE plugin, a desktop app.
+- **With it.** One server over the circulars. Each host connects, asks what is there (discovery), and calls it.
 
 | A server offers | Example |
 | --- | --- |
@@ -418,7 +433,7 @@ Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#server-in-code] A server is decorated functions
 
-*Lab 2.4 · step 2*
+*Writing a server*
 
 ```python
 # file: Lab 2.4 (excerpt)
@@ -438,18 +453,18 @@ def circular(circular_id: str) -> str: ...
 
 #### [day2#provided-test-client] The provided test client speaks only the protocol
 
-*The outcome's evidence*
+*Testing through the protocol*
 
 - Discovers both tools, each with a description and a typed schema
 - `TC-07` returns the rate in force; `TC-99` is an error result
 - An Arabic query finds TC-06; results carry each circular's status
 - The index resource lists eight circulars; a circular reads by ID
 
-**8 / 8** checks passed by the reference server, in-process and over stdio
+**8 / 8** checks passed by the reference server, in-process and as a separate process
 
 #### [day2#discovery-trace] The booking assistant learns the tools at run time: discovery, then calls
 
-*Lab 2.4 · step 4 · stand-in run*
+*Discovery at run time · stand-in run*
 
 - discover: `search_circulars(k, query)`
 - discover: `get_circular(circular_id)`
@@ -457,7 +472,7 @@ def circular(circular_id: str) -> str: ...
 - result: `{"circular_id": "TC-06", "status": "in force", ...}`
 - final: "Cancellation fee: free 3 or more days before arrival; otherwise 25% of the booking's berth hire, rounded to the riyal (TC-06)."
 
-#### [day2#agent-to-agent-concept] Agent-to-agent: delegate a task, not a function call
+#### [day2#agent-to-agent-concept] Agent-to-agent delegation hands over a task, not a function call
 
 *A concept for Day 4*
 
@@ -467,7 +482,7 @@ def circular(circular_id: str) -> str: ...
 | You send | a tool call with arguments | a task in words |
 | You get | a result, at once | a result, possibly later, with status |
 
-> **The A2A protocol** describes an agent with a card (what it can do) and a task lifecycle. Day 4 splits research and drafting between two agents and asks when that pays.
+> **The Agent2Agent (A2A) protocol** describes an agent with a card (what it can do) and a task lifecycle. Day 4 splits research and drafting between two agents and asks when that pays.
 
 #### [day2#checkpoint-4] How did the booking assistant learn the tool names?
 
@@ -509,4 +524,4 @@ Build an MCP server over the circulars, pass the provided test client, and conne
 
 *Tomorrow · Day 3*
 
-Remove one harness part and watch what breaks, rebuild the booking assistant on an agent SDK, check every booking against the schedule before the loop may stop, and plan a task before running it.
+Remove one part of the harness and watch what breaks, rebuild the booking assistant on a ready-made framework, check every booking against the schedule before the loop may stop, and plan a task before running it.
