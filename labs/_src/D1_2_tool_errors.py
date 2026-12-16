@@ -52,7 +52,7 @@ import port
 # |---|---|---|---|
 # | `fix_args` | an unknown berth, a date in words, days out of range | the **model** | reads the error, sends other arguments |
 # | `retry` | HTTP 503, HTTP 429, a timeout | the **harness** | sends the same call again, a bounded number of times |
-# | `change_course` | the berth is taken, the code does not own the vessel | **nobody retries** | another tool, or tell the agent |
+# | `change_course` | the berth is taken, the code does not own the vessel | **nobody retries** | another tool, or ask the user |
 #
 # ✏️ **Exercise** · Write `kind_of(error)` with simple rules on the text, and check it against the labels.
 
@@ -233,7 +233,7 @@ for label, cls in (("plain port", port.Port), ("keyed port", KeyedPort)):
 
 # %% [markdown]
 # 🔍 On the plain port the retried booking is refused, **by its own first attempt**: "B02 is taken by BK-24031". An
-# agent that reads this tells the shipping agent the booking failed, and may book another berth. On the keyed port
+# assistant that reads this tells the shipping agent the booking failed, and may book another berth. On the keyed port
 # the retry returns `BK-24031`.
 
 # %% [markdown]
@@ -241,7 +241,7 @@ for label, cls in (("plain port", port.Port), ("keyed port", KeyedPort)):
 #
 # Twenty scripted runs each need six good results from the vessel-position feed. In fourteen of them the feed is
 # healthy (one call in ten fails); in six it is broken (nine calls in ten fail). Without a budget a broken run keeps
-# calling until the step budget of 40 ends. An **error budget** stops it early, with a reason a person can act on.
+# calling until its limit of 40 steps ends. An **error budget** stops it early, with a reason a person can act on.
 #
 # ✏️ **Exercise** · Write `ErrorBudget(per_tool=2, per_run=4)`: `record(tool, ok)` counts **consecutive** errors per tool
 # (a success resets that tool) and all errors in the run; `exhausted()` returns a reason string once either limit is
@@ -339,4 +339,4 @@ else:
 #
 # 1. Why does the harness, not the model, retry an HTTP 503?
 # 2. A timeout came back from `cancel_booking`. Was the booking cancelled? How do you find out safely?
-# 3. Where must the request key be stored for a retry to be safe, and why not in the harness's memory?
+# 3. Where must the request key be stored for a retry to be safe, and why not in a variable of the running harness?

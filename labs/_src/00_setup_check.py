@@ -106,7 +106,7 @@ else:
 # %% [markdown]
 # ## 4 · `uv` for PEP 723 scripts
 #
-# Standalone programs in this course (the MCP server, the CI smoke evaluation) are single files that
+# Standalone programs in this course (a tool server on Day 2, a release check on Day 4) are single files that
 # declare their own dependencies in a `# /// script` block (PEP 723). `uv run file.py` builds an isolated environment
 # for them on the fly.
 

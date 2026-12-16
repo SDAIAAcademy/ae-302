@@ -264,8 +264,8 @@
   <div class="kicker">What goes where</div>
   <h2>Three stores, three lifetimes</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal frag"><h4>Every session</h4><p class="small mb0">A <dfn data-term="context file|context files">context file</dfn>: the port, how to work, what never to do. Short; always loaded.</p></div>
-    <div class="card c-cyan frag"><h4>Some tasks</h4><p class="small mb0">A <dfn data-term="skill|skills">skill</dfn>: how to quote a tariff or change a booking. A one-line index entry; the body on demand.</p></div>
+    <div class="card c-teal frag"><h4>Every session</h4><p class="small mb0">A <dfn data-term="context file|context files">context file</dfn>, standing instructions loaded at the start of every session: the port, how to work, what never to do. Short.</p></div>
+    <div class="card c-cyan frag"><h4>Some tasks</h4><p class="small mb0">A <dfn data-term="skill|skills">skill</dfn>, instructions for one kind of task, loaded only when needed: quoting a tariff, changing a booking. A one-line index entry; the body on demand.</p></div>
     <div class="card c-coral frag"><h4>One user, later</h4><p class="small mb0">A memory (Session 2): scoped to one agent code, capped, expiring.</p></div>
   </div>
   <aside class="notes"><p>One store per press, named by who needs it and when. Coding agents use the same three: a file such as AGENTS.md at the root of a repository, skills as folders with a SKILL.md, and memory files. The names differ by product; the lifetimes are what matter. Ask: where would the rule "TC-02 is superseded" go? In the context file, because every session needs it.</p></aside>
@@ -295,7 +295,7 @@
 
 <section class="slide" data-label="Skills" id="skill-anatomy" data-lo="LO2">
   <div class="kicker">A skill is a folder</div>
-  <h2>The front matter, between the --- lines, feeds the index; the body holds the procedure</h2>
+  <h2>A skill file has two parts: the front matter between the --- lines, and the body</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="skills/tariff-quote/SKILL.md"><code class="language-markdown">---
 name: tariff-quote
@@ -311,7 +311,7 @@ description: Quote berth hire for a vessel and
 5. Need the working? Read reference.md.</code></pre>
     <div class="card c-cyan flat frag"><h4>The description is a trigger</h4><p class="small mb0">It is all the model sees until it loads the skill. Write when to use it, not what it is.</p></div>
   </div>
-  <aside class="notes"><p>The skill file is visible. Ask which part the model sees before it loads the skill. Press 1: only the description, so it is written as a trigger, like Day 1's tool descriptions. The tariff-quote skill and its reference.md of worked examples are in the repository. The worked examples are real outputs of compute_dues: L2 Tide, 36,000 GT, 3 days with dangerous goods, is SAR 12,960.</p></aside>
+  <aside class="notes"><p>The skill file is visible. Ask which part the model sees before it loads the skill. Press 1: only the description, from the front matter, which feeds the index; the body holds the procedure. So the description is written as a trigger, like Day 1's tool descriptions. The tariff-quote skill and its reference.md of worked examples are in the repository. The worked examples are real outputs of compute_dues: L2 Tide, 36,000 GT, 3 days with dangerous goods, is SAR 12,960.</p></aside>
 </section>
 
 <section class="slide" data-label="Staged loading" id="staged-loading" data-lo="LO2">

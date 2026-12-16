@@ -7,8 +7,9 @@
 - Changed: each term is defined with `<dfn>` where the room first meets it, and course.json lists the terms the build checks. Recap callouts for context window and personal data (Day 2), the national data classification levels (Day 3), indirect prompt injection, continuous integration and regression (Day 4). The PDPL, SDK, MCP, A2A, CI and OWASP are spelled out. "Agent" is defined after the Session 4 poll; earlier uses of "shipping agent" mean the person.
 - Changed: headings of slides that ask the room to predict are neutral and the result is the last press (`overlapping-tool-descriptions`, `merge-near-twins`, `retried-write-charged-twice`, `steps-multiply`, `tokens-per-turn`, `before-after-table`, `cache-aware-layout`, `which-task-protects`, `count-model-calls`, `smoke-gate`); kickers name the idea, and lab step numbers moved to the notes.
 - Changed: Day 1 trimmed to the pace band (3,032 to 2,598 words on the slides): duplicated cards and table rows moved to the notes, and `harness-around-loop` points to the course map for Days 2 to 4.
-- Labs (wording only, same text in `_src`, the notebook and `solutions`): Labs 1.1 and 1.2 say "model" where the term agent is not yet defined; Labs 1.3 and 3.3 no longer presume another course.
-- Practice bank: `q-step-success-01` says "ten-step runs" (was "ten-step agent runs"); its key is unchanged.
+- Labs (wording only, same text in `_src`, the notebook and `solutions`): Labs 1.1 and 1.2 say "model" or "assistant" where the term agent is not yet defined, and Lab 1.2 no longer uses step budget or memory before their slides; the setup check names the Day 2 and Day 4 programs without their later terms; Labs 1.3 and 3.3 no longer presume another course.
+- Labs README: the Arabic course title is now «هندسة الأنظمة التوكيلية: الحلقات والسياق وبيئات التشغيل» (was «هندسة الأنظمة الوكيلية: الحلقات والسياق وأطر التشغيل»), following the glossary. The English title is unchanged.
+- Practice bank: `q-step-success-01` says "ten-step runs" (was "ten-step agent runs"); `q-retried-write-01`'s note on option C says "the shipping agent"; keys unchanged.
 
 ## 2027.3.0 (2026-12-14)
 

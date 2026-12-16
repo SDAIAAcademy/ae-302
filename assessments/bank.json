@@ -79,7 +79,7 @@
       "misconceptions": [
         "Assumes the service removes duplicate writes by itself",
         "",
-        "Stops the double charge but loses recovery from real transient errors, and the agent still hears 'failed' after a charge",
+        "Stops the double charge but loses recovery from real transient errors, and the shipping agent still hears 'failed' after a charge",
         "Believes a timeout proves the write did not happen"
       ],
       "lo": [

@@ -11,13 +11,13 @@
   <div class="kicker">Anatomy of a harness</div>
   <h2>The model is one part; the harness is the rest</h2>
   <div class="cols cols-4 gap-s">
-    <div class="card c-teal frag"><h4>Tools</h4><p class="small mb0">Typed contracts, useful errors, checks in code.</p></div>
-    <div class="card c-cyan frag"><h4>Context</h4><p class="small mb0">Prompt, context file, skills, budgets.</p></div>
-    <div class="card c-coral frag"><h4>State</h4><p class="small mb0">History, the database, sessions, traces.</p></div>
-    <div class="card c-purple frag"><h4>Feedback</h4><p class="small mb0">Stop rules, gates, checks, evaluation.</p></div>
+    <div class="card c-teal"><h4>Tools</h4><p class="small mb0 frag">Typed contracts, useful errors, checks in code.</p></div>
+    <div class="card c-cyan"><h4>Context</h4><p class="small mb0 frag">Prompt, context file, skills, budgets.</p></div>
+    <div class="card c-coral"><h4>State</h4><p class="small mb0 frag">History, the database, sessions, traces.</p></div>
+    <div class="card c-purple"><h4>Feedback</h4><p class="small mb0 frag">Stop rules, gates, checks, evaluation.</p></div>
   </div>
   <p class="small mt frag">The same model behind two harnesses is two different agents. Most of this course's engineering is in these four boxes.</p>
-  <aside class="notes"><p>Before each press, ask what Days 1 and 2 put in that box. Presses 1 to 4: one box each. Press 5: why the boxes matter more than the model. Map Days 1 and 2 onto the boxes: typed tools (tools), compaction and skills (context), traces (state), stop rules (feedback). Today fills the feedback box with gates and verification, and ends with planning.</p></aside>
+  <aside class="notes"><p>The four box titles are visible. Before each press, ask what Days 1 and 2 put in that box. Presses 1 to 4: one box's contents each. Press 5: why the boxes matter more than the model. Map Days 1 and 2 onto the boxes: typed tools (tools), compaction and skills (context), traces (state), stop rules (feedback). Today fills the feedback box with gates and verification, and ends with planning.</p></aside>
 </section>
 
 <section class="slide" data-label="Assistant's parts" id="assistant-named-parts" data-lo="LO1">
@@ -41,14 +41,14 @@
     <div class="step c-navy"><b>1 · Predict</b>which tasks break</div>
     <div class="arrow frag" data-frag="f2">→</div>
     <div class="step c-teal frag" data-frag="f2"><b>2 · Baseline</b>full harness</div>
-    <div class="arrow frag" data-frag="f3">→</div>
-    <div class="step c-coral frag" data-frag="f3"><b>3 · Remove</b>one part</div>
-    <div class="arrow frag" data-frag="f4">→</div>
-    <div class="step c-purple frag" data-frag="f4"><b>4 · Explain</b>from paired traces</div>
+    <div class="arrow frag" data-frag="f2">→</div>
+    <div class="step c-coral frag" data-frag="f2"><b>3 · Remove</b>one part</div>
+    <div class="arrow frag" data-frag="f2">→</div>
+    <div class="step c-purple frag" data-frag="f2"><b>4 · Explain</b>from paired traces</div>
   </div>
   <div class="callout tip small mt frag"><b>Each table removes a different part.</b> The room's results together are the map of what each part protects on these tasks.</div>
   <p class="small mt-s frag">Change one part at a time. If two parts change together, a drop in passes cannot be traced to either of them.</p>
-  <aside class="notes"><p>The method of Lab 3.1, one step per press (presses 1 to 3), then the room's map (press 4) and the rule (press 5). Assign parts to tables before the lab. Collect one line per table at the end on the whiteboard: part, tasks lost, why. The prediction step matters: participants who predicted wrong learn the most.</p></aside>
+  <aside class="notes"><p>The method of Lab 3.1. Step 1 is visible: ask which tasks would break without each part. Press 1: the rest of the method. Press 2: the room's map. Press 3: the rule. Assign parts to tables before the lab. Collect one line per table at the end on the whiteboard: part, tasks lost, why. The prediction step matters: participants who predicted wrong learn the most.</p></aside>
 </section>
 
 <section class="slide" data-label="Which task" id="which-task-protects" data-lo="LO1">
@@ -200,18 +200,18 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
   <div class="kicker">What the check tests</div>
   <h2>Check every booking the run touched, in code</h2>
   <div class="cols cols-2">
-    <ul class="bullets small">
-      <li class="frag">Kind of vessel against kind of berth</li>
-      <li class="frag">Length plus 20 m against the berth's length</li>
-      <li class="frag">Depth minus draft against 1.0 m</li>
-      <li class="frag">No overlap with another booking</li>
+    <ul class="bullets small frag">
+      <li>Kind of vessel against kind of berth</li>
+      <li>Length plus 20 m against the berth's length</li>
+      <li>Depth minus draft against 1.0 m</li>
+      <li>No overlap with another booking</li>
     </ul>
     <div class="trace s frag">
       <div class="ev error"><b>problem</b><span><code>BK-24031: under-keel clearance at B03 is 0.8 m, below 1.0 m (TC-03). Amend to a berth from find_windows, or cancel.</code></span></div>
     </div>
   </div>
   <p class="small mt-s frag">Each problem names the booking, the rule, the circular and the next step, so the model can act on it.</p>
-  <aside class="notes"><p>Lab 3.3 step 2. Presses 1 to 4: one rule each. Press 5: the problem the check returns for BK-24031. Press 6: what a problem holds. Each problem names the booking, the rule, the circular and what to do: a useful error, like Day 1's. The check runs on the bookings this run created or amended, read from the audit log, not on the whole schedule.</p></aside>
+  <aside class="notes"><p>Lab 3.3 step 2. Before press 1, ask which rules a booking must pass. Press 1: the four rules. Press 2: the problem the check returns for BK-24031. Press 3: what a problem holds. Each problem names the booking, the rule, the circular and what to do: a useful error, like Day 1's. The check runs on the bookings this run created or amended, read from the audit log, not on the whole schedule.</p></aside>
 </section>
 
 <section class="slide" data-label="In the loop" id="loop-may-not-stop" data-lo="LO1">
@@ -355,7 +355,7 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
     <div class="card c-teal flat frag"><h4>Plan</h4><p class="small mb0">Known steps, independent reads, writes you want checked before they happen.</p></div>
     <div class="card c-cyan flat frag"><h4>React</h4><p class="small mb0">Exploration: what the agent reads decides what it does next.</p></div>
   </div>
-  <div class="callout warn small mt-s frag"><b>Valid is not right.</b> P1's plan passes every rule and books whatever window <code>find_windows</code> returns. The agent confirmed "the earliest window", not that berth and date: the write should wait for that confirmation.</div>
+  <div class="callout warn small mt-s frag"><b>Valid is not right.</b> P1's plan passes every rule and books whatever window <code>find_windows</code> returns. The shipping agent confirmed "the earliest window", not that berth and date: the write should wait for that confirmation.</div>
   <aside class="notes"><p>Press 1: when to plan. Press 2: when to react. Before press 3, ask whether a plan that passes every rule is the plan the shipping agent meant. Press 3: P1's case. Lab 3.4 step 5. Code checks structure; it cannot check intent. Tomorrow's booking graph puts a human approval in front of writes above a risk threshold, which is the general fix for "valid but not what was meant".</p></aside>
 </section>
 
