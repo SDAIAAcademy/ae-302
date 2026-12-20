@@ -218,7 +218,7 @@ for text, shared in causes.items():
 # %% [markdown]
 # ## ✱ Stretch · Order is not a fix
 #
-# Reverse the order of `V0` and count again. The total may move a little; the **cells** move a lot, because ties
+# Reverse the order of `V0` and count again. The total and some **cells** can move, because ties
 # now go the other way. Changing the order hides the overlap; it does not remove it.
 
 # %%

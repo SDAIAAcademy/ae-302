@@ -69,7 +69,7 @@
       "options": [
         "SAR 500, since the service charges each booking once, so no change is needed",
         "SAR 1,500; give each write a request key that the service stores with its result",
-        "SAR 1,500; allow only one attempt, so a lost response can never charge twice",
+        "SAR 1,500; allow only one attempt, so the shipping agent always hears the true result",
         "SAR 500, since a timeout means the first two attempts never reached the service"
       ],
       "correct": [

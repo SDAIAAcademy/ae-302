@@ -136,8 +136,8 @@ K.check(fixed > predicted_a and shorter > predicted_a, "both changes help")
 # ## 4 · The cost of a run (7')
 #
 # Each step is one model call. Its **input** is the system prompt, the tool definitions and everything said so far;
-# its output is short. So input tokens grow with every step, and the input of a whole run grows roughly with the
-# **square** of its length.
+# its output is short. So input tokens grow with every step, and the input of a whole run grows **faster**
+# than its length.
 #
 # Prices below are **example prices** for a mid-sized hosted model, in SAR per million tokens. A provider's own price page
 # gives the real ones; AE-312 goes deeper into cost and capacity.

@@ -6,7 +6,7 @@
 # then cut them two ways: **offloading** big tool results to files, and **compacting** old turns into notes.
 #
 # **Reference state.** `data/reference/long_task_history.json`: the history of one long task of the booking assistant
-# (fourteen tool calls with real results from `port.py`, in a fixed order). A fresh port database for the live run.
+# (nineteen tool calls with real results from `port.py`, in a fixed order). A fresh port database for the live run.
 # Nothing from Day 1 is needed.
 #
 # **No key?** Step 4 runs on the scripted model (`standin.ScriptedModel`): it reads the long task in a few turns of

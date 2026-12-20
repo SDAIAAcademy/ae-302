@@ -1,4 +1,4 @@
-"""Shared helpers for the Agentic AI Systems Engineering labs.
+"""Shared helpers for the Agentic Systems Engineering labs.
 
 What lives here (and what does not):
 - provider configuration: OpenRouter (default) and Hugging Face, plus any OpenAI-compatible endpoint;

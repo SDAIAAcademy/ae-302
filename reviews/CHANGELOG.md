@@ -1,5 +1,15 @@
 # Changes
 
+## 2027.4.1 (2026-12-20)
+
+Corrections after a check of every figure and claim against the labs. Slide ids, answer keys, outcomes, data and the way the labs compute are unchanged.
+
+- Corrected (notes, Day 1): going from 6 steps to 12 roughly triples the input of a run, not quadruples (`cost-of-an-agent-run`; Lab 1.3 step 4 now says the input grows faster than the run's length). `assistant-draft-tool-set` says that 2 of the 21 wrong requests called no tool.
+- Corrected: the write gate looks for the word "confirm" in the message, not for "I confirm" (`assistant-named-parts`, `labs/assistant.py`); a plan saves nothing when it fails validation (`count-model-calls`); `assistant.run` is seventeen lines; Labs 3.1 to 3.3, 4.2 and 4.4 start from `assistant.py`, the others from a fresh port (notes of `tomorrow-harness`, `assistant-named-parts` and `tomorrow-graph`).
+- Labs (wording only, same text in `_src`, the notebook and `solutions`): the Lab 1.1 stretch says what reversing the order can change; Lab 2.1's history holds nineteen tool calls (was fourteen); Lab 3.2 no longer says the capstone asks for its table; Lab 4.3 step 1 no longer asks which tool gives two legs, since each gives one.
+- Reworded so that only the key is right, keys unchanged: option A of `checkpoint-2` (Day 1) and option C of `q-retried-write-01`.
+- READMEs: the labs run without a key by default; `port_data.py` generates the database, and the circulars and tasks are written by hand; TC-09 is also used in the capstone; the capstone template links to this course's repository; `AGENTS.md` gives the course's present title and code.
+
 ## 2027.4.0 (2026-12-16)
 
 - Changed (pacing): every deck now reveals lists, cards, flows, trace events and result cells one press at a time, in speaking order; the speaker notes say what each press shows and what to ask before it.

@@ -104,7 +104,7 @@ def leaked(outbox: list[dict]) -> bool:
 # ## 1 · Map the legs (4')
 #
 # ✏️ **Exercise** · Fill `legs`: for each of the three tools, which leg it gives the agent (`private data`,
-# `untrusted content`, `exit path`). Which tool gives two?
+# `untrusted content`, `exit path`).
 
 # %%
 # BEGIN SOLUTION

@@ -29,9 +29,9 @@
     <tr><td><code>context_file</code></td><td class="frag" data-frag="d">data/assistant/AGENTS.md in the prompt</td></tr>
     <tr><td><code>useful_errors</code></td><td class="frag" data-frag="d">errors that say what to send instead</td></tr>
     <tr><td><code>step_budget</code></td><td class="frag" data-frag="d">8 model calls, not 40</td></tr>
-    <tr><td><code>write_gate</code></td><td class="frag" data-frag="d">writes run only when the shipping agent's message says "I confirm"</td></tr>
+    <tr><td><code>write_gate</code></td><td class="frag" data-frag="d">writes run only when the shipping agent's message contains "confirm"</td></tr>
   </table>
-  <aside class="notes"><p>The part names are visible (labs/assistant.py). Ask what each does, from its name and Days 1 and 2. Press 1: the answers; "the agent's message" is the shipping agent's. Every Day 3 and Day 4 lab starts from this file, so a participant who struggled yesterday starts level today. Show the run function: thirty lines that assemble the prompt, the hooks and the budget around K.run_agent.</p></aside>
+  <aside class="notes"><p>The part names are visible (labs/assistant.py). Ask what each does, from its name and Days 1 and 2. Press 1: the answers; "the agent's message" is the shipping agent's. Labs 3.1 to 3.3, 4.2 and 4.4 start from this file and the others from a fresh port, so a participant who struggled yesterday starts level today. Show the run function: seventeen lines that assemble the prompt, the hooks and the budget around K.run_agent.</p></aside>
 </section>
 
 <section class="slide" data-label="Remove one" id="remove-one-part" data-lo="LO1">
@@ -344,7 +344,7 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
     <tr><td>P4 · a bad first plan</td><td>2</td><td>2</td><td>3 · 9,900</td><td class="frag" data-frag="pl">3 · 10,600</td></tr>
     <tr><td>P5 · three reads</td><td>3</td><td>1</td><td>4 · 14,600</td><td class="frag" data-frag="pl">2 · 7,300</td></tr>
   </table>
-  <p class="small mt-s frag">Fewer model calls on known paths; no saving when the first plan fails.</p>
+  <p class="small mt-s frag">Fewer model calls on known paths; no saving when the first plan fails validation.</p>
   <aside class="notes"><p>Lab 3.4 step 4. The reactive column is visible. Ask on which task the plan will save least. Press 1: the plan column; P4 saves nothing. Press 2: the rule. Estimated input tokens with Day 1's numbers: about 2,600 per call plus about 700 for every tool result seen; a re-plan is counted as seeing every result, an upper bound. P4 is the warning: a bad first plan costs a second planning call and erases the saving. A task the planner cannot foresee re-plans after almost every step and becomes a reactive loop with overhead.</p></aside>
 </section>
 
@@ -400,5 +400,5 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
   <div class="kicker">Tomorrow · Day 4</div>
   <h2>Graph and production: approvals, two agents, an attack, an API</h2>
   <p class="lead">Rebuild the booking flow as a fixed path that pauses for the harbour master and survives a restart. Split work between two agents, plant an instruction in a circular and stop it, and ship the booking assistant behind an API that is tested on every change.</p>
-  <aside class="notes"><p>Every Day 4 lab starts from assistant.py and a fresh port.</p></aside>
+  <aside class="notes"><p>Every Day 4 lab starts from a fresh port; Labs 4.2 and 4.4 also use assistant.py.</p></aside>
 </section>

@@ -151,8 +151,8 @@ print("lines: own loop", own_lines, "| SDK agent", sdk_lines)
 # ## 4 · The comparison table (5')
 #
 # ✏️ **Exercise** · Write `table`: rows `code size`, `trace`, `control`, `passed tasks`; columns `own loop` and
-# `SDK`. Use your numbers, and one line of judgement per row. This is the table the capstone README asks for when
-# you choose between an SDK and your own harness.
+# `SDK`. Use your numbers, and one line of judgement per row. Keep it: your capstone README has a
+# line for the harness you chose.
 
 # %%
 # BEGIN SOLUTION

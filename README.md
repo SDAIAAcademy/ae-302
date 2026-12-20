@@ -14,11 +14,12 @@ Participants build an agent as a model in a loop calling typed tools inside a sa
 
 The whole course follows one case study: **a port authority on a fictional coast** (هيئة موانئ على ساحل خيالي, the case
 organisation), and **its booking assistant** (مساعد حجز الأرصفة), which participants build. The port has three services: a
-berth schedule, bilingual tariff circulars and a booking service with write actions. The schedule, circulars, bookings and tasks are synthetic and
-generated with a fixed seed by `labs/port_data.py`. One circular, TC-09, carries a planted instruction for the
+berth schedule, bilingual tariff circulars and a booking service with write actions. All data is synthetic: `labs/port_data.py` generates
+the database with a fixed seed, and the circulars and tasks are written by hand. One circular, TC-09, carries a planted instruction for the
 security lab.
 
-Every lab runs on free hosted models (OpenRouter by default), on a laptop CPU with [uv](https://docs.astral.sh/uv/) or
+Every lab runs without a key on scripted stand-ins, the default, or with a key on a free hosted model (OpenRouter by
+default), on a laptop CPU with [uv](https://docs.astral.sh/uv/) or
 on Google Colab. Nothing downloads a model. See [labs/README.md](labs/README.md).
 
 <!-- academy:units -->
