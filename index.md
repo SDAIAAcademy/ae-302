@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.4.0"
+version: "2027.4.1"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-302/index.html"
@@ -21,7 +21,7 @@ Participants build an agent as a model in a loop calling typed tools inside a sa
 
 ## The case study
 
-**A port authority.** The case organisation is a fictional port authority with three services: a berth schedule, bilingual tariff circulars and a booking service with write actions. Participants build its booking assistant as a model in a loop calling typed tools: a tool set safe to retry, the loop from scratch, a context budget, a memory across sessions, a context file, a tariff skill and an MCP server over the circulars, an SDK comparison, a check of every booking against the schedule, a plan that is checked before it runs, a booking graph that pauses for the duty harbour master at a risk threshold, an injection attack and its containment, and an API service gated in CI. All data is synthetic and generated with a fixed seed.
+**A port authority.** The case organisation is a fictional port authority with three services: a berth schedule, bilingual tariff circulars and a booking service with write actions. Participants build its booking assistant as a model in a loop calling typed tools: a tool set safe to retry, the loop from scratch, a context budget, a memory across sessions, a context file, a tariff skill and an MCP server over the circulars, an SDK comparison, a check of every booking against the schedule, a plan that is checked before it runs, a booking graph that pauses for the duty harbour master at a risk threshold, an injection attack and its containment, and an API service gated in CI. All data is synthetic; the database is generated with a fixed seed.
 
 ## The course
 
@@ -211,4 +211,4 @@ An individual research agent over the synthetic documents of the port authority 
 
 SDAIA Academy · AI Engineering Track · Agentic Systems Engineering: Loops, Context and Harnesses
 
-Course version 2027.4.0 · engine 1.1.1 · built 2026-12-16 · commit 57c6bba
+Course version 2027.4.1 · engine 1.1.2 · built 2026-12-20 · commit 8dd94de

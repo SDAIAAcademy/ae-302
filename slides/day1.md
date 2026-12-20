@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.4.0"
+version: "2027.4.1"
 deck: "day1"
 day: 1
 language: "en"
@@ -352,7 +352,7 @@ return out
 
 **Question:** `cancel_booking` for BK-24030 times out. Cancelling it today costs SAR 638 (TC-06). What should the harness do?
 
-- A. Send the same call again at once, since a timeout is transient
+- A. Send the same call again at once: a timeout means nothing was cancelled
 - B. Read the booking, and retry with the same request key only if it is still confirmed
 - C. Tell the shipping agent the cancellation failed and to try again later
 - D. Raise the timeout as an exception so the developer can read the trace

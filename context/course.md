@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.4.0"
+version: "2027.4.1"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -16,7 +16,7 @@ Participants build an agent as a model in a loop calling typed tools inside a sa
 
 - **Audience:** Practitioners: developers and engineers who already build applications on language models and now need agents that are measured, contained and shipped.
 - **Prerequisites:** AE-203 Building Applications on Language Models; Writes typed Python and calls a web API that returns JSON; Runs a container and reads its logs; Setup: a laptop CPU with uv, or Google Colab. Every lab runs without a key on scripted stand-ins, the default; with AGENT_LIVE=1 and a key for a free hosted model (OpenRouter by default) the labs run on a model. Nothing downloads a model. Run 00_setup_check before Day 1; see labs/README.md.
-- **Case study:** A port authority: The case organisation is a fictional port authority with three services: a berth schedule, bilingual tariff circulars and a booking service with write actions. Participants build its booking assistant as a model in a loop calling typed tools: a tool set safe to retry, the loop from scratch, a context budget, a memory across sessions, a context file, a tariff skill and an MCP server over the circulars, an SDK comparison, a check of every booking against the schedule, a plan that is checked before it runs, a booking graph that pauses for the duty harbour master at a risk threshold, an injection attack and its containment, and an API service gated in CI. All data is synthetic and generated with a fixed seed.
+- **Case study:** A port authority: The case organisation is a fictional port authority with three services: a berth schedule, bilingual tariff circulars and a booking service with write actions. Participants build its booking assistant as a model in a loop calling typed tools: a tool set safe to retry, the loop from scratch, a context budget, a memory across sessions, a context file, a tariff skill and an MCP server over the circulars, an SDK comparison, a check of every booking against the schedule, a plan that is checked before it runs, a booking graph that pauses for the duty harbour master at a risk threshold, an injection attack and its containment, and an API service gated in CI. All data is synthetic; the database is generated with a fixed seed.
 
 ## Outcomes
 
@@ -370,7 +370,7 @@ return out
 
 **Question:** `cancel_booking` for BK-24030 times out. Cancelling it today costs SAR 638 (TC-06). What should the harness do?
 
-- A. Send the same call again at once, since a timeout is transient
+- A. Send the same call again at once: a timeout means nothing was cancelled
 - B. Read the booking, and retry with the same request key only if it is still confirmed
 - C. Tell the shipping agent the cancellation failed and to try again later
 - D. Raise the timeout as an exception so the developer can read the trace
@@ -1210,7 +1210,7 @@ The same model behind two harnesses is two different agents. Most of this course
 | `context_file` | data/assistant/AGENTS.md in the prompt |
 | `useful_errors` | errors that say what to send instead |
 | `step_budget` | 8 model calls, not 40 |
-| `write_gate` | writes run only when the shipping agent's message says "I confirm" |
+| `write_gate` | writes run only when the shipping agent's message contains "confirm" |
 
 #### [day3#remove-one-part] Remove one part, run the same ten tasks, compare the traces
 
@@ -1525,7 +1525,7 @@ Course map: Day 3 of 4, session 4 of 4
 | P4 · a bad first plan | 2 | 2 | 3 · 9,900 | 3 · 10,600 |
 | P5 · three reads | 3 | 1 | 4 · 14,600 | 2 · 7,300 |
 
-Fewer model calls on known paths; no saving when the first plan fails.
+Fewer model calls on known paths; no saving when the first plan fails validation.
 
 #### [day3#when-to-plan] Plan when the path is known; react when each step depends on the last
 

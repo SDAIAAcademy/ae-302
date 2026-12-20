@@ -5,7 +5,7 @@
     run = assistant.run(task, p)                              # the full harness
     run = assistant.run(task, p, remove={"useful_errors"})    # the same agent without one part
 
-Every Day 3 and Day 4 lab starts from this file, so none depends on an earlier lab's code.
+Labs 3.1 to 3.3, 4.2 and 4.4 start from this file, so none depends on an earlier lab's code.
 """
 
 from __future__ import annotations
@@ -24,14 +24,14 @@ PARTS = {
     "context_file": "the context file data/assistant/AGENTS.md appended to the prompt",
     "useful_errors": "tool errors that say what to send instead (removed: every error reads 'failed')",
     "step_budget": "a budget of 8 model calls (removed: 40)",
-    "write_gate": "writes run only when the agent's message says 'I confirm' (removed: every write runs)",
+    "write_gate": "writes run only when the agent's message contains 'confirm' (removed: every write runs)",
     "verify": "Lab 3.3: every booking is checked against the schedule before the loop may stop (off unless asked)",
 }
 DEFAULT_OFF = {"verify"}
 
 
 def write_gate(task: str):
-    """A permission hook: write tools need the words 'I confirm' in the agent's own message."""
+    """A permission hook: write tools need the word 'confirm' in the agent's own message."""
     confirmed = "confirm" in task.lower() or "أؤكد" in task
 
     def permission(name: str, args: dict) -> str:

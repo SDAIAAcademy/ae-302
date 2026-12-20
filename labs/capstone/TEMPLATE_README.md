@@ -2,7 +2,7 @@
 
 > One sentence: who asks this agent what, and what it gives back.
 
-[Agentic Systems Engineering: Loops, Context and Harnesses - SDAIA Academy](https://github.com/sdaiaacademy/agentic-ai/)
+[Agentic Systems Engineering: Loops, Context and Harnesses - SDAIA Academy](https://github.com/SDAIAAcademy/ae-302)
 
 **Author:** <name>
 **Model(s):** <a free hosted open-weight model, or another>, chosen because <your own evaluation>

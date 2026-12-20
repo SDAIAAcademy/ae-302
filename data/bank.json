@@ -6,7 +6,7 @@
     "code": "AE-302",
     "title": "Agentic Systems Engineering: Loops, Context and Harnesses",
     "lang": "en",
-    "version": "2027.4.0"
+    "version": "2027.4.1"
   },
   "questions": [
     {
@@ -44,7 +44,7 @@
       "type": "single",
       "prompt": "cancel_booking for BK-24030 times out. Cancelling it today costs SAR 638 (TC-06). What should the harness do?",
       "options": [
-        "Send the same call again at once, since a timeout is transient",
+        "Send the same call again at once: a timeout means nothing was cancelled",
         "Read the booking, and retry with the same request key only if it is still confirmed",
         "Tell the shipping agent the cancellation failed and to try again later",
         "Raise the timeout as an exception so the developer can read the trace"
@@ -558,7 +558,7 @@
       "options": [
         "SAR 500, since the service charges each booking once, so no change is needed",
         "SAR 1,500; give each write a request key that the service stores with its result",
-        "SAR 1,500; allow only one attempt, so a lost response can never charge twice",
+        "SAR 1,500; allow only one attempt, so the shipping agent always hears the true result",
         "SAR 500, since a timeout means the first two attempts never reached the service"
       ],
       "correct": [

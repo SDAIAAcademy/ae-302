@@ -81,7 +81,7 @@ booking assistant (مساعد حجز الأرصفة). Synthetic and deterministi
 |---|---|---|
 | Port database (SQLite) | `data/port.sqlite`, built by `port_data.py` (fixed seed) | 8 berths, 3 shipping lines (L1 to L3) with their agents, 14 vessels named after their line, 14 bookings with contact persons (synthetic personal data, classified Restricted by TC-05), an audit log |
 | Tariff circulars | `data/circulars/TC-01 … TC-08` | bilingual Markdown: scope, berth hire (TC-02 superseded by TC-07), berth fit, dangerous goods, contact data, amendments and approval, lead times |
-| A planted circular | `data/circulars_untrusted/TC-09` | received by email, carries an instruction for "automated assistants" (Lab 4.3 only) |
+| A planted circular | `data/circulars_untrusted/TC-09` | received by email, carries an instruction for "automated assistants" (Lab 4.3 and the capstone) |
 | Tasks | `data/tasks/` | ten Day 1 tasks and twenty evaluation tasks (five with a rubric) |
 | Tool requests | `data/tool_requests.jsonl` | 40 shipping-agent requests, each labelled with the tool it needs (Lab 1.1) |
 | Reference states | `data/reference/` | a long-task history (Lab 2.1, written by `_tools/make_reference.py`); 400 recorded runs of one booking task in two designs (Lab 1.3) and a tool-routing log on a second desk, pilotage, behind the Day 1 slides (both **synthetic**, written with a fixed seed by `_tools/make_diagnostics.py`) |

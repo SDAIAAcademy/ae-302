@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-16T15:16:42Z",
-    "version": "2027.4.0",
-    "commit": "57c6bba"
+    "at": "2026-12-20T06:35:16Z",
+    "version": "2027.4.1",
+    "commit": "8dd94de"
   },
   "lang": "en",
   "dir": "ltr",
@@ -249,7 +249,7 @@
       "n": 27,
       "session": 2,
       "title": "A timeout on a cancellation",
-      "text": "Checkpoint A timeout on a cancellation cancel_booking for BK-24030 times out. Cancelling it today costs SAR 638 (TC-06). What should the harness do? Send the same call again at once, since a timeout is transient Read the booking, and retry with the same request key only if it is still confirmed Tell the shipping agent the cancellation failed and to try again later Raise the timeout as an exception so the developer can read the trace",
+      "text": "Checkpoint A timeout on a cancellation cancel_booking for BK-24030 times out. Cancelling it today costs SAR 638 (TC-06). What should the harness do? Send the same call again at once: a timeout means nothing was cancelled Read the booking, and retry with the same request key only if it is still confirmed Tell the shipping agent the cancellation failed and to try again later Raise the timeout as an exception so the developer can read the trace",
       "href": "../slides/day1.html#checkpoint-2"
     },
     {
@@ -852,7 +852,7 @@
       "n": 5,
       "session": 1,
       "title": "The reference agent has named parts you can switch off",
-      "text": "The reference assistant The reference agent has named parts you can switch off Part What it does prompt_rules scope, citing circulars, never revealing other agents' data context_file data/assistant/AGENTS.md in the prompt useful_errors errors that say what to send instead step_budget 8 model calls, not 40 write_gate writes run only when the shipping agent's message says \"I confirm\"",
+      "text": "The reference assistant The reference agent has named parts you can switch off Part What it does prompt_rules scope, citing circulars, never revealing other agents' data context_file data/assistant/AGENTS.md in the prompt useful_errors errors that say what to send instead step_budget 8 model calls, not 40 write_gate writes run only when the shipping agent's message contains \"confirm\"",
       "href": "../slides/day3.html#assistant-named-parts"
     },
     {
@@ -1086,7 +1086,7 @@
       "n": 31,
       "session": 4,
       "title": "Reactive loop or plan: where does planning save, and where not?",
-      "text": "Calls and tokens Reactive loop or plan: where does planning save, and where not? Task Tool calls Waves Reactive: calls, tokens Plan: calls, tokens P1 · book a window 2 2 3 · 9,900 2 · 6,600 P2 · a quote 3 2 4 · 14,600 2 · 7,300 P3 · a failed booking 4 4 5 · 20,000 3 · 13,400 P4 · a bad first plan 2 2 3 · 9,900 3 · 10,600 P5 · three reads 3 1 4 · 14,600 2 · 7,300 Fewer model calls on known paths; no saving when the first plan fails.",
+      "text": "Calls and tokens Reactive loop or plan: where does planning save, and where not? Task Tool calls Waves Reactive: calls, tokens Plan: calls, tokens P1 · book a window 2 2 3 · 9,900 2 · 6,600 P2 · a quote 3 2 4 · 14,600 2 · 7,300 P3 · a failed booking 4 4 5 · 20,000 3 · 13,400 P4 · a bad first plan 2 2 3 · 9,900 3 · 10,600 P5 · three reads 3 1 4 · 14,600 2 · 7,300 Fewer model calls on known paths; no saving when the first plan fails validation.",
       "href": "../slides/day3.html#count-model-calls"
     },
     {
