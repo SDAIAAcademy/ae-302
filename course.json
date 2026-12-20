@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-302",
   "code": "AE-302",
-  "version": "2027.4.1",
+  "version": "2027.5.0",
   "lang": "en",
   "title": "Agentic Systems Engineering: Loops, Context and Harnesses",
   "tagline": "Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness",
@@ -781,7 +781,7 @@
   "badge": {
     "name": "AE Associate"
   },
-  "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
+  "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task",
   "hours": {
     "instruction": 6,
     "lab": 7,

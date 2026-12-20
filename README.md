@@ -7,7 +7,7 @@ Build an agent as a model in a loop calling typed tools, with most of the engine
 
 Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.
 
-**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
+**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task
 
 **Course page:** https://sdaiaacademy.github.io/ae-302/
 <!-- /academy:title -->
@@ -58,6 +58,12 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 | 4.3 | Day 4 · Session 3 | A planted instruction, one leg removed | [`D4_3_security.ipynb`](labs/D4_3_security.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb) |
 | 4.4 | Day 4 · Session 4 | Behind an API, traced, gated in CI | [`D4_4_ship_it.ipynb`](labs/D4_4_ship_it.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_4_ship_it.ipynb) |
 <!-- /academy:labs -->
+
+## Before Day 1
+
+Revise three topics the course assumes: building an application on a language model (AE-203), typed Python that calls a
+web API and reads JSON, and running a container and reading its logs. Run
+[`labs/00_setup_check.ipynb`](labs/00_setup_check.ipynb) once. Then try some questions on the [practice page](https://sdaiaacademy.github.io/ae-302/practice.html) as a self-check: no marks.
 
 ## Capstone
 

@@ -1,5 +1,13 @@
 # Changes
 
+## 2027.5.0 (2026-12-20)
+
+The public text promises only what the course has. No lab, data, checkpoint or answer key changed.
+
+- Removed: the supervised entry and exit checks, which had no paper in the course. Their 20% is shared between the other two parts: the capstone repository is now 75% of the result and the live defence 25%. Passing still needs 70% overall and at least 60% on the capstone rubric.
+- Changed: the AI policy on Day 1 names Lab 1.4 only as AI-off. The opening notes of Day 3 keep the trace exercise as a warm-up.
+- Changed: "guided pre-work" had no material behind it. The README now has a short section "Before Day 1" with the topics to revise, the setup check notebook and the practice questions as a self-check, and the format line says so.
+
 ## 2027.4.1 (2026-12-20)
 
 Corrections after a check of every figure and claim against the labs. Slide ids, answer keys, outcomes, data and the way the labs compute are unchanged.
