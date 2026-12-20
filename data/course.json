@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T06:35:16Z",
-    "version": "2027.4.1",
-    "commit": "8dd94de"
+    "at": "2026-12-20T13:23:55Z",
+    "version": "2027.5.0",
+    "commit": "c5a1ad5"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,7 +15,7 @@
   "course": {
     "id": "ae-302",
     "code": "AE-302",
-    "version": "2027.4.1",
+    "version": "2027.5.0",
     "title": "Agentic Systems Engineering: Loops, Context and Harnesses",
     "tagline": "Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness",
     "description": "Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.",
@@ -37,7 +37,7 @@
     "repo": "SDAIAAcademy/ae-302",
     "home": "../index.html",
     "format": "intensive",
-    "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
+    "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task",
     "shape": "4 teaching days + capstone day",
     "hours": {
       "instruction": 6,

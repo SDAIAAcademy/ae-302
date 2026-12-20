@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.4.1"
+version: "2027.5.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -34,7 +34,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **First principles.** You write the tools and the loop; every framework runs the same loop.
 - **Measure, do not guess.** Judge a change on counts over many runs, not one good run.
 
-> **AI policy.** Off for the first supervised check and Lab 1.4. Elsewhere an assistant may hint, not write code. Capstone: anything, transcripts kept.
+> **AI policy.** Off for Lab 1.4. Elsewhere an assistant may hint, not write code. Capstone: anything, transcripts kept.
 
 #### [day1#port-authority-case] A port authority and its booking assistant
 

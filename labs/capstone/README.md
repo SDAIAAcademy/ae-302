@@ -51,9 +51,8 @@ Use the course's synthetic data, or data you generate yourself. No personal data
 | Containment | 20 |
 | Reproducibility | 15 |
 
-The capstone repository counts for 60% of the course result, and you need at least 60% on this rubric. The live
-defence of one harness decision counts for 20%. The supervised entry and exit checks count for the other 20%: you
-read a trace and predict the next step, without AI assistance. The pass mark is 70% overall.
+The capstone repository counts for 75% of the course result, and you need at least 60% on this rubric. The live
+defence of one harness decision counts for the other 25%. The pass mark is 70% overall.
 
 **AI policy.** AI-full: coding agents are allowed. Keep the transcripts and run logs with timestamps. They are part of
 the evidence of authorship, together with the defence.

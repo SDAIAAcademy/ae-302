@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.4.1"
+version: "2027.5.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-302/index.html"
@@ -17,7 +17,7 @@ Participants build an agent as a model in a loop calling typed tools inside a sa
 
 **Who it is for:** Practitioners: developers and engineers who already build applications on language models and now need agents that are measured, contained and shipped.
 
-**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
+**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task
 
 ## The case study
 
@@ -211,4 +211,4 @@ An individual research agent over the synthetic documents of the port authority 
 
 SDAIA Academy · AI Engineering Track · Agentic Systems Engineering: Loops, Context and Harnesses
 
-Course version 2027.4.1 · engine 1.1.2 · built 2026-12-20 · commit 8dd94de
+Course version 2027.5.0 · engine 1.1.2 · built 2026-12-20 · commit c5a1ad5

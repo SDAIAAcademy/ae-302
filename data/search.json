@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T06:35:16Z",
-    "version": "2027.4.1",
-    "commit": "8dd94de"
+    "at": "2026-12-20T13:23:55Z",
+    "version": "2027.5.0",
+    "commit": "c5a1ad5"
   },
   "lang": "en",
   "dir": "ltr",
@@ -33,7 +33,7 @@
       "n": 3,
       "session": 0,
       "title": "Build it by hand first, then compare with the frameworks",
-      "text": "How this course works Build it by hand first, then compare with the frameworks First principles You write the tools and the loop; every framework runs the same loop. Measure, do not guess Judge a change on counts over many runs, not one good run. AI policy. Off for the first supervised check and Lab 1.4. Elsewhere an assistant may hint, not write code. Capstone: anything, transcripts kept.",
+      "text": "How this course works Build it by hand first, then compare with the frameworks First principles You write the tools and the loop; every framework runs the same loop. Measure, do not guess Judge a change on counts over many runs, not one good run. AI policy. Off for Lab 1.4. Elsewhere an assistant may hint, not write code. Capstone: anything, transcripts kept.",
       "href": "../slides/day1.html#build-by-hand-first"
     },
     {
@@ -1500,7 +1500,7 @@
       "n": 6,
       "session": 0,
       "title": "Five criteria, 100 points",
-      "text": "How the repository is scored Five criteria, 100 points Working agent 25% Context and harness design 20% Results over repeated trials 20% Containment 20% Reproducibility 15% Pass: 70% overall, and at least 60% on this rubric. The repository is 60% of the result, the defence 20%, the supervised checks 20%.",
+      "text": "How the repository is scored Five criteria, 100 points Working agent 25% Context and harness design 20% Results over repeated trials 20% Containment 20% Reproducibility 15% Pass: 70% overall, and at least 60% on this rubric. The repository is 75% of the result, the defence 25%.",
       "href": "../slides/day5.html#rubric"
     },
     {

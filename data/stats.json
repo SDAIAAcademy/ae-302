@@ -2,16 +2,16 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T06:35:16Z",
-    "version": "2027.4.1",
-    "commit": "8dd94de"
+    "at": "2026-12-20T13:23:55Z",
+    "version": "2027.5.0",
+    "commit": "c5a1ad5"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
     "slides": 172,
-    "words": 12066,
+    "words": 12057,
     "notes": 152,
     "notes_ratio": 0.88,
     "activities": 16,
@@ -53,7 +53,7 @@
       "label": "Day 1",
       "title": "Tools and the Agent Loop",
       "slides": 49,
-      "words": 3325,
+      "words": 3320,
       "notes": 44,
       "notes_ratio": 0.9,
       "activities": 4,
@@ -881,7 +881,7 @@
       "label": "Capstone",
       "title": "Capstone: a research agent and its defence",
       "slides": 12,
-      "words": 579,
+      "words": 575,
       "notes": 12,
       "notes_ratio": 1,
       "activities": 0,
