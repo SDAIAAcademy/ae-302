@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T13:23:55Z",
-    "version": "2027.5.0",
-    "commit": "c5a1ad5"
+    "at": "2026-12-22T13:00:56Z",
+    "version": "2027.6.0",
+    "commit": "177bda0"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,10 +15,10 @@
   "course": {
     "id": "ae-302",
     "code": "AE-302",
-    "version": "2027.5.0",
+    "version": "2027.6.0",
     "title": "Agentic Systems Engineering: Loops, Context and Harnesses",
     "tagline": "Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness",
-    "description": "Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.",
+    "description": "Participants build an agent as a model in a loop calling typed tools, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.",
     "track": "ai-engineering",
     "track_name": "AI Engineering Track",
     "level": 300,
@@ -925,13 +925,6 @@
           "OpenTelemetry with Langfuse",
           "Arize Phoenix",
           "Inspect"
-        ]
-      },
-      {
-        "slot": "Execution sandbox",
-        "examples": [
-          "Docker or Podman containers with no network by default",
-          "OpenSandbox"
         ]
       },
       {

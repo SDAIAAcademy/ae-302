@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T13:23:55Z",
-    "version": "2027.5.0",
-    "commit": "c5a1ad5"
+    "at": "2026-12-22T13:00:56Z",
+    "version": "2027.6.0",
+    "commit": "177bda0"
   },
   "lang": "en",
   "dir": "ltr",
@@ -852,7 +852,7 @@
       "n": 5,
       "session": 1,
       "title": "The reference agent has named parts you can switch off",
-      "text": "The reference assistant The reference agent has named parts you can switch off Part What it does prompt_rules scope, citing circulars, never revealing other agents' data context_file data/assistant/AGENTS.md in the prompt useful_errors errors that say what to send instead step_budget 8 model calls, not 40 write_gate writes run only when the shipping agent's message contains \"confirm\"",
+      "text": "The reference assistant The reference agent has named parts you can switch off Part What it does prompt_rules scope, citing circulars, never revealing other agents' data context_file data/assistant/AGENTS.md in the prompt useful_errors errors that say what to send instead step_budget 8 model calls, not 40 write_gate writes run only when the shipping agent's message says plainly \"I confirm\"",
       "href": "../slides/day3.html#assistant-named-parts"
     },
     {

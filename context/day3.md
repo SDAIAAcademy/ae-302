@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.5.0"
+version: "2027.6.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -63,7 +63,7 @@ The same model behind two harnesses is two different agents. Most of this course
 | `context_file` | data/assistant/AGENTS.md in the prompt |
 | `useful_errors` | errors that say what to send instead |
 | `step_budget` | 8 model calls, not 40 |
-| `write_gate` | writes run only when the shipping agent's message contains "confirm" |
+| `write_gate` | writes run only when the shipping agent's message says plainly "I confirm" |
 
 #### [day3#remove-one-part] Remove one part, run the same ten tasks, compare the traces
 

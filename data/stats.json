@@ -2,16 +2,16 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T13:23:55Z",
-    "version": "2027.5.0",
-    "commit": "c5a1ad5"
+    "at": "2026-12-22T13:00:56Z",
+    "version": "2027.6.0",
+    "commit": "177bda0"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
     "slides": 172,
-    "words": 12057,
+    "words": 12059,
     "notes": 152,
     "notes_ratio": 0.88,
     "activities": 16,
@@ -467,7 +467,7 @@
       "label": "Day 3",
       "title": "Harness and Loop",
       "slides": 36,
-      "words": 2595,
+      "words": 2597,
       "notes": 31,
       "notes_ratio": 0.86,
       "activities": 4,
@@ -507,7 +507,7 @@
           "label": "Session 1",
           "title": "Anatomy of a harness",
           "slides": 8,
-          "words": 576,
+          "words": 578,
           "notes": 7,
           "notes_ratio": 0.88,
           "activities": 1,

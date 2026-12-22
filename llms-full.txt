@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.5.0"
+version: "2027.6.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -12,7 +12,7 @@ source: "https://sdaiaacademy.github.io/ae-302/"
 
 Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness
 
-Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.
+Participants build an agent as a model in a loop calling typed tools, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.
 
 - **Audience:** Practitioners: developers and engineers who already build applications on language models and now need agents that are measured, contained and shipped.
 - **Prerequisites:** AE-203 Building Applications on Language Models; Writes typed Python and calls a web API that returns JSON; Runs a container and reads its logs; Setup: a laptop CPU with uv, or Google Colab. Every lab runs without a key on scripted stand-ins, the default; with AGENT_LIVE=1 and a key for a free hosted model (OpenRouter by default) the labs run on a model. Nothing downloads a model. Run 00_setup_check before Day 1; see labs/README.md.
@@ -1210,7 +1210,7 @@ The same model behind two harnesses is two different agents. Most of this course
 | `context_file` | data/assistant/AGENTS.md in the prompt |
 | `useful_errors` | errors that say what to send instead |
 | `step_budget` | 8 model calls, not 40 |
-| `write_gate` | writes run only when the shipping agent's message contains "confirm" |
+| `write_gate` | writes run only when the shipping agent's message says plainly "I confirm" |
 
 #### [day3#remove-one-part] Remove one part, run the same ten tasks, compare the traces
 

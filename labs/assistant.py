@@ -11,6 +11,7 @@ Labs 3.1 to 3.3, 4.2 and 4.4 start from this file, so none depends on an earlier
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 
 import agentkit as K
@@ -24,15 +25,43 @@ PARTS = {
     "context_file": "the context file data/assistant/AGENTS.md appended to the prompt",
     "useful_errors": "tool errors that say what to send instead (removed: every error reads 'failed')",
     "step_budget": "a budget of 8 model calls (removed: 40)",
-    "write_gate": "writes run only when the agent's message contains 'confirm' (removed: every write runs)",
+    "write_gate": "writes run only when the agent's message says plainly 'I confirm' (removed: every write runs)",
     "verify": "Lab 3.3: every booking is checked against the schedule before the loop may stop (off unless asked)",
 }
 DEFAULT_OFF = {"verify"}
 
 
+# A confirmation is a clause of its own: "I confirm.", "Cancel booking BK-24030, I confirm.", "I confirm the booking."
+_CONFIRMS = re.compile(r"(?:^|[,;،؛])\s*(?:yes,?\s+)?(?:i confirm(?:\s+(?:the|this|my)\s+(?:booking|change|amendment|cancellation))?"
+                       r"|(?:نعم[،,]?\s+)?أؤكد(?:\s+(?:الحجز|التعديل|التغيير|الإلغاء))?)\s*$")
+# Anywhere in the message, these deny it: a refusal, a condition, or words that report what somebody else said.
+_UNCLEAR = re.compile(r"\b(?:not|\w+n't|dont|never|cannot|nothing|no(?=[,.!]|$)|refuse|wait|stop|hold on|later|as it is"
+                      r"|if|unless|until|provided|providing|assuming|only|as long as|subject to"
+                      r"|says?|said|wrote|writes?|reads?|told|quote)\b"
+                      r"|(?<!\w)[وف]?(?:لا|لم|لن|ليس|لست|انتظر|توقف|لاحقا|إذا|اذا|لو|بشرط|شرط|فقط|حتى|كتب|كتبت|قال|قالت|يقول|تقول)(?!\w)")
+# In the same sentence as the confirmation, these make it depend on something else.
+_DEPENDS = re.compile(r"\b(?:when|once|before|after)\b|(?<!\w)(?:إن|عندما|قبل|بعد)(?!\w)")
+
+
+def confirms(message: str) -> bool:
+    """True only for a plain "I confirm" (or أؤكد): not a question, a refusal, a condition or a quotation.
+
+    It reads words only. It cannot tell which booking or amount the person had in mind.
+    """
+    text = message.lower().replace("’", "'")
+    if _UNCLEAR.search(text):
+        return False
+    sentences = re.findall(r"[^.!?؟\n]+[.!?؟]?", text)
+    return any(_CONFIRMS.search(s.rstrip(".! ")) and not _DEPENDS.search(s) for s in sentences)
+
+
 def write_gate(task: str):
-    """A permission hook: write tools need the word 'confirm' in the agent's own message."""
-    confirmed = "confirm" in task.lower() or "أؤكد" in task
+    """A permission hook: write tools need a plain confirmation in the agent's own message (see `confirms`).
+
+    When the message is unclear the gate denies the write; the agent can confirm in a new message. One confirmation
+    opens the gate for every write of the run: the gate does not compare the booking or the dates with the tool call.
+    """
+    confirmed = confirms(task)
 
     def permission(name: str, args: dict) -> str:
         if name in port.Port.WRITE_TOOLS and not confirmed:

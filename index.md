@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.5.0"
+version: "2027.6.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-302/index.html"
@@ -13,7 +13,7 @@ AI Engineering Track · 4 teaching days + capstone day · 26 hours · Level 300
 
 Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness
 
-Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.
+Participants build an agent as a model in a loop calling typed tools, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.
 
 **Who it is for:** Practitioners: developers and engineers who already build applications on language models and now need agents that are measured, contained and shipped.
 
@@ -161,7 +161,6 @@ An individual research agent over the synthetic documents of the port authority 
 - **Agent SDK for the comparison:** smolagents, OpenAI Agents SDK, Google Agent Development Kit
 - **Protocol server SDK:** official Model Context Protocol Python SDK, FastMCP
 - **Tracing and evaluation:** OpenTelemetry with Langfuse, Arize Phoenix, Inspect
-- **Execution sandbox:** Docker or Podman containers with no network by default, OpenSandbox
 - **API service and continuous integration:** FastAPI, GitLab CI, GitHub Actions
 
 ## Prerequisites
@@ -211,4 +210,4 @@ An individual research agent over the synthetic documents of the port authority 
 
 SDAIA Academy · AI Engineering Track · Agentic Systems Engineering: Loops, Context and Harnesses
 
-Course version 2027.5.0 · engine 1.1.2 · built 2026-12-20 · commit c5a1ad5
+Course version 2027.6.0 · engine 1.1.2 · built 2026-12-22 · commit 177bda0
