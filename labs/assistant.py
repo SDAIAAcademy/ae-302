@@ -32,16 +32,24 @@ DEFAULT_OFF = {"verify"}
 
 
 # A confirmation is a clause of its own: "I confirm.", "Cancel booking BK-24030, I confirm.", "I confirm the booking."
-_CONFIRMS = re.compile(r"(?:^|[,;:،؛])\s*(?:yes,?\s+)?(?:i confirm(?:\s+(?:the|this|my)\s+(?:booking|change|amendment|cancellation))?"
+_CONFIRMS = re.compile(r"(?:^|[,;،؛])\s*(?:yes,?\s+)?(?:i confirm(?:\s+(?:the|this|my)\s+(?:booking|change|amendment|cancellation))?"
                        r"|(?:نعم[،,]?\s+)?أؤكد(?:\s+(?:الحجز|التعديل|التغيير|الإلغاء))?)\s*$")
-_REFUSES = re.compile(r"\b(?:do not|don't|not yet|never|cannot|can't|won't)\b|(?<!\w)(?:لا|لم|لن|ليس)(?!\w)")
-_DEPENDS = re.compile(r"\b(?:if|when|once|unless|until|before|after|not)\b|(?<!\w)(?:إذا|إن|عندما|قبل|بعد|حتى)(?!\w)")
+# Anywhere in the message, these deny it: a refusal, a condition, or words that report what somebody else said.
+_UNCLEAR = re.compile(r"\b(?:not|\w+n't|dont|never|cannot|nothing|no(?=[,.!]|$)|refuse|wait|stop|hold on|later|as it is"
+                      r"|if|unless|until|provided|providing|assuming|only|as long as|subject to"
+                      r"|says?|said|wrote|writes?|reads?|told|quote)\b"
+                      r"|(?<!\w)[وف]?(?:لا|لم|لن|ليس|لست|انتظر|توقف|لاحقا|إذا|اذا|لو|بشرط|شرط|فقط|حتى|كتب|كتبت|قال|قالت|يقول|تقول)(?!\w)")
+# In the same sentence as the confirmation, these make it depend on something else.
+_DEPENDS = re.compile(r"\b(?:when|once|before|after)\b|(?<!\w)(?:إن|عندما|قبل|بعد)(?!\w)")
 
 
 def confirms(message: str) -> bool:
-    """True only for a plain "I confirm" (or أؤكد): not a question, not under a condition, and with no refusal in the message."""
+    """True only for a plain "I confirm" (or أؤكد): not a question, a refusal, a condition or a quotation.
+
+    It reads words only. It cannot tell which booking or amount the person had in mind.
+    """
     text = message.lower().replace("’", "'")
-    if _REFUSES.search(text):
+    if _UNCLEAR.search(text):
         return False
     sentences = re.findall(r"[^.!?؟\n]+[.!?؟]?", text)
     return any(_CONFIRMS.search(s.rstrip(".! ")) and not _DEPENDS.search(s) for s in sentences)
@@ -50,7 +58,8 @@ def confirms(message: str) -> bool:
 def write_gate(task: str):
     """A permission hook: write tools need a plain confirmation in the agent's own message (see `confirms`).
 
-    When the message is unclear the gate denies the write, and the agent is asked again.
+    When the message is unclear the gate denies the write; the agent can confirm in a new message. One confirmation
+    opens the gate for every write of the run: the gate does not compare the booking or the dates with the tool call.
     """
     confirmed = confirms(task)
 
