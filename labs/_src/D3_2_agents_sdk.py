@@ -169,7 +169,7 @@ print(table.to_string(index=False))
 # ## ✱ Stretch · The write gate in the SDK
 #
 # Read the SDK's documentation for tool approvals or tool guardrails, and add a gate that refuses
-# `create_booking`, `amend_booking` and `cancel_booking` unless the input says "I confirm". Run T04 again.
+# `create_booking`, `amend_booking` and `cancel_booking` unless the input confirms the change (`assistant.confirms`). Run T04 again.
 
 # %% [markdown]
 # ## Checkpoint

@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-302",
   "code": "AE-302",
-  "version": "2027.5.0",
+  "version": "2027.6.0",
   "lang": "en",
   "title": "Agentic Systems Engineering: Loops, Context and Harnesses",
   "tagline": "Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness",
@@ -776,7 +776,7 @@
     "kind": "notebooks",
     "base": "labs/"
   },
-  "description": "Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.",
+  "description": "Participants build an agent as a model in a loop calling typed tools, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.",
   "level": 300,
   "badge": {
     "name": "AE Associate"
@@ -826,13 +826,6 @@
         "OpenTelemetry with Langfuse",
         "Arize Phoenix",
         "Inspect"
-      ]
-    },
-    {
-      "slot": "Execution sandbox",
-      "examples": [
-        "Docker or Podman containers with no network by default",
-        "OpenSandbox"
       ]
     },
     {

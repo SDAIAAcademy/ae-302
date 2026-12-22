@@ -5,7 +5,7 @@ AI Engineering Track · SDAIA Academy · AE-302 · Level 300
 
 Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness
 
-Participants build an agent as a model in a loop calling typed tools inside a sandbox, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.
+Participants build an agent as a model in a loop calling typed tools, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task
 
@@ -98,7 +98,6 @@ Each line is a capability; the examples are interchangeable.
 - **Agent SDK for the comparison:** smolagents, OpenAI Agents SDK, Google Agent Development Kit
 - **Protocol server SDK:** official Model Context Protocol Python SDK, FastMCP
 - **Tracing and evaluation:** OpenTelemetry with Langfuse, Arize Phoenix, Inspect
-- **Execution sandbox:** Docker or Podman containers with no network by default, OpenSandbox
 - **API service and continuous integration:** FastAPI, GitLab CI, GitHub Actions
 <!-- /academy:tools -->
 

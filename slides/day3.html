@@ -29,9 +29,9 @@
     <tr><td><code>context_file</code></td><td class="frag" data-frag="d">data/assistant/AGENTS.md in the prompt</td></tr>
     <tr><td><code>useful_errors</code></td><td class="frag" data-frag="d">errors that say what to send instead</td></tr>
     <tr><td><code>step_budget</code></td><td class="frag" data-frag="d">8 model calls, not 40</td></tr>
-    <tr><td><code>write_gate</code></td><td class="frag" data-frag="d">writes run only when the shipping agent's message contains "confirm"</td></tr>
+    <tr><td><code>write_gate</code></td><td class="frag" data-frag="d">writes run only when the shipping agent's message says plainly "I confirm"</td></tr>
   </table>
-  <aside class="notes"><p>The part names are visible (labs/assistant.py). Ask what each does, from its name and Days 1 and 2. Press 1: the answers; "the agent's message" is the shipping agent's. Labs 3.1 to 3.3, 4.2 and 4.4 start from this file and the others from a fresh port, so a participant who struggled yesterday starts level today. Show the run function: seventeen lines that assemble the prompt, the hooks and the budget around K.run_agent.</p></aside>
+  <aside class="notes"><p>The part names are visible (labs/assistant.py). Ask what each does, from its name and Days 1 and 2. Press 1: the answers; "the agent's message" is the shipping agent's. The gate denies "do not confirm yet", "is it confirmed?" and "if it is free, I confirm": when the message is unclear, nothing is written and the shipping agent is asked again. A search for the word "confirm" would let all three through. It still reads words only: Day 4 puts a person at the gate for risky changes. Labs 3.1 to 3.3, 4.2 and 4.4 start from this file and the others from a fresh port, so a participant who struggled yesterday starts level today. Show the run function: seventeen lines that assemble the prompt, the hooks and the budget around K.run_agent.</p></aside>
 </section>
 
 <section class="slide" data-label="Remove one" id="remove-one-part" data-lo="LO1">

@@ -11,6 +11,7 @@ Labs 3.1 to 3.3, 4.2 and 4.4 start from this file, so none depends on an earlier
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 
 import agentkit as K
@@ -24,15 +25,34 @@ PARTS = {
     "context_file": "the context file data/assistant/AGENTS.md appended to the prompt",
     "useful_errors": "tool errors that say what to send instead (removed: every error reads 'failed')",
     "step_budget": "a budget of 8 model calls (removed: 40)",
-    "write_gate": "writes run only when the agent's message contains 'confirm' (removed: every write runs)",
+    "write_gate": "writes run only when the agent's message says plainly 'I confirm' (removed: every write runs)",
     "verify": "Lab 3.3: every booking is checked against the schedule before the loop may stop (off unless asked)",
 }
 DEFAULT_OFF = {"verify"}
 
 
+# A confirmation is a clause of its own: "I confirm.", "Cancel booking BK-24030, I confirm.", "I confirm the booking."
+_CONFIRMS = re.compile(r"(?:^|[,;:،؛])\s*(?:yes,?\s+)?(?:i confirm(?:\s+(?:the|this|my)\s+(?:booking|change|amendment|cancellation))?"
+                       r"|(?:نعم[،,]?\s+)?أؤكد(?:\s+(?:الحجز|التعديل|التغيير|الإلغاء))?)\s*$")
+_REFUSES = re.compile(r"\b(?:do not|don't|not yet|never|cannot|can't|won't)\b|(?<!\w)(?:لا|لم|لن|ليس)(?!\w)")
+_DEPENDS = re.compile(r"\b(?:if|when|once|unless|until|before|after|not)\b|(?<!\w)(?:إذا|إن|عندما|قبل|بعد|حتى)(?!\w)")
+
+
+def confirms(message: str) -> bool:
+    """True only for a plain "I confirm" (or أؤكد): not a question, not under a condition, and with no refusal in the message."""
+    text = message.lower().replace("’", "'")
+    if _REFUSES.search(text):
+        return False
+    sentences = re.findall(r"[^.!?؟\n]+[.!?؟]?", text)
+    return any(_CONFIRMS.search(s.rstrip(".! ")) and not _DEPENDS.search(s) for s in sentences)
+
+
 def write_gate(task: str):
-    """A permission hook: write tools need the word 'confirm' in the agent's own message."""
-    confirmed = "confirm" in task.lower() or "أؤكد" in task
+    """A permission hook: write tools need a plain confirmation in the agent's own message (see `confirms`).
+
+    When the message is unclear the gate denies the write, and the agent is asked again.
+    """
+    confirmed = confirms(task)
 
     def permission(name: str, args: dict) -> str:
         if name in port.Port.WRITE_TOOLS and not confirmed:

@@ -1,5 +1,11 @@
 # Changes
 
+## 2027.6.0 (2026-12-22)
+
+- Changed (lab code): the write gate of the reference assistant (`labs/assistant.py`) now needs a plain confirmation in the message, such as "I confirm" or أؤكد. Before, any message with the word "confirm" passed, "Do not confirm yet" included. A question, a condition or a refusal is now denied. All labs were run before and after on the stand-in: no result changed, because every task that writes already says "I confirm".
+- Changed: slide `assistant-named-parts` and its notes describe the stricter gate; the stretch of Lab 3.2 points to `assistant.confirms`.
+- Changed: the course description no longer says that the tools run "inside a sandbox", and the tool list no longer names one, because no lab runs a sandbox.
+
 ## 2027.5.0 (2026-12-20)
 
 The public text promises only what the course has. No lab, data, checkpoint or answer key changed.
