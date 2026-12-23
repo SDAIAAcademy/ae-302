@@ -259,7 +259,8 @@ K.check(all(r["plan calls"] <= r["reactive calls"] for r in rows.values()), "nev
 print(json.dumps(S.plan_for("P1"), indent=1))
 # BEGIN SOLUTION
 answer = ("The agent confirmed booking 'the earliest window' before seeing it; the plan books whatever berth and date "
-          "find_windows returns, so the write should wait for a confirmation of the actual berth and date.")
+          "find_windows returns, so the write should wait for a confirmation of the actual berth and date, "
+          "as the write gate of assistant.py does.")
 # END SOLUTION
 print(answer)
 

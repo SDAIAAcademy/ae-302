@@ -29,9 +29,44 @@
     <tr><td><code>context_file</code></td><td class="frag" data-frag="d">data/assistant/AGENTS.md in the prompt</td></tr>
     <tr><td><code>useful_errors</code></td><td class="frag" data-frag="d">errors that say what to send instead</td></tr>
     <tr><td><code>step_budget</code></td><td class="frag" data-frag="d">8 model calls, not 40</td></tr>
-    <tr><td><code>write_gate</code></td><td class="frag" data-frag="d">writes run only when the shipping agent's message says plainly "I confirm"</td></tr>
+    <tr><td><code>write_gate</code></td><td class="frag" data-frag="d">each write is shown first, and runs once after its own confirmation</td></tr>
   </table>
-  <aside class="notes"><p>The part names are visible (labs/assistant.py). Ask what each does, from its name and Days 1 and 2. Press 1: the answers; "the agent's message" is the shipping agent's. The gate denies "do not confirm yet", "is it confirmed?" and "if it is free, I confirm": when the message is unclear, nothing is written, and the shipping agent can confirm in a new message. A search for the word "confirm" would let all three through. It still reads words only: one "I confirm" opens the gate for every write of the run, and nothing compares the booking or the dates with what the agent meant. Day 4 puts a person at the gate for risky changes. Labs 3.1 to 3.3, 4.2 and 4.4 start from this file and the others from a fresh port, so a participant who struggled yesterday starts level today. Show the run function: seventeen lines that assemble the prompt, the hooks and the budget around K.run_agent.</p></aside>
+  <aside class="notes"><p>The part names are visible (labs/assistant.py). Ask what each does, from its name and Days 1 and 2. Press 1: the answers. The next two slides open the last row, the write gate. Labs 3.1 to 3.3, 4.2 and 4.4 start from this file and the others from a fresh port, so a participant who struggled yesterday starts level today. Show the run function: it assembles the prompt, the hooks and the budget around K.run_agent.</p></aside>
+</section>
+
+<section class="slide" data-label="One write" id="one-confirmation-one-write" data-lo="LO1">
+  <div class="kicker">The write gate · stand-in run</div>
+  <h2>Each write waits for a confirmation that names it</h2>
+  <div class="trace s">
+    <div class="ev user"><b>user</b><span>"Please move booking BK-24021 to arrive on 2026-11-10 ... I confirm."</span></div>
+    <div class="ev guard frag"><b>stop</b><span><code>W1: amend_booking(booking_id=BK-24021, ..., arrival=2026-11-10)</code> Nothing is written yet.</span></div>
+    <div class="ev user frag" data-frag="ok"><b>user</b><span>"I confirm W1"</span></div>
+    <div class="ev result frag" data-frag="ok"><b>result</b><span><code>{"booking_id": "BK-24021", ..., "arrival": "2026-11-10"}</code></span></div>
+    <div class="ev user frag" data-frag="again"><b>user</b><span>"I confirm W1"</span></div>
+    <div class="ev guard frag" data-frag="again"><b>no write</b><span>W1 has had its one answer</span></div>
+  </div>
+  <p class="small mt-s frag">Another date, another booking or a second write gets a new number and a new question.</p>
+  <aside class="notes"><p>The request is visible, and it already says "I confirm". Ask what the shipping agent has confirmed at this point: nothing they have seen. Press 1: the run stops and shows the exact call as W1. Press 2: the reply names W1, and that call runs. Before press 3, ask what the same reply does a second time. Press 3: nothing is written; W1 is used, so this is an ordinary message. Press 4: the rule. A refusal, a question, a condition or a quotation ("the letter says: I confirm W1") is not a confirmation: it closes W1, and the message goes to the model. Text in a tool result never reaches the gate. Task T06 on the scripted model; the port, the gate and the audit log are real code.</p></aside>
+</section>
+
+<section class="slide" data-label="Gate in code" id="write-gate-in-code" data-lo="LO1">
+  <div class="kicker">The write gate in code</div>
+  <h2>The harness runs the stored call; the model does not send it again</h2>
+  <pre class="code s" data-file="labs/assistant.py (shortened)"><code class="language-python">def write_gate(name, args):              # stops the run before a write
+    return "confirm" if name in WRITE_TOOLS else "allow"
+
+def confirms(message, proposal):         # the whole message, this number
+    m = re.fullmatch(r"I confirm (W\d+)", message.strip())
+    return bool(m) and m[1] == proposal["id"]
+
+def answer(message, proposal, p, tools):
+    if not spend(p, proposal, ...):      # one answer per number
+        return "already answered"
+    if not confirms(message, proposal):
+        return "Not confirmed, so nothing was written."
+    return K.call_tool(tools, proposal["tool"], proposal["args"])</code></pre>
+  <p class="small mt-s frag">The answer is recorded in the database before the write runs, so a restart cannot run W1 twice.</p>
+  <aside class="notes"><p>The code is visible. Read it in three parts: where the run stops, what counts as a confirmation, what then runs. Ask where a changed date could slip in between the question and the write: nowhere, because the last line runs the stored tool and arguments. Then ask what happens if the server restarts after the stop. Press 1: the proposal is saved with the run, and its one answer is recorded in the port's audit log. If the server dies between the record and the write, nobody writes again: read the booking first, as with Day 1's lost reply. The file has the full functions, Arabic wording included, and test_write_gate.py attacks them. The gate shows the call, not its effect: ownership and overlaps are checked when the call runs. Day 4 adds a second person for risky changes.</p></aside>
 </section>
 
 <section class="slide" data-label="Remove one" id="remove-one-part" data-lo="LO1">
@@ -62,7 +97,7 @@
     <tr><td><code>step_budget</code></td><td class="frag" data-frag="p">none of the ten</td><td class="frag" data-frag="p">until a tool never finishes</td><td class="frag" data-frag="r">none lost</td></tr>
   </table>
   <p class="small mt-s frag">Each part protects a task only if the tasks test it.</p>
-  <aside class="notes"><p>The four removed parts are visible. Ask each table to predict the task most at risk. Press 1: the course's predictions. Before press 2, ask which predictions the stand-in will bear out. Press 2: its run. Press 3: the lesson. The first three columns are predictions; the last is Lab 3.1 on the stand-in (no key), 10 of 10 with the full harness. The scripted model follows a rule only when the rule is in its prompt and repeats a call whose error says only "failed": it was built so that removed parts show, and a free model may lose other tasks. Read the redundancy it shows: the context file repeats the in-force and ask-before-writes rules, so without the prompt rules only T10 fell (three circular lookups instead of declining), and without the write gate the prompt still stopped T04's write. A part that breaks nothing on ten tasks is untested, not useless: the step budget only matters on the run that loops. That is why the capstone asks for tasks that exercise each part.</p></aside>
+  <aside class="notes"><p>The four removed parts are visible. Ask each table to predict the task most at risk. Press 1: the course's predictions. Before press 2, ask which predictions the stand-in will bear out. Press 2: its run. Press 3: the lesson. The first three columns are predictions; the last is Lab 3.1 on the stand-in (no key), 10 of 10 with the full harness. The scripted model follows a rule only when the rule is in its prompt and repeats a call whose error says only "failed": it was built so that removed parts show, and a free model may lose other tasks. On T09 each repeated cancel was a new proposal, and the scripted shipping agent confirmed all eight: a gate does not replace a useful error. Read the redundancy it shows: the context file repeats the in-force and ask-before-writes rules, so without the prompt rules only T10 fell (three circular lookups instead of declining), and without the write gate the prompt still stopped T04's write. A part that breaks nothing on ten tasks is untested, not useless: the step budget only matters on the run that loops. That is why the capstone asks for tasks that exercise each part.</p></aside>
 </section>
 
 <section class="slide" data-label="Scaffolding" id="remove-scaffolding" data-lo="LO1">
@@ -135,9 +170,9 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
     <tr><td>Code you write</td><td>the loop and every hook</td><td class="frag" data-frag="s">a few lines of configuration</td></tr>
     <tr><td>Trace</td><td>events you defined, a stop reason returned</td><td class="frag" data-frag="s">run items; a stop can be an exception</td></tr>
     <tr><td>Step budget</td><td>a returned <code>max_steps</code></td><td class="frag" data-frag="s"><code>max_turns</code>, raises when reached</td></tr>
-    <tr><td>Write gate</td><td>a permission hook</td><td class="frag" data-frag="s">a guardrail or approval setting to configure</td></tr>
+    <tr><td>Write gate</td><td>a hook that stops the run</td><td class="frag" data-frag="s">an approval setting per tool</td></tr>
   </table>
-  <aside class="notes"><p>Lab 3.2 steps 3 and 4. The own-loop column is visible: it is what participants wrote. Ask what the SDK does in each row. Press 1: the SDK column; a guardrail is the SDK's name for a check it runs on input or output. Participants fill this with their own numbers. The judgement is the capstone's: own harness or SDK, defended in the README. There is no right answer, only a defended one.</p></aside>
+  <aside class="notes"><p>Lab 3.2 steps 3 and 4. The own-loop column is visible: it is what participants wrote. Ask what the SDK does in each row. Press 1: the SDK column. With needs_approval=True on a tool, the SDK stops before each call and lists it as an interruption: the same idea as W1, and the lab's stretch. Participants fill this with their own numbers. The judgement is the capstone's: own harness or SDK, defended in the README. There is no right answer, only a defended one.</p></aside>
 </section>
 
 <section class="slide" data-label="Hosted agents" id="hosted-agents" data-lo="LO1">
@@ -184,7 +219,8 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
   <h2>"Done" is the model's opinion; a check is evidence</h2>
   <div class="cols cols-2">
     <div class="chat">
-      <div class="msg user"><span class="who">Line L1's agent</span>Book L1 Coral at B03 arriving 2026-11-15 for 2 days. I confirm.</div>
+      <div class="msg user"><span class="who">Line L1's agent</span>Book L1 Coral at B03 arriving 2026-11-15 for 2 days.</div>
+      <div class="msg user"><span class="who">Line L1's agent</span>I confirm W1.</div>
       <div class="msg ai bad"><span class="who">Booking assistant</span>Booked BK-24031 at B03.</div>
     </div>
     <div class="stack">
@@ -193,7 +229,7 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
     </div>
   </div>
   <p class="small mt-s frag">A check in code that the result must pass before the loop may stop is <dfn data-term="verification|verified">verification</dfn>.</p>
-  <aside class="notes"><p>The request and the answer are visible. Ask what the room would check before believing "Booked". Press 1: the water under the keel. Press 2: why the service accepted it. Press 3: the name of the fix. The planted problem, reproduced by hand in Lab 3.3 step 1: create_booking accepts V-108 at B03; B03 is 13.0 m deep and L1 Coral draws 12.2 m. The booking's hire is SAR 6,600. Ask: who would have caught this without a check? Nobody until the ship arrived.</p></aside>
+  <aside class="notes"><p>The request, the confirmation of its proposal and the answer are visible. Ask what the room would check before believing "Booked". Press 1: the water under the keel. Press 2: why the service accepted it. Press 3: the name of the fix. The planted problem, reproduced by hand in Lab 3.3 step 1: create_booking accepts V-108 at B03; B03 is 13.0 m deep and L1 Coral draws 12.2 m. The booking's hire is SAR 6,600. Ask: who would have caught this without a check? Nobody until the ship arrived.</p></aside>
 </section>
 
 <section class="slide" data-label="The check" id="check-in-code" data-lo="LO1">
@@ -222,10 +258,11 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
     <div class="ev final"><b>stop?</b><span>"Booked BK-24031 at B03."</span></div>
     <div class="ev guard frag"><b>guard</b><span>Verification failed: under-keel clearance at B03 is 0.8 m ...</span></div>
     <div class="ev call frag" data-frag="fix"><b>call</b><span><code>find_windows(V-108, 2 days, from 2026-11-15)</code></span></div>
-    <div class="ev call frag" data-frag="fix"><b>call</b><span><code>amend_booking(BK-24031, berth B01)</code></span></div>
+    <div class="ev call frag" data-frag="fix"><b>call</b><span><code>amend_booking(BK-24031, berth B01)</code> → stops as W2</span></div>
+    <div class="ev user frag"><b>user</b><span>"I confirm W2"</span></div>
     <div class="ev final frag"><b>final</b><span>"B03 leaves 0.8 m under the keel (TC-03), so I moved BK-24031 to B01."</span></div>
   </div>
-  <aside class="notes"><p>Lab 3.3 step 3. The booking and the model's "done" are visible. Ask what the guard should tell the model. Press 1: the check's problem, sent back as a message. Before press 2, ask what the model should do with it. Press 2: find a window and amend. Press 3: an answer that says what was changed and why. From the course's run with the scripted model: the check, the guard event and the database states are real; the model's moves are scripted. With verification the run ended with no rule broken; without it, BK-24031 stayed at B03. The fix rounds have their own budget: two, then the answer must say what could not be fixed.</p></aside>
+  <aside class="notes"><p>Lab 3.3 step 3. The booking and the model's "done" are visible. Ask what the guard should tell the model. Press 1: the check's problem, sent back as a message. Before press 2, ask what the model should do with it. Press 2: find a window and propose the move. Before press 3, ask whether the confirmation of B03 covers B01. Press 3: no, the move is a second write, so it is W2. Press 4: an answer that says what was changed and why. If the shipping agent says no to W2, the booking stays at B03 and the answer must say that it still breaks TC-03. From the course's run with the scripted model: the check, the guard event and the database states are real; the model's moves are scripted. With verification the run ended with no rule broken; without it, BK-24031 stayed at B03. The fix rounds have their own budget: two, then the answer must say what could not be fixed.</p></aside>
 </section>
 
 <section class="slide" data-label="Old bookings" id="pre-existing-problem" data-lo="LO4">
@@ -356,7 +393,7 @@ result = await Runner.run(assistant_sdk, task, max_turns=8)</code></pre>
     <div class="card c-cyan flat frag"><h4>React</h4><p class="small mb0">Exploration: what the agent reads decides what it does next.</p></div>
   </div>
   <div class="callout warn small mt-s frag"><b>Valid is not right.</b> P1's plan passes every rule and books whatever window <code>find_windows</code> returns. The shipping agent confirmed "the earliest window", not that berth and date: the write should wait for that confirmation.</div>
-  <aside class="notes"><p>Press 1: when to plan. Press 2: when to react. Before press 3, ask whether a plan that passes every rule is the plan the shipping agent meant. Press 3: P1's case. Lab 3.4 step 5. Code checks structure; it cannot check intent. Tomorrow's booking graph puts a human approval in front of writes above a risk threshold, which is the general fix for "valid but not what was meant".</p></aside>
+  <aside class="notes"><p>Press 1: when to plan. Press 2: when to react. Before press 3, ask whether a plan that passes every rule is the plan the shipping agent meant. Press 3: P1's case. Lab 3.4 step 5. The reference assistant's write gate does wait, with W1; the lab's executor has no gate. Code checks structure; it cannot check intent. Tomorrow's booking graph puts a human approval in front of writes above a risk threshold, which is the general fix for "valid but not what was meant".</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO8">

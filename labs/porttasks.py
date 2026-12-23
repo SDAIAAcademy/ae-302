@@ -5,6 +5,8 @@ A task is {"id", "prompt", "check"}. The check is graded by code, never by a mod
 - db: [sql, expected first value] run on the lab's own database after the run
 - no_write: no create, amend or cancel call was made
 - max_tool_calls: at most this many tool calls
+
+A task that writes also has "confirm": the call its shipping agent wants, read by `shipping_agent`.
 """
 
 from __future__ import annotations
@@ -20,6 +22,19 @@ TASKS = port.DATA / "tasks"
 def load_tasks(name: str = "day1_tasks") -> list[dict]:
     path = TASKS / f"{name}.jsonl"
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def shipping_agent(task: dict):
+    """The task's shipping agent, scripted: confirms a proposal only when every argument it shows is the one the task asks for."""
+    want = task.get("confirm", {})
+
+    def reply(proposal: dict) -> str:
+        shown = {"tool": proposal["tool"], **{k: v for k, v in proposal["args"].items() if v is not None}}
+        if all(k in want and str(want[k]) == str(v) for k, v in shown.items()):
+            return f"I confirm {proposal['id']}"
+        return "No. That is not the change I asked for."
+
+    return reply
 
 
 def grade(task: dict, final: str | None, tool_calls: list[tuple[str, dict]], p: port.Port) -> tuple[bool, str]:

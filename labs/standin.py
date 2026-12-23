@@ -172,6 +172,7 @@ class BookingStandIn:
     the messages it is sent, as a model does:
     - a booking request ("Book <vessel> (V-108) at berth B03 arriving 2026-11-15 for 2 days") → create_booking,
       then "Booked <id> at <berth>." or the service's refusal;
+    - a reply that is not the confirmation of a proposal → an answer that says nothing was written;
     - a message that starts "Verification failed" → find_windows for the booked vessel, amend_booking to the first
       fitting window, then an answer that names the rule and the move (or what could not be fixed).
     """
@@ -221,6 +222,9 @@ class BookingStandIn:
         asked, steps = self._since_last_user(state)
         if asked.startswith("Verification failed"):
             return self._fix(state, asked, steps)
+        if not steps and '"error": "Not confirmed' in _text(state[-2]):
+            open_ = [ln[2:] for m in state for ln in _text(m).splitlines() if ln.startswith("- BK-") and m.get("role") == "user"]
+            return "You did not confirm the change, so nothing was written." + (f" Still open: {open_[-1]}" if open_ else ""), []
         if not steps:
             vessel = re.search(r"\bV-\d{3}\b", asked)
             berth = re.search(r"\bB0\d\b", asked)

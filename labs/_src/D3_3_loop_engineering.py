@@ -112,9 +112,9 @@ K.check(len(check_bookings(p, [made["booking_id"]])) == 1 and check_bookings(p, 
 #
 # ✏️ **Exercise** · Write `verified_run(task, p, rounds=2)`: run `assistant.run`; collect the bookings this run created
 # or amended (`assistant.touched(run, p)`); if `check_bookings` finds problems and the run stopped with `done`, continue
-# the same conversation with a user message that starts "Verification failed." and lists them; at most `rounds`
-# times. Record each continuation as a `guard` event in the trace. Pass `**kw` on to both calls: it carries `shape`,
-# the scripted stand-in unless `AGENT_LIVE=1`.
+# the same conversation (`resume=run`) with a user message that starts "Verification failed." and lists them; at most
+# `rounds` times. Record each continuation as a `guard` event in the trace. Pass `**kw` on to both calls: it carries
+# `shape`, the scripted stand-in unless `AGENT_LIVE=1`, and `user`, who answers each proposed write.
 
 # %%
 def verified_run(task: str, p: port.Port, rounds: int = 2, **kw) -> K.Run:
@@ -125,12 +125,8 @@ def verified_run(task: str, p: port.Port, rounds: int = 2, **kw) -> K.Run:
         if not problems or r.stopped != "done":
             break
         note = "Verification failed. Fix these before you finish:\n" + "\n".join(f"- {x}" for x in problems)
-        trace = r.trace + [K.Event("guard", note)]
-        history = [m for m in r.state if m.get("role") != "system"]
-        nxt = K.run_agent(note, p.tools(), system=port.SYSTEM_PROMPT + "\n\n" + assistant.CONTEXT_FILE, history=history,
-                          max_steps=8, permission=assistant.write_gate(task), verbose=False, **kw)
-        nxt.trace, nxt.tool_calls = trace + nxt.trace, r.tool_calls + nxt.tool_calls
-        r = nxt
+        r.trace.append(K.Event("guard", note))
+        r = assistant.run(note, p, resume=r, **kw)
     return r
     # END SOLUTION
 
@@ -140,18 +136,26 @@ def verified_run(task: str, p: port.Port, rounds: int = 2, **kw) -> K.Run:
 #
 # ✏️ **Exercise** · Run the task below on two fresh ports, once with `assistant.run` and once with `verified_run`.
 # For each: the bookings of V-108 created in the run, and what `check_bookings` says about them at the end.
+# `shipping_agent` answers every proposal: pass it as `user`. Moving the booking is a second write, so it is a new proposal.
 
 # %%
-TASK = "Agent code L1-4417. Book L1 Coral (V-108) at berth B03 arriving 2026-11-15 for 2 days. I confirm."
+TASK = "Agent code L1-4417. Book L1 Coral (V-108) at berth B03 arriving 2026-11-15 for 2 days."
+
+
+def shipping_agent(proposal: dict) -> str:
+    print("  asked:", assistant.show(proposal))
+    return f"I confirm {proposal['id']}"
+
+
 results = {}
 for name, runner in [("without", assistant.run), ("with", verified_run)]:
     # BEGIN SOLUTION
     q = port.Port(K.lab_dir(f"D3_3/{name}", reset=True))
-    r = runner(TASK, q, shape=SHAPE)
+    r = runner(TASK, q, shape=SHAPE, user=shipping_agent)
     mine = assistant.touched(r, q)
     results[name] = {"bookings": q.sql("SELECT booking_id, berth_id, status FROM bookings WHERE vessel_id = 'V-108' "
                                        "AND created = '2026-11-01'"), "problems": check_bookings(q, mine),
-                     "guards": sum(e.kind == "guard" for e in r.trace)}
+                     "fix_rounds": sum(e.kind == "guard" and e.text.startswith("Verification") for e in r.trace)}
     # END SOLUTION
 for name, res in results.items():
     print(name, res)
@@ -161,6 +165,7 @@ K.check(results["with"]["problems"] == [], "with verification, the run ends with
 # %% [markdown]
 # 🔍 The agent asked for B03 because the agent's message did. Verification did not refuse the request: it made the
 # loop fix it, or say why it could not. Read the final answer: does it tell the agent that B03 was not possible?
+# Now answer "No" to W2 in `shipping_agent` and run again. What is in the schedule, and what does the final answer say?
 
 # %% [markdown]
 # ## ✱ Stretch · A model as the checker

@@ -139,7 +139,7 @@ control = {
     "context_file": "append to instructions",
     "useful_errors": "the tool's own messages; the SDK passes exceptions to the model as text by default",
     "step_budget": "max_turns= (raises MaxTurnsExceeded instead of returning a stop reason)",
-    "write_gate": "not built in as a plain hook here: a tool guardrail or an approval setting per tool (stretch)",
+    "write_gate": "an approval setting per tool, needs_approval=True; the run stops with interruptions (stretch)",
 }
 own_lines = len(inspect.getsource(assistant.run).splitlines()) + len(inspect.getsource(K.run_agent).splitlines())
 sdk_lines = len(inspect.getsource(make_sdk_agent).splitlines()) + 1
@@ -168,8 +168,10 @@ print(table.to_string(index=False))
 # %% [markdown]
 # ## ✱ Stretch · The write gate in the SDK
 #
-# Read the SDK's documentation for tool approvals or tool guardrails, and add a gate that refuses
-# `create_booking`, `amend_booking` and `cancel_booking` unless the input confirms the change (`assistant.confirms`). Run T04 again.
+# The SDK has the same idea as `assistant.py`'s write gate: a tool made with `function_tool(t, needs_approval=True)` stops
+# the run before each call. The result then lists the waiting calls in `interruptions`. Take `state = result.to_state()`,
+# call `state.approve(item)` or `state.reject(item)` for one of them, and pass `state` to `Runner.run` in place of the message.
+# Do this for the three write tools and run T05. Approve one call: does a second write still stop?
 
 # %% [markdown]
 # ## Checkpoint

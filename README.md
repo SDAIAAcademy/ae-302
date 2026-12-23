@@ -61,8 +61,8 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 
 ## Before Day 1
 
-Revise three topics the course assumes: building an application on a language model (AE-203), typed Python that calls a
-web API and reads JSON, and running a container and reading its logs. Run
+Revise two topics the course assumes: building an application on a language model (AE-203), and typed Python that calls a
+web API and reads JSON. Run
 [`labs/00_setup_check.ipynb`](labs/00_setup_check.ipynb) once. Then try some questions on the [practice page](https://sdaiaacademy.github.io/ae-302/practice.html) as a self-check: no marks.
 
 ## Capstone

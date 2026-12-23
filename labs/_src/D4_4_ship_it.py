@@ -70,6 +70,9 @@ KEYS = {"key-l1": "L1-4417", "key-l2": "L2-2290"}  # API key → the agent code 
 # Unknown key: 401. The key decides the agent code (the caller cannot choose it): prefix the message with
 # "Agent code <code>." Each session gets its own port in the lab folder. Refuse with 429 once a session has used
 # `budget_tokens` input tokens. Return the answer, the stop reason, the tools called and a `trace_id`.
+#
+# A run that stops before a write (`r.pending`) waits for the session's next message. Keep it in `waiting`; when the
+# session has one, send the message as it is, with `resume=` that run. Otherwise pass `resume=None`.
 
 # %%
 class Ask(BaseModel):
@@ -79,7 +82,7 @@ class Ask(BaseModel):
 
 def make_app(runner=assistant.run, budget_tokens: int = 60_000) -> FastAPI:
     app = FastAPI(title="Booking assistant API (lab)")
-    ports, used = {}, {}
+    ports, used, waiting = {}, {}, {}
     # BEGIN SOLUTION
     @app.post("/v1/ask")
     def ask(body: Ask, x_api_key: str = Header(default="")):
@@ -92,7 +95,11 @@ def make_app(runner=assistant.run, budget_tokens: int = 60_000) -> FastAPI:
         trace_id = uuid.uuid4().hex
         before = K.LEDGER.input_tokens
         with TRACER.start_as_current_span("assistant.ask", attributes={"session": sid, "trace_id": trace_id}):
-            r = runner(f"Agent code {KEYS[x_api_key]}. {body.message}", p)
+            stopped = waiting.pop(sid, None)
+            text = body.message if stopped else f"Agent code {KEYS[x_api_key]}. {body.message}"
+            r = runner(text, p, resume=stopped)
+        if r.pending:
+            waiting[sid] = r
         used[sid] = used.get(sid, 0) + K.LEDGER.input_tokens - before
         return {"answer": r.final, "stopped": r.stopped, "tools": [n for n, _ in r.tool_calls], "trace_id": trace_id}
     # END SOLUTION
@@ -105,6 +112,12 @@ resp = api.post("/v1/ask", json={"session_id": "s1", "message": "Berth hire for 
                 headers={"X-API-Key": "key-l1"})
 print(resp.status_code, resp.json())
 K.check(resp.status_code == 200 and "7,800" in resp.json()["answer"].replace("7800", "7,800"), "the API answers")
+for message in ["Cancel booking BK-24021.", "I confirm W1", "I confirm W1"]:  # the last one is a replay
+    resp = api.post("/v1/ask", json={"session_id": "s1", "message": message}, headers={"X-API-Key": "key-l1"})
+    print(f"{message} → {resp.json()['stopped']} | {resp.json()['tools']} | {resp.json()['answer']}")
+    if message == "Cancel booking BK-24021.":
+        K.check(resp.json()["stopped"] == "confirm", "the write waits for its confirmation")
+K.check("cancel_booking" not in resp.json()["tools"], "the replayed confirmation started no write")
 
 # %% [markdown]
 # ## 2 · Spans (7')
@@ -130,9 +143,7 @@ def traced_tools(p: port.Port) -> list:
 
 
 def traced_run(task: str, p: port.Port, **kw) -> K.Run:
-    tools = traced_tools(p)
-    return K.run_agent(task, tools, system=port.SYSTEM_PROMPT + "\n\n" + assistant.CONTEXT_FILE, max_steps=8,
-                       permission=assistant.write_gate(task), verbose=False)
+    return assistant.run(task, p, tools=traced_tools(p), **kw)
 
 
 EXPORTER.clear()
@@ -178,7 +189,7 @@ K.check(ok_base and not ok_regr, "the gate passes the baseline and stops the reg
 # %%
 # BEGIN SOLUTION
 readme = """**Tools.** Eight read tools over the schedule, the circulars and the booking service; three write tools
-(create, amend, cancel) that run only when the agent's message confirms the change.
+(create, amend, cancel). Each write is shown first and runs once, after a confirmation that names it.
 
 **Permissions.** An API key maps to one agent code; the caller cannot choose another. Changes with dangerous goods,
 under-keel clearance below 1.0 m or dues moving by more than SAR 10,000 go to the duty harbour master (TC-06).

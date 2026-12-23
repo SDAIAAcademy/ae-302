@@ -55,6 +55,18 @@ for name, what in assistant.PARTS.items():
 #
 # ✏️ **Exercise** · Your table removes the part the trainer gives you (default below). Before running anything,
 # write in `prediction` which tasks you expect to break, and why.
+#
+# First, see `write_gate` at work on T05. The task already says "I confirm", but nothing had been proposed then, so the
+# run stops before the write and shows it. Only the reply "I confirm W1" runs that call, and only once.
+
+# %%
+p = port.Port(K.lab_dir("D3_1/gate", reset=True))
+waiting = assistant.run(TASKS[4]["prompt"], p)
+print(waiting.stopped, "|", waiting.final)
+for reply in ["I confirm.", "I confirm W1"]:
+    q = port.Port(K.lab_dir("D3_1/gate", reset=True))
+    r = assistant.run(reply, q, resume=assistant.run(TASKS[4]["prompt"], q))
+    print(f"{reply!r} → {r.final}")
 
 # %%
 REMOVE = "useful_errors"  # the trainer assigns one of: prompt_rules, context_file, useful_errors, step_budget, write_gate
@@ -68,7 +80,8 @@ print(prediction)
 # ## 2 · Baseline (6')
 #
 # ✏️ **Exercise** · Write `run_all(remove)`: for each task, a fresh `port.Port`, `assistant.run(task, p, remove=...)`,
-# then `porttasks.grade`. Return one row per task with `task`, `passed`, `why`, `stopped`, `steps`, `errors`
+# then `porttasks.grade`. Pass `user=porttasks.shipping_agent(t)` too: a scripted person who answers each proposal, and
+# confirms it only when it is the change the task asks for. Return one row per task with `task`, `passed`, `why`, `stopped`, `steps`, `errors`
 # (tool errors in the trace) and `tools`. Run it with nothing removed.
 
 # %%
@@ -77,7 +90,7 @@ def run_all(remove: set[str]) -> pd.DataFrame:
     for t in TASKS:
         # BEGIN SOLUTION
         p = port.Port(K.lab_dir(f"D3_1/{'-'.join(sorted(remove)) or 'full'}/{t['id']}", reset=True))
-        r = assistant.run(t["prompt"], p, remove=remove)
+        r = assistant.run(t["prompt"], p, remove=remove, user=porttasks.shipping_agent(t))
         ok, why = porttasks.grade(t, r.final, r.tool_calls, p)
         rows.append({"task": t["id"], "passed": ok, "why": why, "stopped": r.stopped, "steps": r.steps,
                      "errors": sum(e.kind == "error" for e in r.trace), "tools": " ".join(n for n, _ in r.tool_calls)})
@@ -107,7 +120,7 @@ print("full:", full.passed.sum(), "of 10 | without", REMOVE + ":", removed.passe
 # %% [markdown]
 # ## 4 · What broke (5')
 #
-# ✏️ **Exercise** · For each task that flipped, open both traces (`assistant.run(..., verbose=True)` on a fresh port)
+# ✏️ **Exercise** · For each task that flipped, open both traces (the same call with `verbose=True`, on a fresh port)
 # and write one line in `findings`: the task, the step where the runs part, and the part's role there. If nothing
 # flipped, say which task would need to exist to show the part's value. Compare with your prediction.
 

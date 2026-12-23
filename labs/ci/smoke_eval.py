@@ -44,7 +44,7 @@ def smoke(task_ids: list[str], remove: set[str] = frozenset(), runner=assistant.
     rows = []
     for tid in task_ids:
         p = port.Port(K.lab_dir(f"ci/{tid}", reset=True))
-        r = runner(tasks[tid]["prompt"], p, remove=remove)
+        r = runner(tasks[tid]["prompt"], p, remove=remove, user=porttasks.shipping_agent(tasks[tid]))
         ok, why = porttasks.grade(tasks[tid], r.final, r.tool_calls, p)
         rows.append({"task": tid, "passed": ok, "why": why, "stopped": r.stopped})
     return rows
