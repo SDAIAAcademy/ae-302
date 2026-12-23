@@ -91,6 +91,7 @@ The labs closest to each part:
 | a check before the loop may stop | Lab 3.3, `assistant.py` |
 | a plan checked before it runs | Lab 3.4 |
 | results over trials | the starter's `eval` command; AE-303 teaches the method |
+| a write that runs once, after its own confirmation | the write gate in `assistant.py` (Lab 3.1) |
 | a graph with an approval gate | Lab 4.1 |
 | removing one leg, and the injection log | Lab 4.3 |
 | an API, spans and a CI gate | Lab 4.4, `ci/` |

@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.6.0"
+version: "2027.7.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-302/index.html"
@@ -167,7 +167,6 @@ An individual research agent over the synthetic documents of the port authority 
 
 - AE-203 Building Applications on Language Models
 - Writes typed Python and calls a web API that returns JSON
-- Runs a container and reads its logs
 - Setup: a laptop CPU with uv, or Google Colab. Every lab runs without a key on scripted stand-ins, the default; with AGENT_LIVE=1 and a key for a free hosted model (OpenRouter by default) the labs run on a model. Nothing downloads a model. Run 00_setup_check before Day 1; see labs/README.md.
 
 ## Sources
@@ -210,4 +209,4 @@ An individual research agent over the synthetic documents of the port authority 
 
 SDAIA Academy · AI Engineering Track · Agentic Systems Engineering: Loops, Context and Harnesses
 
-Course version 2027.6.0 · engine 1.1.2 · built 2026-12-22 · commit 177bda0
+Course version 2027.7.0 · engine 1.1.2 · built 2026-12-23 · commit fcb5037

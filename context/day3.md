@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.6.0"
+version: "2027.7.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -63,7 +63,43 @@ The same model behind two harnesses is two different agents. Most of this course
 | `context_file` | data/assistant/AGENTS.md in the prompt |
 | `useful_errors` | errors that say what to send instead |
 | `step_budget` | 8 model calls, not 40 |
-| `write_gate` | writes run only when the shipping agent's message says plainly "I confirm" |
+| `write_gate` | each write is shown first, and runs once after its own confirmation |
+
+#### [day3#one-confirmation-one-write] Each write waits for a confirmation that names it
+
+*The write gate · stand-in run*
+
+- user: "Please move booking BK-24021 to arrive on 2026-11-10 ... I confirm."
+- stop: `W1: amend_booking(booking_id=BK-24021, ..., arrival=2026-11-10)` Nothing is written yet.
+- user: "I confirm W1"
+- result: `{"booking_id": "BK-24021", ..., "arrival": "2026-11-10"}`
+- user: "I confirm W1"
+- no write: W1 has had its one answer
+
+Another date, another booking or a second write gets a new number and a new question.
+
+#### [day3#write-gate-in-code] The harness runs the stored call; the model does not send it again
+
+*The write gate in code*
+
+```python
+# file: labs/assistant.py (shortened)
+def write_gate(name, args):              # stops the run before a write
+    return "confirm" if name in WRITE_TOOLS else "allow"
+
+def confirms(message, proposal):         # the whole message, this number
+    m = re.fullmatch(r"I confirm (W\d+)", message.strip())
+    return bool(m) and m[1] == proposal["id"]
+
+def answer(message, proposal, p, tools):
+    if not spend(p, proposal, ...):      # one answer per number
+        return "already answered"
+    if not confirms(message, proposal):
+        return "Not confirmed, so nothing was written."
+    return K.call_tool(tools, proposal["tool"], proposal["args"])
+```
+
+The answer is recorded in the database before the write runs, so a restart cannot run W1 twice.
 
 #### [day3#remove-one-part] Remove one part, run the same ten tasks, compare the traces
 
@@ -173,7 +209,7 @@ The tools and the prompt are the same as in your own loop. Only the loop changes
 | Code you write | the loop and every hook | a few lines of configuration |
 | Trace | events you defined, a stop reason returned | run items; a stop can be an exception |
 | Step budget | a returned `max_steps` | `max_turns`, raises when reached |
-| Write gate | a permission hook | a guardrail or approval setting to configure |
+| Write gate | a hook that stops the run | an approval setting per tool |
 
 #### [day3#hosted-agents] Hosted agents: the provider runs the loop and the tools
 
@@ -227,7 +263,9 @@ Course map: Day 3 of 4, session 3 of 4
 
 *Loop engineering*
 
-**Line L1's agent:** Book L1 Coral at B03 arriving 2026-11-15 for 2 days. I confirm.
+**Line L1's agent:** Book L1 Coral at B03 arriving 2026-11-15 for 2 days.
+
+**Line L1's agent:** I confirm W1.
 
 **Booking assistant (weak example):** Booked BK-24031 at B03.
 
@@ -258,7 +296,8 @@ Each problem names the booking, the rule, the circular and the next step, so the
 - stop?: "Booked BK-24031 at B03."
 - guard: Verification failed: under-keel clearance at B03 is 0.8 m ...
 - call: `find_windows(V-108, 2 days, from 2026-11-15)`
-- call: `amend_booking(BK-24031, berth B01)`
+- call: `amend_booking(BK-24031, berth B01)` → stops as W2
+- user: "I confirm W2"
 - final: "B03 leaves 0.8 m under the keel (TC-03), so I moved BK-24031 to B01."
 
 #### [day3#pre-existing-problem] BK-24022 breaks the same rule, and the booking assistant did not make it

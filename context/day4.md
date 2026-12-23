@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.6.0"
+version: "2027.7.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -369,7 +369,9 @@ def ask(body: Ask, x_api_key: str = Header(default="")):
     code = KEYS[x_api_key]               # L1-4417 for line L1's key
     if used[session] >= budget_tokens:
         raise HTTPException(429, "budget spent")
-    r = runner(f"Agent code {code}. {body.message}", port_for(session))
+    stopped = waiting.pop(session, None) # a run that waits for "I confirm W1"
+    text = body.message if stopped else f"Agent code {code}. {body.message}"
+    r = runner(text, port_for(session), resume=stopped)
     return {"answer": r.final, "stopped": r.stopped, "trace_id": ...}
 ```
 

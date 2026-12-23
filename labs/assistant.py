@@ -4,6 +4,7 @@
     p = port.Port(K.lab_dir("D3_1", reset=True))
     run = assistant.run(task, p)                              # the full harness
     run = assistant.run(task, p, remove={"useful_errors"})    # the same agent without one part
+    run = assistant.run("I confirm W1", p, resume=run)        # answer a run that stopped before a write
 
 Labs 3.1 to 3.3, 4.2 and 4.4 start from this file, so none depends on an earlier lab's code.
 """
@@ -25,50 +26,66 @@ PARTS = {
     "context_file": "the context file data/assistant/AGENTS.md appended to the prompt",
     "useful_errors": "tool errors that say what to send instead (removed: every error reads 'failed')",
     "step_budget": "a budget of 8 model calls (removed: 40)",
-    "write_gate": "writes run only when the agent's message says plainly 'I confirm' (removed: every write runs)",
+    "write_gate": "each write stops, is shown, and runs once after its own confirmation (removed: every write runs)",
     "verify": "Lab 3.3: every booking is checked against the schedule before the loop may stop (off unless asked)",
 }
 DEFAULT_OFF = {"verify"}
 
 
-# A confirmation is a clause of its own: "I confirm.", "Cancel booking BK-24030, I confirm.", "I confirm the booking."
-_CONFIRMS = re.compile(r"(?:^|[,;،؛])\s*(?:yes,?\s+)?(?:i confirm(?:\s+(?:the|this|my)\s+(?:booking|change|amendment|cancellation))?"
-                       r"|(?:نعم[،,]?\s+)?أؤكد(?:\s+(?:الحجز|التعديل|التغيير|الإلغاء))?)\s*$")
-# Anywhere in the message, these deny it: a refusal, a condition, or words that report what somebody else said.
-_UNCLEAR = re.compile(r"\b(?:not|\w+n't|dont|never|cannot|nothing|no(?=[,.!]|$)|refuse|wait|stop|hold on|later|as it is"
-                      r"|if|unless|until|provided|providing|assuming|only|as long as|subject to"
-                      r"|says?|said|wrote|writes?|reads?|told|quote)\b"
-                      r"|(?<!\w)[وف]?(?:لا|لم|لن|ليس|لست|انتظر|توقف|لاحقا|إذا|اذا|لو|بشرط|شرط|فقط|حتى|كتب|كتبت|قال|قالت|يقول|تقول)(?!\w)")
-# In the same sentence as the confirmation, these make it depend on something else.
-_DEPENDS = re.compile(r"\b(?:when|once|before|after)\b|(?<!\w)(?:إن|عندما|قبل|بعد)(?!\w)")
+# ---------------------------------------------------------------- the write gate: one confirmation, one write
+# The agent proposes a write, the run stops and shows it as W1, and only the message "I confirm W1" (or أؤكد W1) runs that
+# exact call, once. A changed or a second write is a new proposal with a new number.
+CONFIRMATION = re.compile(r"(?:I confirm|أؤكد) (W\d+)[.!]?", re.I)
 
 
-def confirms(message: str) -> bool:
-    """True only for a plain "I confirm" (or أؤكد): not a question, a refusal, a condition or a quotation.
+def write_gate(name: str, args: dict) -> str:
+    """The permission hook: every write stops the run and waits for its own confirmation."""
+    return "confirm" if name in port.Port.WRITE_TOOLS else "allow"
 
-    It reads words only. It cannot tell which booking or amount the person had in mind.
+
+def propose(p: port.Port, name: str, args: dict) -> dict:
+    """Number the write and record it in the port's audit log."""
+    n = p.sql("SELECT count(*) AS n FROM audit_log WHERE action = 'proposed'")[0]["n"] + 1
+    proposal = {"id": f"W{n}", "tool": name, "args": args}
+    p._audit("proposed", proposal)
+    return proposal
+
+
+def show(proposal: dict) -> str:
+    """What the person reads before they confirm: the exact call."""
+    call = ", ".join(f"{k}={v}" for k, v in proposal["args"].items())
+    return (f"{proposal['id']}: {proposal['tool']}({call}). Nothing is written yet. "
+            f"To run exactly this, once, reply: I confirm {proposal['id']}")
+
+
+def confirms(message: str, proposal: dict) -> bool:
+    """True only when the whole message is the confirmation of this proposal."""
+    m = CONFIRMATION.fullmatch(message.strip())
+    return bool(m) and m[1].upper() == proposal["id"]
+
+
+def spend(p: port.Port, proposal: dict, confirmed: bool) -> bool:
+    """Record the answer. False when the proposal already had one, or when this port's log never held this exact call.
+
+    One SQL statement, so two requests cannot both win.
     """
-    text = message.lower().replace("’", "'")
-    if _UNCLEAR.search(text):
-        return False
-    sentences = re.findall(r"[^.!?؟\n]+[.!?؟]?", text)
-    return any(_CONFIRMS.search(s.rstrip(".! ")) and not _DEPENDS.search(s) for s in sentences)
+    detail = json.dumps({"id": proposal["id"], "confirmed": confirmed})
+    shown = json.dumps({k: proposal[k] for k in ("id", "tool", "args")})  # as propose() logged it: a saved run can be edited
+    return bool(p.sql("INSERT INTO audit_log SELECT ?, ?, 'answered', ? WHERE EXISTS (SELECT 1 FROM audit_log WHERE "
+                      "action = 'proposed' AND detail = ?) AND NOT EXISTS (SELECT 1 FROM audit_log WHERE "
+                      "action = 'answered' AND json_extract(detail, '$.id') = ?) RETURNING at",
+                      (port.TODAY.isoformat(), p.actor, detail, shown, proposal["id"])))
 
 
-def write_gate(task: str):
-    """A permission hook: write tools need a plain confirmation in the agent's own message (see `confirms`).
-
-    When the message is unclear the gate denies the write; the agent can confirm in a new message. One confirmation
-    opens the gate for every write of the run: the gate does not compare the booking or the dates with the tool call.
-    """
-    confirmed = confirms(task)
-
-    def permission(name: str, args: dict) -> str:
-        if name in port.Port.WRITE_TOOLS and not confirmed:
-            return "deny"
-        return "allow"
-
-    return permission
+def answer(message: str, proposal: dict, p: port.Port, tools: list) -> str:
+    """The user's reply to a proposal → the result the model reads. The answer is recorded before the write runs."""
+    confirmed = confirms(message, proposal)
+    if not spend(p, proposal, confirmed):
+        return json.dumps({"error": f"{proposal['id']} was already answered, or is not the call that was shown, so it "
+                                    "was not run now. Read the booking first."})
+    if not confirmed:
+        return json.dumps({"error": "Not confirmed, so nothing was written. Any write needs a new confirmation."})
+    return K.call_tool({t.__name__: t for t in tools}, proposal["tool"], proposal["args"])
 
 
 def violations(p: port.Port, booking_ids: list[str]) -> list[str]:
@@ -97,42 +114,69 @@ def violations(p: port.Port, booking_ids: list[str]) -> list[str]:
 
 
 def run(task: str, p: port.Port, remove: set[str] | frozenset = frozenset(), add: set[str] | frozenset = frozenset(),
-        verbose: bool = False, **kw) -> K.Run:
-    """Run the booking assistant on one task with every harness part except those in `remove` (and `verify` only if in `add`)."""
+        verbose: bool = False, resume: K.Run | None = None, user=None, tools: list | None = None, **kw) -> K.Run:
+    """Run the booking assistant on one task with every harness part except those in `remove` (and `verify` only if in `add`).
+
+    A write stops the run: `stopped` is "confirm", `pending` holds the proposal and `final` shows it. Then either
+    - run("I confirm W1", p, resume=that_run) goes on (`task` is the next message of the conversation), or
+    - user(proposal) → message, given from the start, answers each proposal as it comes.
+    """
     on = (set(PARTS) - DEFAULT_OFF - set(remove)) | set(add)
     system = port.SYSTEM_PROMPT if "prompt_rules" in on else MINIMAL_PROMPT
     if "context_file" in on:
         system += "\n\n" + CONTEXT_FILE
     hooks = {}
     if "write_gate" in on:
-        hooks["permission"] = write_gate(task)
+        hooks["permission"] = write_gate
     if "useful_errors" not in on:
         hooks["after_tool"] = lambda name, args, out: '{"error": "failed"}' if out.startswith('{"error"') else None
     max_steps = 8 if "step_budget" in on else 40
-    r = K.run_agent(task, p.tools(), system=system, max_steps=max_steps, verbose=verbose, **hooks, **kw)
-    if "verify" in on:
-        r = _verified(task, p, r, system, max_steps, hooks, verbose, kw)
+    tools = tools or p.tools()
+    if resume and resume.pending:
+        max_steps = resume.pending["steps_left"]  # a confirmation does not refill the budget
+        task, resume = _answered(task, resume, p, tools, hooks.get("after_tool"), verbose, kw.get("shape", "chat"))
+    r = K.run_agent(task, tools, system=system, max_steps=max_steps, verbose=verbose, resume=resume, **hooks, **kw)
+    if r.pending:
+        r.pending |= propose(p, r.pending["tool"], r.pending["args"])
+        r.final = show(r.pending)
+        if user:
+            r = run(user(r.pending), p, remove, add, verbose, resume=r, user=user, tools=tools, **kw)
+    elif "verify" in on:
+        r = _verified(r, p, lambda note, r: run(note, p, remove, set(add) - {"verify"}, verbose, resume=r, user=user,
+                                                tools=tools, **kw))
     return r
 
 
+def _answered(message, r, p, tools, after_tool, verbose, shape) -> tuple[str, K.Run]:
+    """Answer the waiting call of `r`. Returns the message the model still has to read ("" after a confirmation) and the run."""
+    w = r.pending
+    out = answer(message, w, p, tools)
+    if confirms(message, w):
+        out = (after_tool and after_tool(w["tool"], w["args"], out)) or out
+    r = K.answer_pending(r, out, shape)
+    events = [K.Event("error" if out.startswith('{"error"') else "result", out, {"name": w["tool"]})]
+    if confirms(message, w):  # the confirmation is for the harness: the model reads only the result
+        events.insert(0, K.Event("user", message))
+        message = ""
+    for e in events:
+        r.trace.append(e)
+        if verbose:
+            K.print_event(e)
+    return message, r
+
+
 def touched(r: K.Run, p: port.Port) -> list[str]:
-    """Booking IDs this run created or changed (from its tool calls and the audit log)."""
-    ids = [a.get("booking_id") for n, a in r.tool_calls if n in ("amend_booking",) and a.get("booking_id")]
-    ids += [json.loads(row["detail"])["booking_id"] for row in p.sql("SELECT detail FROM audit_log WHERE action = 'create_booking'")]
-    return sorted(set(ids))
+    """Booking IDs created or changed on this port (from the audit log: a proposal nobody confirmed changes nothing)."""
+    rows = p.sql("SELECT detail FROM audit_log WHERE action IN ('create_booking', 'amend_booking')")
+    return sorted({json.loads(row["detail"])["booking_id"] for row in rows})
 
 
-def _verified(task, p, r, system, max_steps, hooks, verbose, kw, rounds: int = 2) -> K.Run:
+def _verified(r: K.Run, p: port.Port, go_on, rounds: int = 2) -> K.Run:
     for _ in range(rounds):
         problems = violations(p, touched(r, p))
         if not problems or r.stopped != "done":
             return r
         note = "Verification failed. Fix these before you finish:\n" + "\n".join(f"- {x}" for x in problems)
         r.trace.append(K.Event("guard", note))
-        history = [m for m in r.state if m.get("role") != "system"]  # the final answer is already in the state
-        nxt = K.run_agent(note, p.tools(), system=system, history=history, max_steps=max_steps, verbose=verbose, **hooks, **kw)
-        nxt.trace = r.trace + nxt.trace
-        nxt.tool_calls = r.tool_calls + nxt.tool_calls
-        nxt.steps += r.steps
-        r = nxt
+        r = go_on(note, r)
     return r

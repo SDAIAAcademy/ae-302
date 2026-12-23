@@ -22,7 +22,7 @@ import shutil
 import sys
 import time
 import typing
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable
 
@@ -686,9 +686,10 @@ class Run:
     state: list
     trace: list[Event]
     steps: int
-    stopped: str  # done | max_steps | max_cost
+    stopped: str  # done | max_steps | max_cost | confirm
     cost: float = 0.0
     tool_calls: list[tuple[str, dict]] = field(default_factory=list)
+    pending: dict | None = None  # stopped == "confirm": the call that waits for a person (plain JSON, so it can be saved)
 
 
 ICONS = {"user": "🧑", "model": "🤖", "call": "🔧", "result": "📦", "final": "✅", "error": "⚠️", "guard": "🛡️"}
@@ -699,41 +700,57 @@ def print_event(e: Event, width: int = 160) -> None:
     print(f"{ICONS.get(e.kind, '·')} {e.kind:<6} {text[:width]}{'…' if len(text) > width else ''}")
 
 
+def answer_pending(run: Run, out: str, shape: str | Any = "chat") -> Run:
+    """Give the waiting call of a stopped run its result, so the run can go on with run_agent(..., resume=...)."""
+    adapter = SHAPES[shape]() if isinstance(shape, str) else shape
+    state = list(run.state)  # a copy: the stopped run stays as it was saved
+    results = [*run.pending["others"], [run.pending["call_id"], out]]
+    adapter.add_results(state, [(Call(i, "", ""), text) for i, text in results])
+    return replace(run, state=state, trace=list(run.trace), pending=None)
+
+
 def run_agent(task: str, tools: list[Callable], *, system: str = "You are a helpful assistant.", model: str | None = None,
               shape: str | Any = "chat", history: list | None = None, max_steps: int = 10, max_cost: float | None = None,
               permission: Callable[[str, dict], str] | None = None, approve: Callable[[str, dict], bool] | None = None,
               before_tool: Callable[[str, dict], str | None] | None = None,
               after_tool: Callable[[str, dict, str], str | None] | None = None,
-              verbose: bool = True, use_cache: bool | None = None, **model_kw) -> Run:
+              resume: Run | None = None, verbose: bool = True, use_cache: bool | None = None, **model_kw) -> Run:
     """The reference agent loop (Lab 1.4), with the harness hooks added on Day 3.
 
     - shape: "chat", "responses" or "anthropic" (or an adapter instance).
-    - permission(name, args) → "allow" | "ask" | "deny"; "ask" calls approve(name, args) → bool (default: input()).
+    - permission(name, args) → "allow" | "ask" | "confirm" | "deny"; "ask" calls approve(name, args) → bool (default:
+      input()); "confirm" ends the run with stopped="confirm" and the call, not run, in `pending`.
     - before_tool(name, args) may return a string to short-circuit the call (e.g. a blocked-by-policy message).
     - after_tool(name, args, result) may return a replacement result (e.g. a trimmed or redacted one).
+    - resume: go on from an earlier run; `task` is then the next user message ("" for none).
     """
     adapter = SHAPES[shape]() if isinstance(shape, str) else shape
     model = model or MODEL
     by_name = {t.__name__: t for t in tools}
     state = adapter.start(system, task, history)
     trace: list[Event] = []
+    if resume:
+        state = [*resume.state, {"role": "user", "content": task}] if task else list(resume.state)
+        trace = list(resume.trace)
 
     def emit(e: Event) -> None:
         trace.append(e)
         if verbose:
             print_event(e)
 
-    emit(Event("user", task))
-    start_cost, calls_made = LEDGER.cost, []
+    if task:
+        emit(Event("user", task))
+    start_cost, calls_made = LEDGER.cost, list(resume.tool_calls) if resume else []
+    before = resume.steps if resume else 0
     for step in range(1, max_steps + 1):
         turn = adapter.step(state, tools, model, use_cache=use_cache, **model_kw)
         if turn.text and turn.calls:
             emit(Event("model", turn.text))
         if not turn.calls:
             emit(Event("final", turn.text))
-            return Run(turn.text, state, trace, step, "done", LEDGER.cost - start_cost, calls_made)
+            return Run(turn.text, state, trace, before + step, "done", LEDGER.cost - start_cost, calls_made)
         results = []
-        for c in turn.calls:
+        for i, c in enumerate(turn.calls):
             try:
                 args = json.loads(c.arguments or "{}")
             except json.JSONDecodeError:
@@ -744,6 +761,12 @@ def run_agent(task: str, tools: list[Callable], *, system: str = "You are a help
             if decision == "ask":
                 ok = approve(c.name, args) if approve else input(f"Allow {c.name}({args})? [y/N] ").strip().lower() == "y"
                 decision = "allow" if ok else "deny"
+            if decision == "confirm":  # stop before the call; a person answers it, one call at a time
+                later = json.dumps({"error": "Not run: one change at a time. Ask for this again after the change before it."})
+                emit(Event("guard", f"stopped before {c.name}: it needs a confirmation"))
+                pending = {"tool": c.name, "args": args, "call_id": c.id, "steps_left": max_steps - step,
+                           "others": [[d.id, o] for d, o in results] + [[d.id, later] for d in turn.calls[i + 1:]]}
+                return Run("", state, trace, before + step, "confirm", LEDGER.cost - start_cost, calls_made, pending)
             if decision == "deny":
                 out = json.dumps({"error": f"The harness denied {c.name}: not permitted here. Tell the person what you "
                                            "would have done, or hand over to an officer."})
@@ -761,6 +784,6 @@ def run_agent(task: str, tools: list[Callable], *, system: str = "You are a help
         adapter.add_results(state, results)
         if max_cost is not None and LEDGER.cost - start_cost > max_cost:
             emit(Event("guard", f"cost budget ${max_cost} exceeded"))
-            return Run("", state, trace, step, "max_cost", LEDGER.cost - start_cost, calls_made)
-    emit(Event("guard", f"stopped after {max_steps} steps"))
-    return Run("", state, trace, max_steps, "max_steps", LEDGER.cost - start_cost, calls_made)
+            return Run("", state, trace, before + step, "max_cost", LEDGER.cost - start_cost, calls_made)
+    emit(Event("guard", f"stopped after {before + max_steps} steps"))
+    return Run("", state, trace, before + max_steps, "max_steps", LEDGER.cost - start_cost, calls_made)

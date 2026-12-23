@@ -102,7 +102,7 @@ def permission(name: str, args: dict) -> str:
 
 
 def approve_cli(name: str, args: dict) -> bool:
-    return input(f"\nAllow {name}({json.dumps(args, ensure_ascii=False)[:300]})? [y/N] ").strip().lower() == "y"
+    return input(f"\nAllow {name}({json.dumps(args, ensure_ascii=False)})? [y/N] ").strip().lower() == "y"
 
 
 def cap_result(name: str, args: dict, result: str) -> str | None:
