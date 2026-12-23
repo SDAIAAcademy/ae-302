@@ -95,14 +95,18 @@ class Port:
     """One lab's private copy of the port database plus the tools the booking assistant can call.
 
     actor: who is acting (recorded in the audit log).
+    signed_in: the agent code of the caller, from the sign-in (Lab 4.4: the API key). When it is set, the booking tools
+    refuse every other code, whatever the model sends. None: no sign-in, each tool trusts the code it is given.
     """
 
     workdir: Path | str | None = None
     actor: str = "assistant"
+    signed_in: str | None = None
     db_path: Path = field(init=False)
 
     READ_TOOLS = ("search_circulars", "get_circular", "list_berths", "get_vessel", "berth_schedule", "find_windows",
                   "compute_dues", "get_booking")
+    # A new write tool must be added here: the write gate (assistant.py) stops only the tools on this list.
     WRITE_TOOLS = ("create_booking", "amend_booking", "cancel_booking")
 
     def __post_init__(self):
@@ -144,10 +148,15 @@ class Port:
             raise ToolError(f"No berth {berth_id!r}. Berths are B01 to B08.")
         return rows[0]
 
+    def _acts_for(self, agent_code: str, owner: str) -> bool:
+        """True when the code owns the record and, on a signed-in port, is the caller's own code."""
+        code = str(agent_code).strip().upper()
+        return code == owner and self.signed_in in (None, code)
+
     def _owned(self, booking_id: str, agent_code: str) -> dict:
         rows = self.sql("SELECT b.*, v.name AS vessel, v.gross_tonnage, v.loa_m, v.draft_m FROM bookings b "
                         "JOIN vessels v USING (vessel_id) WHERE b.booking_id = ?", (str(booking_id).strip().upper(),))
-        if not rows or rows[0]["agent_code"] != str(agent_code).strip().upper():
+        if not rows or not self._acts_for(agent_code, rows[0]["agent_code"]):
             raise ToolError("No booking with that ID for this agent code. Ask the agent to check both; do not say "
                             "whether the booking exists for another agent (TC-05).")
         return rows[0]
@@ -298,7 +307,7 @@ class Port:
             dangerous_goods: true when the cargo includes dangerous goods.
         """
         v, b = self._vessel(vessel_id), self._berth(berth_id)
-        if v["agent_code"] != str(agent_code).strip().upper():
+        if not self._acts_for(agent_code, v["agent_code"]):
             raise ToolError("This agent code does not act for that vessel. Ask the agent to check the code.")
         a = _day(arrival, "arrival")
         if not 1 <= (a - TODAY).days <= 60:

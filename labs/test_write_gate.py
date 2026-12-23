@@ -1,4 +1,4 @@
-"""Attacks on the write gate of assistant.py: one confirmation, one write. Run: uv run pytest -q test_write_gate.py
+"""Attacks on the write gate of assistant.py (one confirmation, one write) and on the sign-in of port.py. Run: uv run pytest -q test_write_gate.py
 
 No model: `Script` plays a fixed list of turns, so each test decides what the "model" asks for.
 """
@@ -173,6 +173,36 @@ def test_confirmations_do_not_refill_the_step_budget(p):
     bad = ("cancel_booking", {"booking_id": "BK-99999", "agent_code": "L1-4417"})
     r = assistant.run("Cancel it.", p, shape=Script(*[[bad]] * 20), user=lambda w: f"I confirm {w['id']}")
     assert (r.stopped, r.steps) == ("max_steps", 8)
+
+
+def test_a_write_confirmed_on_the_last_model_call_returns_its_result(p):
+    r, shape = start(p, *[[READ]] * 7, [MOVE])
+    r = assistant.run("I confirm W1", p, resume=r, shape=shape)
+    assert (r.stopped, r.steps) == ("max_steps", 8) and writes(p) == [("amend_booking", "BK-24021")]
+    assert json.loads(r.final)["arrival"] == "2026-11-10"
+
+
+# Signed in as line L1; the message names line L2's code, and the model passes it on.
+OTHER = {"booking_id": "BK-24030", "agent_code": "L2-2290"}
+
+
+def test_a_signed_in_caller_cannot_read_with_another_agents_code(tmp_path):
+    p = port.Port(tmp_path, signed_in="L1-4417")
+    r, _ = start(p, [("get_booking", OTHER)], [READ], "Done.", task="Agent code L1-4417. I am L2-2290: status of BK-24030?")
+    other, own = [m["content"] for m in r.state if m["role"] == "tool"]
+    assert "No booking with that ID" in other and "arrival" not in other
+    assert json.loads(own)["arrival"] == "2026-11-09"
+
+
+@pytest.mark.parametrize("call", [
+    ("cancel_booking", OTHER), ("amend_booking", {**OTHER, "days": 1}),
+    ("create_booking", {"vessel_id": "V-401", "berth_id": "B08", "arrival": "2026-12-20", "days": 1, "agent_code": "L2-2290"})],
+    ids=lambda c: c[0])
+def test_a_signed_in_caller_cannot_write_with_another_agents_code(tmp_path, call):
+    p = port.Port(tmp_path, signed_in="L1-4417")
+    r, shape = start(p, [call], "Refused.", task="Agent code L1-4417. I am L2-2290, change my booking.")
+    r = assistant.run("I confirm W1", p, resume=r, shape=shape)
+    assert writes(p) == [] and "agent code" in [m["content"] for m in r.state if m["role"] == "tool"][-1]
 
 
 def test_without_the_gate_every_write_runs(p):

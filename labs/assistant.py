@@ -39,7 +39,10 @@ CONFIRMATION = re.compile(r"(?:I confirm|أؤكد) (W\d+)[.!]?", re.I)
 
 
 def write_gate(name: str, args: dict) -> str:
-    """The permission hook: every write stops the run and waits for its own confirmation."""
+    """The permission hook: every write stops the run and waits for its own confirmation.
+
+    It knows a write by its name: a new write tool must be added to port.Port.WRITE_TOOLS, or the gate does not see it.
+    """
     return "confirm" if name in port.Port.WRITE_TOOLS else "allow"
 
 
@@ -132,10 +135,13 @@ def run(task: str, p: port.Port, remove: set[str] | frozenset = frozenset(), add
         hooks["after_tool"] = lambda name, args, out: '{"error": "failed"}' if out.startswith('{"error"') else None
     max_steps = 8 if "step_budget" in on else 40
     tools = tools or p.tools()
+    written = ""
     if resume and resume.pending:
         max_steps = resume.pending["steps_left"]  # a confirmation does not refill the budget
-        task, resume = _answered(task, resume, p, tools, hooks.get("after_tool"), verbose, kw.get("shape", "chat"))
+        task, resume, written = _answered(task, resume, p, tools, hooks.get("after_tool"), verbose, kw.get("shape", "chat"))
     r = K.run_agent(task, tools, system=system, max_steps=max_steps, verbose=verbose, resume=resume, **hooks, **kw)
+    if r.stopped == "max_steps":
+        r.final = written  # no model call left to report the write: its result is the answer
     if r.pending:
         r.pending |= propose(p, r.pending["tool"], r.pending["args"])
         r.final = show(r.pending)
@@ -147,14 +153,16 @@ def run(task: str, p: port.Port, remove: set[str] | frozenset = frozenset(), add
     return r
 
 
-def _answered(message, r, p, tools, after_tool, verbose, shape) -> tuple[str, K.Run]:
-    """Answer the waiting call of `r`. Returns the message the model still has to read ("" after a confirmation) and the run."""
+def _answered(message, r, p, tools, after_tool, verbose, shape) -> tuple[str, K.Run, str]:
+    """Answer the waiting call of `r`. Returns the message the model still has to read ("" after a confirmation), the run, and
+    the result of the write ("" when nothing was written)."""
     w = r.pending
     out = answer(message, w, p, tools)
     if confirms(message, w):
         out = (after_tool and after_tool(w["tool"], w["args"], out)) or out
     r = K.answer_pending(r, out, shape)
-    events = [K.Event("error" if out.startswith('{"error"') else "result", out, {"name": w["tool"]})]
+    failed = out.startswith('{"error"')
+    events = [K.Event("error" if failed else "result", out, {"name": w["tool"]})]
     if confirms(message, w):  # the confirmation is for the harness: the model reads only the result
         events.insert(0, K.Event("user", message))
         message = ""
@@ -162,7 +170,7 @@ def _answered(message, r, p, tools, after_tool, verbose, shape) -> tuple[str, K.
         r.trace.append(e)
         if verbose:
             K.print_event(e)
-    return message, r
+    return message, r, "" if failed else out
 
 
 def touched(r: K.Run, p: port.Port) -> list[str]:
