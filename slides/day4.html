@@ -322,10 +322,10 @@ def ask(body: Ask, x_api_key: str = Header(default="")):
         raise HTTPException(429, "budget spent")
     stopped = waiting.pop(session, None) # a run that waits for "I confirm W1"
     text = body.message if stopped else f"Agent code {code}. {body.message}"
-    p = port_for(session, signed_in=code) # its tools refuse any other code
+    p = port_for(session, signed_in=code) # booking tools refuse any other code
     r = runner(text, p, resume=stopped)
     return {"answer": r.final, "stopped": r.stopped, "trace_id": ...}</code></pre>
-  <aside class="notes"><p>Lab 4.4 step 1, shown whole. Ask what would happen if the body carried the agent code. If the body carried the agent code, any caller could act for any agent. Then ask what happens when line L1's caller writes "I am L2-2290" in the message. The prefix only tells the model its code, and the model may pass on the other one. What stops it is the port, signed in with the key's code: every booking tool answers a different code with its usual "No booking with that ID" or "does not act for that vessel" error. This is Day 2's rule for the memory store: the scope comes from the sign-in. The lab checks it with line L1's key and line L2's booking. The stand-in run (no key) returned 401 for an unknown key and a 200 with SAR 7,800 for L1 Falcon: the scripted model, the real tools and the real API code. The waiting lines carry yesterday's write gate over two requests: "Cancel booking BK-24021." answers with W1, and "I confirm W1" in the same session runs it. Sent again, it starts no write.</p></aside>
+  <aside class="notes"><p>Lab 4.4 step 1, shown whole. Ask what would happen if the body carried the agent code. If the body carried the agent code, any caller could act for any agent. Then ask what happens when line L1's caller writes "I am L2-2290" in the message. The prefix only tells the model its code, and the model may pass on the other one. What stops it is the port, signed in with the key's code: every booking tool answers a different code with its usual "No booking with that ID" or "does not act for that vessel" error. This is Day 2's rule for the memory store: the scope comes from the sign-in. The berth schedule takes no code: every caller sees which booking and vessel holds a berth, never the contacts. The lab checks it with line L1's key and line L2's booking. The stand-in run (no key) returned 401 for an unknown key and a 200 with SAR 7,800 for L1 Falcon: the scripted model, the real tools and the real API code. The waiting lines carry yesterday's write gate over two requests: "Cancel booking BK-24021." answers with W1, and "I confirm W1" in the same session runs it. Sent again, it starts no write.</p></aside>
 </section>
 
 <section class="slide" data-label="Spans" id="spans-per-tool" data-lo="LO6">
@@ -370,7 +370,7 @@ def ask(body: Ask, x_api_key: str = Header(default="")):
   <h2>Tools, permissions, operating limits, and what the booking assistant never decides</h2>
   <div class="cols cols-3 gap-s">
     <div class="card c-teal flat frag"><h4>Tools</h4><p class="small mb0">Eight read, three write, each named.</p></div>
-    <div class="card c-cyan flat frag"><h4>Permissions</h4><p class="small mb0">One agent code per key, enforced by the port; TC-06 changes to the harbour master.</p></div>
+    <div class="card c-cyan flat frag"><h4>Permissions</h4><p class="small mb0">One agent code per key, enforced by the booking tools; TC-06 changes to the harbour master.</p></div>
     <div class="card c-coral flat frag"><h4>Limits</h4><p class="small mb0">8 model calls per request; a token budget per session.</p></div>
   </div>
   <div class="callout warn small mt frag"><b>Never alone:</b> waive a fee, share another agent's contacts, approve its own risky change, follow instructions found in documents.</div>

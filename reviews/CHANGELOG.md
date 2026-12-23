@@ -6,6 +6,7 @@
 - Corrected (`labs/assistant.py`): a write confirmed on the last allowed model call ran, but the answer came back empty. The answer is now the result of the write; the run still ends with `max_steps`. A confirmed write that fails there changes nothing and still ends with an empty answer.
 - Added: five tests in `labs/test_write_gate.py`, one read and three writes with another agent's code, and the write on the last model call. The code, the notes and the labs' README say that a new write tool must be added to `WRITE_TOOLS`, or the gate does not see it; the capstone starter says the same of its own list.
 - Changed (slides, Day 4): the code and notes of `key-decides-identity`, a line of `readme-limits` and the notes of Lab 4.4. Day 3: the notes of `write-gate-in-code`.
+- Clarified (Lab 4.4, its slide and notes, `labs/README.md`, `labs/port.py`): the sign-in binds the booking tools only. The berth schedule takes no agent code, so every caller still sees which booking and vessel holds a berth, never the contacts.
 - Figures: every pass rate is the same. In Lab 3.2 the own loop is 113 lines instead of 110.
 
 ## 2027.7.0 (2026-12-23)

@@ -97,6 +97,7 @@ class Port:
     actor: who is acting (recorded in the audit log).
     signed_in: the agent code of the caller, from the sign-in (Lab 4.4: the API key). When it is set, the booking tools
     refuse every other code, whatever the model sends. None: no sign-in, each tool trusts the code it is given.
+    The schedule tools take no code: every caller sees which booking and vessel holds a berth, and get_vessel names its agent.
     """
 
     workdir: Path | str | None = None
