@@ -139,6 +139,15 @@ def test_a_saved_run_resumes_after_a_restart_and_an_old_copy_cannot_write_twice(
     assert "already answered" in str(again.state)
 
 
+@pytest.mark.parametrize("edit", [
+    {"args": MOVE_LATER[1]}, {"tool": CANCEL_OTHER[0], "args": CANCEL_OTHER[1]}, {"id": "W2"}], ids=["arguments", "tool", "number"])
+def test_an_edited_saved_run_writes_nothing(p, edit):
+    r, _ = start(p, [MOVE])
+    r.pending = {**r.pending, **edit}
+    assistant.run(f"I confirm {r.pending['id']}", p, resume=r, shape=Script("Nothing written."))
+    assert writes(p) == []
+
+
 def test_an_old_copy_cannot_reopen_a_refused_proposal(p):
     r, shape = start(p, [MOVE], "Nothing written.", "Nothing written.")
     assistant.run("No.", p, resume=r, shape=shape)

@@ -53,9 +53,6 @@ for name, what in assistant.PARTS.items():
 # %% [markdown]
 # ## 1 · Map the parts, and predict (4')
 #
-# ✏️ **Exercise** · Your table removes the part the trainer gives you (default below). Before running anything,
-# write in `prediction` which tasks you expect to break, and why.
-#
 # First, see `write_gate` at work on T05. The task already says "I confirm", but nothing had been proposed then, so the
 # run stops before the write and shows it. Only the reply "I confirm W1" runs that call, and only once.
 
@@ -67,6 +64,10 @@ for reply in ["I confirm.", "I confirm W1"]:
     q = port.Port(K.lab_dir("D3_1/gate", reset=True))
     r = assistant.run(reply, q, resume=assistant.run(TASKS[4]["prompt"], q))
     print(f"{reply!r} → {r.final}")
+
+# %% [markdown]
+# ✏️ **Exercise** · Your table removes the part the trainer gives you (default below). Before you run the ten tasks,
+# write in `prediction` which of them you expect to break, and why.
 
 # %%
 REMOVE = "useful_errors"  # the trainer assigns one of: prompt_rules, context_file, useful_errors, step_budget, write_gate

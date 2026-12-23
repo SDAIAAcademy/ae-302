@@ -65,18 +65,24 @@ def confirms(message: str, proposal: dict) -> bool:
 
 
 def spend(p: port.Port, proposal: dict, confirmed: bool) -> bool:
-    """Record the answer; False when the proposal already had one. One SQL statement, so two requests cannot both win."""
+    """Record the answer. False when the proposal already had one, or when this port's log never held this exact call.
+
+    One SQL statement, so two requests cannot both win.
+    """
     detail = json.dumps({"id": proposal["id"], "confirmed": confirmed})
-    return bool(p.sql("INSERT INTO audit_log SELECT ?, ?, 'answered', ? WHERE NOT EXISTS (SELECT 1 FROM audit_log WHERE "
+    shown = json.dumps({k: proposal[k] for k in ("id", "tool", "args")})  # as propose() logged it: a saved run can be edited
+    return bool(p.sql("INSERT INTO audit_log SELECT ?, ?, 'answered', ? WHERE EXISTS (SELECT 1 FROM audit_log WHERE "
+                      "action = 'proposed' AND detail = ?) AND NOT EXISTS (SELECT 1 FROM audit_log WHERE "
                       "action = 'answered' AND json_extract(detail, '$.id') = ?) RETURNING at",
-                      (port.TODAY.isoformat(), p.actor, detail, proposal["id"])))
+                      (port.TODAY.isoformat(), p.actor, detail, shown, proposal["id"])))
 
 
 def answer(message: str, proposal: dict, p: port.Port, tools: list) -> str:
     """The user's reply to a proposal → the result the model reads. The answer is recorded before the write runs."""
     confirmed = confirms(message, proposal)
     if not spend(p, proposal, confirmed):
-        return json.dumps({"error": f"{proposal['id']} was already answered, so it was not run now. Read the booking first."})
+        return json.dumps({"error": f"{proposal['id']} was already answered, or is not the call that was shown, so it "
+                                    "was not run now. Read the booking first."})
     if not confirmed:
         return json.dumps({"error": "Not confirmed, so nothing was written. Any write needs a new confirmation."})
     return K.call_tool({t.__name__: t for t in tools}, proposal["tool"], proposal["args"])

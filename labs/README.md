@@ -99,7 +99,7 @@ Planted problems, for the trainer: TC-02 is superseded by TC-07 (52,000 GT for 3
 |---|---|---|
 | `servers/port_mcp.py` | The circular store as an MCP server (Lab 2.4 reference); `mcp_test_client.py` holds its tests | `uv run servers/port_mcp.py` (stdio) or `--http 8765` |
 | `ci/smoke_eval.py` | Five smoke tasks and a pass-rate gate for CI; `--regression` seeds a regression that must fail | `uv run ci/smoke_eval.py --min-rate 0.8` |
-| `test_write_gate.py` | Attacks on the write gate of `assistant.py`: old, quoted, partial and wrong confirmations, two writes, a restart | `uv run pytest -q test_write_gate.py` |
+| `test_write_gate.py` | Attacks on the write gate of `assistant.py`: old, quoted, partial and wrong confirmations, two writes, a restart, an edited saved run | `uv run pytest -q test_write_gate.py` |
 | `ci/smoke-eval.yml` | A GitHub Actions workflow to copy into the capstone repository | |
 ## Helpers: `agentkit.py`
 
