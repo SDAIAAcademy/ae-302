@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.7.1"
+version: "2027.7.2"
 deck: "day4"
 day: 4
 language: "en"
