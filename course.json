@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-302",
   "code": "AE-302",
-  "version": "2027.7.1",
+  "version": "2027.7.2",
   "lang": "en",
   "title": "Agentic Systems Engineering: Loops, Context and Harnesses",
   "tagline": "Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness",

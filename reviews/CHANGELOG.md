@@ -1,5 +1,11 @@
 # Changes
 
+## 2027.7.2 (2026-12-24)
+
+No outcome, slide id, lab, data or question changed.
+
+- Capstone notes: the deadline of the follow-up task is the one on the slide. The notes no longer ask you to confirm it.
+
 ## 2027.7.1 (2026-12-23)
 
 - Corrected (Lab 4.4): the lab and its slide said that a caller cannot choose another agent code, but only a prefix in the message said so. A caller with one agent's key could name another agent's code, and the tools would read or change that agent's bookings. `Port` now takes an optional `signed_in` code, and the endpoint sets it from the API key: `get_booking`, `create_booking`, `amend_booking` and `cancel_booking` refuse every other code with their usual error. Without `signed_in`, nothing changes in the other labs. The lab has one more check: line L1's key with line L2's code and booking.
