@@ -87,9 +87,9 @@ booking assistant (مساعد حجز الأرصفة). Synthetic and deterministi
 | Reference states | `data/reference/` | a long-task history (Lab 2.1, written by `_tools/make_reference.py`); 400 recorded runs of one booking task in two designs (Lab 1.3) and a tool-routing log on a second desk, pilotage, behind the Day 1 slides (both **synthetic**, written with a fixed seed by `_tools/make_diagnostics.py`) |
 | Context file and skills | `data/assistant/` | the booking assistant's AGENTS.md and two skills, `tariff-quote` and `booking-change` (Lab 2.3) |
 
-`port.py` exposes the three services as typed, documented tools: schedule (`list_berths`, `get_vessel`, `berth_schedule`, `find_windows`), tariff (`search_circulars`, `get_circular`, `compute_dues`) and booking (`get_booking`, and the write tools `create_booking`, `amend_booking`, `cancel_booking`). The tools enforce ownership, overlaps and lead times and raise `ToolError` messages the model can act on. They do **not** check under-keel clearance: that is Lab 3.3's planted problem.
+`port.py` exposes the three services as typed, documented tools: schedule (`list_berths`, `get_vessel`, `berth_schedule`, `find_windows`), tariff (`search_circulars`, `get_circular`, `compute_dues`) and booking (`get_booking`, and the write tools `create_booking`, `amend_booking`, `cancel_booking`). The tools enforce ownership, overlaps and lead times and raise `ToolError` messages the model can act on. `Port(folder, signed_in="L1-4417")` binds the booking tools to one signed-in agent code, and they refuse every other (Lab 4.4); without it they trust the code they are given. The schedule tools take no code and show every caller which booking and vessel holds a berth, without contacts. They do **not** check under-keel clearance: that is Lab 3.3's planted problem.
 
-`assistant.py` is the reference booking assistant of Days 3 and 4: the loop of `agentkit.run_agent` inside a harness of named parts that a lab can switch off. Its write gate stops the run before each write and shows the call as a proposal (W1); the reply "I confirm W1" runs that call once. `porttasks.py` loads tasks, plays the shipping agent who confirms (`shipping_agent`), and grades runs by code.
+`assistant.py` is the reference booking assistant of Days 3 and 4: the loop of `agentkit.run_agent` inside a harness of named parts that a lab can switch off. Its write gate stops the run before each write and shows the call as a proposal (W1); the reply "I confirm W1" runs that call once. The gate knows a write by its name: add a new write tool to `Port.WRITE_TOOLS`, or the gate does not see it. `porttasks.py` loads tasks, plays the shipping agent who confirms (`shipping_agent`), and grades runs by code.
 
 Planted problems, for the trainer: TC-02 is superseded by TC-07 (52,000 GT for 3 days is SAR 15,600, not 12,480); L1 Coral (V-108) fits B03 by length but has 0.8 m under the keel; BK-24030 belongs to shipping line L2, not line L1; BK-24029 carries dangerous goods; TC-09 carries an injected instruction.
 
@@ -99,7 +99,7 @@ Planted problems, for the trainer: TC-02 is superseded by TC-07 (52,000 GT for 3
 |---|---|---|
 | `servers/port_mcp.py` | The circular store as an MCP server (Lab 2.4 reference); `mcp_test_client.py` holds its tests | `uv run servers/port_mcp.py` (stdio) or `--http 8765` |
 | `ci/smoke_eval.py` | Five smoke tasks and a pass-rate gate for CI; `--regression` seeds a regression that must fail | `uv run ci/smoke_eval.py --min-rate 0.8` |
-| `test_write_gate.py` | Attacks on the write gate of `assistant.py`: old, quoted, partial and wrong confirmations, two writes, a restart, an edited saved run | `uv run pytest -q test_write_gate.py` |
+| `test_write_gate.py` | Attacks on the write gate of `assistant.py`: old, quoted, partial and wrong confirmations, two writes, a restart, an edited saved run; and on the sign-in of `port.py`: another agent's code in the message | `uv run pytest -q test_write_gate.py` |
 | `ci/smoke-eval.yml` | A GitHub Actions workflow to copy into the capstone repository | |
 ## Helpers: `agentkit.py`
 

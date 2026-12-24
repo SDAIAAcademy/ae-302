@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-23T07:11:39Z",
-    "version": "2027.7.0",
-    "commit": "fcb5037"
+    "at": "2026-12-23T07:28:55Z",
+    "version": "2027.7.1",
+    "commit": "8ee80fc"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,7 +15,7 @@
   "course": {
     "id": "ae-302",
     "code": "AE-302",
-    "version": "2027.7.0",
+    "version": "2027.7.1",
     "title": "Agentic Systems Engineering: Loops, Context and Harnesses",
     "tagline": "Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness",
     "description": "Participants build an agent as a model in a loop calling typed tools, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.",

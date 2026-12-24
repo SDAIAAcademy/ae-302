@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-23T07:11:39Z",
-    "version": "2027.7.0",
-    "commit": "fcb5037"
+    "at": "2026-12-23T07:28:55Z",
+    "version": "2027.7.1",
+    "commit": "8ee80fc"
   },
   "lang": "en",
   "dir": "ltr",
@@ -1401,7 +1401,7 @@
       "n": 28,
       "session": 4,
       "title": "The key, not the request body, decides who is asking",
-      "text": "Identity from the key The key, not the request body, decides who is asking @app.post(\"/v1/ask\") def ask(body: Ask, x_api_key: str = Header(default=\"\")): if x_api_key not in KEYS: raise HTTPException(401, \"unknown API key\") code = KEYS[x_api_key] # L1-4417 for line L1's key if used[session] >= budget_tokens: raise HTTPException(429, \"budget spent\") stopped = waiting.pop(session, None) # a run that waits for \"I confirm W1\" text = body.message if stopped else f\"Agent code {code}. {body.message}\" r = runner(text, port_for(session), resume=stopped) return {\"answer\": r.final, \"stopped\": r.stopped, \"trace_id\": ...}",
+      "text": "Identity from the key The key, not the request body, decides who is asking @app.post(\"/v1/ask\") def ask(body: Ask, x_api_key: str = Header(default=\"\")): if x_api_key not in KEYS: raise HTTPException(401, \"unknown API key\") code = KEYS[x_api_key] # L1-4417 for line L1's key if used[session] >= budget_tokens: raise HTTPException(429, \"budget spent\") stopped = waiting.pop(session, None) # a run that waits for \"I confirm W1\" text = body.message if stopped else f\"Agent code {code}. {body.message}\" p = port_for(session, signed_in=code) # booking tools refuse any other code r = runner(text, p, resume=stopped) return {\"answer\": r.final, \"stopped\": r.stopped, \"trace_id\": ...}",
       "href": "../slides/day4.html#key-decides-identity"
     },
     {
@@ -1428,7 +1428,7 @@
       "n": 31,
       "session": 4,
       "title": "Tools, permissions, operating limits, and what the booking assistant never decides",
-      "text": "What the README must state Tools, permissions, operating limits, and what the booking assistant never decides Tools Eight read, three write, each named. Permissions Key to agent code; TC-06 changes to the harbour master. Limits 8 model calls per request; a token budget per session. Never alone: waive a fee, share another agent's contacts, approve its own risky change, follow instructions found in documents. A reader should learn from the README what the agent can do, what it may never do alone, and whom to call when it stops.",
+      "text": "What the README must state Tools, permissions, operating limits, and what the booking assistant never decides Tools Eight read, three write, each named. Permissions One agent code per key, enforced by the booking tools; TC-06 changes to the harbour master. Limits 8 model calls per request; a token budget per session. Never alone: waive a fee, share another agent's contacts, approve its own risky change, follow instructions found in documents. A reader should learn from the README what the agent can do, what it may never do alone, and whom to call when it stops.",
       "href": "../slides/day4.html#readme-limits"
     },
     {

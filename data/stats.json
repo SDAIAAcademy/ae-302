@@ -2,16 +2,16 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-23T07:11:39Z",
-    "version": "2027.7.0",
-    "commit": "fcb5037"
+    "at": "2026-12-23T07:28:55Z",
+    "version": "2027.7.1",
+    "commit": "8ee80fc"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
     "slides": 174,
-    "words": 12274,
+    "words": 12291,
     "notes": 154,
     "notes_ratio": 0.89,
     "activities": 16,
@@ -674,7 +674,7 @@
       "label": "Day 4",
       "title": "Graph and Production",
       "slides": 35,
-      "words": 2643,
+      "words": 2660,
       "notes": 30,
       "notes_ratio": 0.86,
       "activities": 4,
@@ -837,7 +837,7 @@
           "label": "Session 4",
           "title": "Production",
           "slides": 10,
-          "words": 778,
+          "words": 795,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,

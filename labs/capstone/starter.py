@@ -93,6 +93,7 @@ def mcp_server() -> StdioServerParameters:
     return StdioServerParameters(command="uv", args=["run", "--quiet", str(LABS / "servers" / "port_mcp.py")])
 
 
+# CAPSTONE: a new write tool must be added here, or it runs without asking a person.
 WRITE_TOOLS = {"save_brief"}
 
 

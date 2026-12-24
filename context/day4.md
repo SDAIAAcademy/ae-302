@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.7.0"
+version: "2027.7.1"
 deck: "day4"
 day: 4
 language: "en"
@@ -371,7 +371,8 @@ def ask(body: Ask, x_api_key: str = Header(default="")):
         raise HTTPException(429, "budget spent")
     stopped = waiting.pop(session, None) # a run that waits for "I confirm W1"
     text = body.message if stopped else f"Agent code {code}. {body.message}"
-    r = runner(text, port_for(session), resume=stopped)
+    p = port_for(session, signed_in=code) # booking tools refuse any other code
+    r = runner(text, p, resume=stopped)
     return {"answer": r.final, "stopped": r.stopped, "trace_id": ...}
 ```
 
@@ -409,7 +410,7 @@ Five tasks run in a few minutes on every change; keep the larger evaluation for 
 *What the README must state*
 
 - **Tools.** Eight read, three write, each named.
-- **Permissions.** Key to agent code; TC-06 changes to the harbour master.
+- **Permissions.** One agent code per key, enforced by the booking tools; TC-06 changes to the harbour master.
 - **Limits.** 8 model calls per request; a token budget per session.
 
 > **Never alone:** waive a fee, share another agent's contacts, approve its own risky change, follow instructions found in documents.
