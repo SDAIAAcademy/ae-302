@@ -152,14 +152,22 @@ K.check("12,960" in quote_desk(F.ONE.question), "the desk quotes SAR 12,960 for 
 # %% [markdown]
 # ## 4 · One script, then the five ways side by side (7')
 #
-# In the fifth way the model writes one script that calls the tools, and sees only what the script prints. Here you
-# write that script. The three values of the question are already set above your lines:
+# In the fifth way the model writes one script that calls the tools, and sees only what the script prints. An example,
+# for another question: which L2 vessel has the deepest draft, and how deep?
 
 # %%
-print(F.script_for(F.SIX, "# your lines come here"))
+EXAMPLE = """
+drafts = {}
+for name in ["L2 Wave", "L2 Gulf", "L2 Ferry", "L2 Breeze", "L2 Tide"]:
+    drafts[name] = get_vessel(name)["draft_m"]
+deepest = max(drafts, key=drafts.get)
+print(deepest, drafts[deepest])
+"""
+print(F.run_script(EXAMPLE))
 
 # %% [markdown]
-# ✏️ **Exercise** · Complete `SCRIPT`: for every name in `vessels`, call `get_vessel(name)`, then
+# ✏️ **Exercise** · Write `SCRIPT` for the six vessels. The values of the question (`vessels`, `days` and
+# `dangerous_goods`) are set above your lines by `F.script_for`. For every name in `vessels`, call `get_vessel(name)`, then
 # `compute_dues(gross_tonnage, days, dangerous_goods)`; collect each `berth_hire_sar` in a list, and
 # `print(json.dumps(...))` that list.
 #
@@ -181,8 +189,8 @@ print(printed)
 K.check(printed == "[14100, 15600, 18300, 8550, 9900, 11700]", "six hires, in the order of the vessels")
 
 # %% [markdown]
-# Now both questions, one vessel and six, in all five ways. Before you run it, write down which way you expect to use
-# the most tokens for six vessels, and which the fewest.
+# Now both questions, one vessel and six, in all five ways. The model calls and tokens
+# should match the slide (the code row moves a little with the length of your script); the times are your machine's. Then change `SECONDS_PER_CALL` and run it again.
 #
 # - `model_calls`, `tokens_1`, `tokens_6`: counted on the real requests and replies. Tokens are input and output added
 #   over all calls, at characters / 3.5; prompt caching is not counted.
