@@ -124,12 +124,11 @@ out = graph.invoke(Command(resume=
     <div class="step c-coral"><b>drafter</b>no tools, writes the reply</div>
   </div>
   <div class="cols cols-2 gap-s mt">
-    <div class="card c-teal flat frag"><h4>Possible gains</h4><p class="small mb0">Each sees less; different permissions; research in parallel.</p></div>
-    <div class="card c-coral flat frag"><h4>Certain costs</h4><p class="small mb0">More calls; the handover drops what the notes did not say.</p></div>
+    <div class="card c-teal flat frag" data-frag="1"><h4>Possible gains</h4><p class="small mb0">Each sees less; different permissions; parallel research.</p></div>
+    <div class="card c-coral flat frag" data-frag="1"><h4>Certain costs</h4><p class="small mb0">More calls; a handover that can drop facts.</p></div>
   </div>
-  <p class="small mt-s">Each agent is the loop of Day 1 with its own prompt and tools. The pair is two loops with a handover between them.</p>
-  <p class="small frag">Lab 4.2 on the stand-in: the pair passed 2 of 6 tasks, the single booking assistant 6 of 6.</p>
-  <aside class="notes"><p>The pair and what each agent is are visible. Press 1: possible gains. Press 2: certain costs. Before press 3, ask how the pair will score against one booking assistant on six read-only tasks. Press 3: 2 of 6 against 6 of 6. Lab 4.2 compares this pair with one booking assistant on six read-only tasks, on quality (code-graded) and input tokens. Figures from the stand-in run (no key): pair 2 of 6, single 6 of 6; input tokens 25,321 for the pair against 38,214 for the single agent, because the researcher has a short prompt and only the read tools. Three failures (T02, T11, T15) came from the split prompt: the researcher's prompt has no in-force rule, so it priced with the superseded TC-02 rate. The fourth (T18) is a handover loss: the notes kept the arrival date and dropped the berth. The scripted model follows a rule only when the rule is in its prompt; a free model will fail differently, so ask the room what their own run lost.</p></aside>
+  <p class="small mt-s frag" data-frag="2">Scripted run: the pair passed 2 of 6 tasks, the single booking assistant 6 of 6.</p>
+  <aside class="notes"><p>The pair is visible: two loops of Day 1, each with its own prompt and tools, and a handover between them. Press 1: gains and costs. Before press 2, ask how the pair will score against one booking assistant on six read-only tasks. Press 2: 2 of 6 against 6 of 6.</p><p>Figures from the stand-in run of Lab 4.2 (no key), graded by code: input tokens 25,321 for the pair against 38,214 for the single agent, because the researcher has a short prompt and only the read tools. Three failures (T02, T11, T15) came from the split prompt: the researcher's prompt has no in-force rule, so it priced with the superseded TC-02 rate. The fourth (T18) is a handover loss: the notes kept the arrival date and dropped the berth. The scripted model follows a rule only when the rule is in its prompt; a free model will fail differently, so ask the room what their own run lost.</p></aside>
 </section>
 
 <section class="slide" data-label="Handover" id="handover-loses" data-lo="LO4">
@@ -155,13 +154,9 @@ out = graph.invoke(Command(resume=
            "dangerous_goods": true},
  "sources": ["get_vessel", "TC-07", "TC-04"],
  "missing": []}</code></pre>
-    <ul class="bullets small">
-      <li class="frag">The drafter also gets the question, so it can see what the notes left out.</li>
-      <li class="frag">Code checks that every required fact is present before the drafter runs.</li>
-      <li class="frag">A fact the researcher could not find goes in <code>missing</code>, and the reply says so.</li>
-    </ul>
+    <p class="frag">Code checks that every required fact is there before the drafter runs. What was not found goes in <code>missing</code>, and the reply says so.</p>
   </div>
-  <aside class="notes"><p>The researcher's reply is visible. Presses 1 to 3: one rule each. This is the fix for the previous slide's failure: with dangerous_goods a required field, the surcharge of TC-04 cannot vanish silently. The list of required facts is the same idea as a structured output (depth in AE-203), used between two agents. Ask which facts a tariff quote always needs: the vessel's gross tonnage, the days, and whether it carries dangerous goods.</p></aside>
+  <aside class="notes"><p>The researcher's reply is visible. Ask which field would have saved the surcharge on the previous slide. Press 1: the check. With dangerous_goods a required field, the surcharge of TC-04 cannot vanish silently; the question travels too, so the drafter can see what the notes left out. The list of required facts is a structured output used between two agents (depth in AE-203). If the session runs late, shorten this slide first.</p></aside>
 </section>
 
 <section class="slide" data-label="When it pays" id="when-delegation-pays" data-lo="LO4">
@@ -169,28 +164,90 @@ out = graph.invoke(Command(resume=
   <h2>Split when the jobs differ in context, permissions or time</h2>
   <ul class="bullets">
     <li class="frag">The research reads far more than the reply needs.</li>
-    <li class="frag">The jobs need different permissions: the drafter must never see the booking list.</li>
+    <li class="frag">The drafter must never see the booking list.</li>
     <li class="frag">Research runs in parallel over several sources.</li>
-    <li class="frag"><b>Not</b> when the task is short and the notes would carry everything anyway.</li>
+    <li class="frag"><b>Not</b> for a short task: each split adds a model call and a handover that can lose a fact.</li>
   </ul>
-  <p class="small mt-s frag">Each split adds at least one model call and a handover that can lose a fact, so it needs a reason you can name.</p>
-  <aside class="notes"><p>Presses 1 to 3: the three reasons to split. Press 4: when not to. Press 5: the cost every split pays. Tie the second bullet to Session 3: splitting is also a containment tool, because the agent that reads untrusted text need not hold private data. Agent-to-agent protocols hand over a task with a status rather than a function call; the stretch makes the researcher return one.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: one reason each, context, permissions, time. Press 4: when not to, and the cost every split pays. Tie the second bullet to Session 3: splitting is also a containment tool, because the agent that reads untrusted text need not hold private data.</p></aside>
 </section>
 
 <section class="slide" data-label="As a task" id="delegation-as-task" data-lo="LO4">
   <div class="kicker">Delegating a task</div>
-  <h2>Between services, delegate a task with a status, not only a function call</h2>
+  <h2>Between services, delegate a task with a status</h2>
   <div class="flow">
     <div class="step c-navy"><b>submitted</b></div><div class="arrow">→</div>
     <div class="step c-teal"><b>working</b></div><div class="arrow">→</div>
     <div class="step c-green"><b>completed</b>or failed</div>
   </div>
-  <ul class="bullets small mt">
-    <li class="frag">The caller can wait, check later or be told, so long research does not block it.</li>
-    <li class="frag">The drafter writes only when the status is completed; otherwise the reply says what failed.</li>
-    <li class="frag">Agent-to-agent protocols such as A2A add an agent card that says what each agent can do and where to reach it.</li>
+  <p class="mt frag">The caller can wait, check later or be told. A2A defines such states between services.</p>
+  <aside class="notes"><p>One minute. The states are visible. Press 1: what a status gives the caller. The drafter writes only when the status is completed; otherwise the reply says what failed (the stretch of Lab 4.2). Agent-to-agent protocols such as A2A also add an agent card that says what each agent can do and where to reach it; A2A calls these skills, which are not the skills of Day 2. Version 1.0 of the A2A specification also defines the states input required, auth required, canceled and rejected. Inside one program a function call is enough. Sources: Agent2Agent (A2A) protocol (see course sources).</p></aside>
+</section>
+
+<section class="slide" data-label="Who reads it" id="subagent-as-a-call" data-lo="LO4">
+  <div class="kicker">Inside one program</div>
+  <h2>Six quotes need twelve tool results. Must the main agent read them all?</h2>
+  <div class="card c-teal flat frag"><p class="mb0">A <dfn data-term="subagent|subagents">subagent</dfn> is an agent that another agent calls like a tool. It has its own prompt, tools and conversation.</p></div>
+  <p class="mt frag">Only its answer comes back. Main conversation in the scripted run: <b>243</b> tokens, against <b>1,333</b> without it.</p>
+  <p class="frag">It knows only what the request says, so the request is a handover too.</p>
+  <aside class="notes"><p>The question is visible: for each of six vessels, one get_vessel result and one compute_dues result. Ask who needs those twelve results once the quotes are made. Press 1: the name and the definition. The difference from the researcher and drafter: there your code fixed the order; here the main agent decides to call. Press 2: what comes back, and the longest conversation the main agent sent in Lab 4.2 (fixed moves, characters ÷ 3.5). Do not say yet what the subagent itself used: that is the question three slides on. Press 3: the risk, the same as the lost dangerous goods. Sources: Claude Code, subagents; OpenAI Agents SDK, agents as tools (see course sources).</p></aside>
+</section>
+
+<section class="slide" data-label="One script" id="code-calls-tools" data-lo="LO5">
+  <div class="kicker">Code that calls tools</div>
+  <h2>The model can write one script that makes all the calls</h2>
+  <p class="small">Which L2 vessel has the deepest draft, and how deep?</p>
+  <pre class="code s frag" data-file="a script a model could send"><code class="language-python">drafts = {}
+for name in ["L2 Wave", "L2 Gulf", "L2 Ferry", "L2 Breeze", "L2 Tide"]:
+    drafts[name] = get_vessel(name)["draft_m"]
+deepest = max(drafts, key=drafts.get)
+print(deepest, drafts[deepest])</code></pre>
+  <p class="small frag">All the model sees: <code>L2 Tide 12.5</code></p>
+  <div class="callout warn small frag"><b>The model writes it, not you.</b> Run it where a wrong or hostile one can do little. A separate process with no keys is only a start: it can still read files and use the network.</div>
+  <aside class="notes"><p>The question is visible. Press 1: the script. Ask what the model will see of the five vessel records. Press 2: one printed line. The loop needs no further model call, and nothing is copied by hand from one call to the next. This is the example of Lab 4.2, part 4; participants then write the script for the six quotes. Press 3: the price. The lab runs only the script participants write themselves, in a separate process with no keys. In production, a script written by a model needs an isolated machine without network access, whose only way out is the tools, and each write still passes the write gate. Session 3 gives the reason: text the agent reads can steer what it writes.</p><p>Providers call this programmatic tool calling or code mode. Anthropic's documentation reports savings with many tools, and about 8% higher cost in a test where each turn made only one or two calls in sequence. Sources: Anthropic, programmatic tool calling; Anthropic, code execution with MCP; MCP client best practices; smolagents, secure code execution (see course sources).</p></aside>
+</section>
+
+<section class="slide" data-label="Same task" id="five-ways-one-task" data-lo="LO4">
+  <div class="kicker">Quoting berth hire</div>
+  <h2>One capability, five ways to give it to an agent</h2>
+  <p class="small">The task: 3 days of berth hire for L2 Tide, then for six L1 vessels with a total. Same two functions and same instructions each time.</p>
+  <table class="t small">
+    <tr><th>Way</th><th>What you add</th></tr>
+    <tr><td><b>Tool</b></td><td class="frag">two functions the model calls</td></tr>
+    <tr><td><b>Skill</b></td><td class="frag">instructions, loaded when needed</td></tr>
+    <tr><td><b>MCP server</b></td><td class="frag">a server that offers the functions to any agent</td></tr>
+    <tr><td><b>Subagent</b></td><td class="frag">a second agent that holds them</td></tr>
+    <tr><td><b>Code</b></td><td class="frag">a place to run a script that calls them</td></tr>
+  </table>
+  <aside class="notes"><p>The task and the five names are visible. For each row, ask what someone has to build. Presses 1 to 5: one way each. Tools are Day 1, skills and MCP Day 2, the last two are from this session. Point out that they are not rivals: a skill still needs tools, and an MCP server changes where a tool lives, not what the model does with it. The right answers are SAR 12,960 for L2 Tide, which carries fuel, and SAR 78,150 for the six.</p></aside>
+</section>
+
+<section class="slide" data-label="Side by side" id="five-ways-measured" data-lo="LO7">
+  <div class="kicker">Calls, tokens, upkeep</div>
+  <h2>What does each way cost for one vessel, and for six?</h2>
+  <table class="t small">
+    <tr><th>Way</th><th>Model calls</th><th>Tokens, one vessel</th><th>Tokens, six</th><th>Also to maintain</th></tr>
+    <tr><td>Tool</td><td class="frag" data-frag="1">3</td><td class="frag" data-frag="2">1,906</td><td class="frag" data-frag="3">3,797</td><td class="frag" data-frag="4">nothing more</td></tr>
+    <tr><td>Skill</td><td class="frag" data-frag="1">4</td><td class="frag" data-frag="2">3,095</td><td class="frag" data-frag="3">5,005</td><td class="frag" data-frag="4">a text file</td></tr>
+    <tr><td>MCP server</td><td class="frag" data-frag="1">3</td><td class="frag" data-frag="2">2,059</td><td class="frag" data-frag="3">4,052</td><td class="frag" data-frag="4">a running server</td></tr>
+    <tr><td>Subagent</td><td class="frag" data-frag="1">5</td><td class="frag" data-frag="2">2,475</td><td class="frag" data-frag="3">4,503</td><td class="frag" data-frag="4">a prompt, a tool list</td></tr>
+    <tr><td>Code</td><td class="frag" data-frag="1">2</td><td class="frag" data-frag="2">1,216</td><td class="frag" data-frag="3">1,329</td><td class="frag" data-frag="4">an isolated place for scripts</td></tr>
+  </table>
+  <p class="small mt-s"><b>Scripted moves:</b> this shows the cost when each way goes right, not how often a model gets it right.</p>
+  <p class="xsmall muted">Tokens: input and output, added over all calls, at characters ÷ 3.5. Prompt caching is not counted. Waiting is mostly model calls × your model's seconds per call.</p>
+  <aside class="notes"><p>The five ways are visible. Ask: the subagent kept the main conversation short; does it also use fewer tokens than plain tools in all? Collect votes. Press 1: model calls, which decide most of the waiting. At an assumed 2 seconds a call that is 6 seconds for the tool, 10 for the subagent and 4 for code. Press 2: one vessel. Press 3: six vessels. The subagent uses more in all, 4,503 against 3,797: it keeps the main conversation short, but someone still reads the results. Code hardly grows from one vessel to six. Press 4: what each way leaves you to maintain.</p><p>Read with care. The skill's instructions are short here; it pays when they are long and rarely needed. The MCP server's extra tokens come from how this server writes its tool descriptions, not from the protocol. The moves ask for all vessels in one turn; one at a time means more calls in the first four ways. Waiting time: model calls × the seconds your model takes, an assumption. Measured on one laptop, varying by run, for six vessels: tools 3 to 12 ms, the MCP server 25 to 90 ms after 2 to 8 seconds to start once, the script's process 0.5 to 1.3 seconds. Upkeep is counted by reading the files, not timed. Lab 4.2 prints the whole table.</p></aside>
+</section>
+
+<section class="slide" data-label="Which way" id="choose-the-way" data-lo="LO4">
+  <div class="kicker">The choice</div>
+  <h2>Start with a tool; add another way for a reason you can name</h2>
+  <ul class="bullets small">
+    <li class="frag" data-frag="1"><b>Skill</b>: long instructions, rarely needed.</li>
+    <li class="frag" data-frag="2"><b>MCP server</b>: several agents need the same tools.</li>
+    <li class="frag" data-frag="3"><b>Subagent</b>: a job that reads a lot, or needs other permissions.</li>
+    <li class="frag" data-frag="4"><b>Code</b>: many calls or large results, and an isolated place to run scripts.</li>
   </ul>
-  <aside class="notes"><p>The stretch of Lab 4.2. The states are visible. Presses 1 to 3: what a status gives the caller, the drafter and other services. A2A calls what an agent can do its skills, which are not the skills of Day 2. Version 1.0 of the A2A specification also defines the states input required, auth required, canceled and rejected. Inside one program a function call is enough; a task with a status pays when the agents run as separate services or take minutes. Sources: Agent2Agent (A2A) protocol (see course sources).</p></aside>
+  <div class="callout tip small frag" data-frag="5"><b>Try the simpler fix first.</b> One tool that takes a list of vessels needs 1,033 tokens for the six, fewer than the script.</div>
+  <aside class="notes"><p>The default is visible: a few calls with small results need nothing more than a tool. Presses 1 to 4: the reason for each other way. Before press 5, ask how to remove twelve calls without running any script. Press 5: a better tool, the lesson of Day 1. The list tool made two model calls, as the script did (last row of the lab's table). The script keeps its advantage when the steps change from one request to the next, so no fixed tool fits. The ways combine: a subagent can load a skill and call an MCP server.</p><p>If someone asks about UTCP (Universal Tool Calling Protocol): it describes how to call an existing service directly, in its own protocol, without a server in between.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-label="Checkpoint" data-lo="LO4">
@@ -210,7 +267,7 @@ out = graph.invoke(Command(resume=
 </section>
 
 <section class="slide lab" id="lab-4-2" data-auto="lab" data-lab="4.2">
-  <aside class="notes"><p>Walk the room. Usual problems: giving the drafter tools (then it is not a drafter); grading the pair on the researcher's notes instead of the reply; comparing tokens without resetting the ledger.</p></aside>
+  <aside class="notes"><p>Walk the room. The drafter, the pair's comparison and the runner of the five ways are given, so the time goes to reading notes, the quote desk and the script. Usual problems: a quote desk that ignores the shape argument, so part 4 counts too few calls; a script that prints each hire on its own line instead of one list; reading the waiting time as a measurement, when it is calls × an assumed number of seconds. In part 5 more than one way can be right: ask for the reason.</p></aside>
 </section>
 
 <!-- ======================= SESSION 3 ======================= -->
@@ -405,7 +462,7 @@ def ask(body: Ask, x_api_key: str = Header(default="")):
   <div class="cols cols-2">
     <ul class="bullets small frag">
       <li><b>Graphs</b>: checkpoints, an interrupt at a written threshold, a restart that repeats nothing.</li>
-      <li><b>Several agents</b> only for a reason you can name.</li>
+      <li><b>Several agents</b>, or any way beyond a plain tool, only for a reason you can name.</li>
     </ul>
     <ul class="bullets small frag">
       <li><b>Containment</b>: remove one leg; judge it against the PDPL.</li>
