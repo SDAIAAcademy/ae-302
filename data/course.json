@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.3",
   "build": {
-    "at": "2026-12-27T16:36:58Z",
-    "version": "2027.7.3",
-    "commit": "84547e4"
+    "at": "2026-12-27T17:12:28Z",
+    "version": "2027.8.0",
+    "commit": "77a1d33"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,7 +15,7 @@
   "course": {
     "id": "ae-302",
     "code": "AE-302",
-    "version": "2027.7.3",
+    "version": "2027.8.0",
     "title": "Agentic Systems Engineering: Loops, Context and Harnesses",
     "tagline": "Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness",
     "description": "Participants build an agent as a model in a loop calling typed tools, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.",
@@ -717,40 +717,45 @@
           {
             "n": 2,
             "label": "Session 2",
-            "title": "Several agents and agent-to-agent delegation",
-            "summary": "When a second agent pays, and what is lost at the handover",
+            "title": "Several agents, code, and ways to add a capability",
+            "summary": "What a handover loses, and one capability given to an agent in five ways",
             "outcomes": [
-              "Split a task between a researcher and a drafter",
-              "Compare quality and cost of two agents against one",
-              "Decide when delegation pays"
+              "Delegate to a second agent and check what the handover loses",
+              "Let one script call the tools, and say what must contain it",
+              "Choose between five ways to add a capability by tokens, latency and upkeep"
             ],
             "lo": [
               "LO4",
-              "LO5"
+              "LO5",
+              "LO7"
             ],
             "minutes": 50,
             "lab": {
               "id": "4.2",
-              "title": "Two agents or one?",
-              "summary": "Split research and drafting between two agents and compare quality and cost with one agent on the same tasks. Runs without a key on a scripted model.",
+              "title": "Two agents, then five ways to quote",
+              "summary": "Compare a researcher and a drafter with one agent, write a second agent that the main agent calls, then quote berth hire in five ways and compare model calls, tokens, waiting time and upkeep. Runs without a key on scripted moves.",
               "minutes": 25,
               "href": "../labs/D4_2_multi_agent.ipynb",
               "steps": [
                 {
-                  "text": "The researcher: read tools, notes out",
-                  "minutes": 6
-                },
-                {
-                  "text": "The drafter: notes in, reply out, no tools",
+                  "text": "The researcher, and a drafter that sees only its notes",
                   "minutes": 5
                 },
                 {
                   "text": "Pair against single: quality and tokens on six tasks",
-                  "minutes": 9
+                  "minutes": 4
                 },
                 {
-                  "text": "When does a second agent pay?",
+                  "text": "A second agent the main agent can call",
                   "minutes": 5
+                },
+                {
+                  "text": "One script for six vessels, then the five ways side by side",
+                  "minutes": 7
+                },
+                {
+                  "text": "Choose a way for three requests",
+                  "minutes": 4
                 }
               ],
               "stretch": "Delegation as a task with a status"
@@ -974,6 +979,18 @@
           {
             "title": "IETF HTTPAPI working group: The Idempotency-Key HTTP Header Field (Internet-Draft)",
             "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
+          },
+          {
+            "title": "Agent Skills specification",
+            "url": "https://agentskills.io/specification"
+          },
+          {
+            "title": "Anthropic: Programmatic tool calling",
+            "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling"
+          },
+          {
+            "title": "Anthropic: Code execution with MCP",
+            "url": "https://www.anthropic.com/engineering/code-execution-with-mcp"
           }
         ]
       },
@@ -991,6 +1008,14 @@
           {
             "title": "Anthropic: Demystifying evals for AI agents",
             "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+          },
+          {
+            "title": "OpenAI Agents SDK: tools, with agents as tools",
+            "url": "https://openai.github.io/openai-agents-python/tools/"
+          },
+          {
+            "title": "Claude Code: subagents",
+            "url": "https://code.claude.com/docs/en/sub-agents"
           }
         ]
       },
@@ -1016,6 +1041,14 @@
           {
             "title": "Cognition: Don't build multi-agents",
             "url": "https://cognition.ai/blog/dont-build-multi-agents"
+          },
+          {
+            "title": "Model Context Protocol: client best practices",
+            "url": "https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices"
+          },
+          {
+            "title": "Universal Tool Calling Protocol (UTCP)",
+            "url": "https://www.utcp.io/"
           }
         ]
       },
@@ -1041,6 +1074,10 @@
           {
             "title": "SDAIA: national data and AI regulations, including the PDPL",
             "url": "https://sdaia.gov.sa/"
+          },
+          {
+            "title": "smolagents: Secure code execution",
+            "url": "https://huggingface.co/docs/smolagents/tutorials/secure_code_execution"
           }
         ]
       }

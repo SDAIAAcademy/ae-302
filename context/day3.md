@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.7.3"
+version: "2027.8.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -215,7 +215,7 @@ The tools and the prompt are the same as in your own loop. Only the loop changes
 
 *One step further*
 
-- **What you get.** No loop to operate; built-in tools such as search or code execution in the provider's sandbox.
+- **What you get.** No loop to operate; built-in tools such as search, or running code on the provider's machines.
 - **What you give up.** Where the data goes, which tools run, what is logged, and whether the same agent runs on another model.
 
 > **Recap.** Saudi Arabia's national data classification has four levels, from highest: Top Secret, Secret, Restricted, Public.

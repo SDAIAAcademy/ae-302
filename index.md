@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.7.3"
+version: "2027.8.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-302/index.html"
@@ -109,11 +109,11 @@ Slides: https://sdaiaacademy.github.io/ae-302/slides/day4.md
   - Pause at an approval interrupt and resume after approval or rejection
   - Survive a restart without repeating work
   - [Lab 4.1: A booking graph with an approval gate](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb)
-- **Session 2: Several agents and agent-to-agent delegation**
-  - Split a task between a researcher and a drafter
-  - Compare quality and cost of two agents against one
-  - Decide when delegation pays
-  - [Lab 4.2: Two agents or one?](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb)
+- **Session 2: Several agents, code, and ways to add a capability**
+  - Delegate to a second agent and check what the handover loses
+  - Let one script call the tools, and say what must contain it
+  - Choose between five ways to add a capability by tokens, latency and upkeep
+  - [Lab 4.2: Two agents, then five ways to quote](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb)
 - **Session 3: Securing agents**
   - Map the three legs of an injection risk for every tool
   - Reproduce a seeded prompt injection that leaks Restricted data
@@ -182,12 +182,17 @@ An individual research agent over the synthetic documents of the port authority 
 - [Kim et al.: An LLM Compiler for Parallel Function Calling](https://arxiv.org/abs/2312.04511)
 - [Packer et al.: MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560)
 - [IETF HTTPAPI working group: The Idempotency-Key HTTP Header Field (Internet-Draft)](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
+- [Agent Skills specification](https://agentskills.io/specification)
+- [Anthropic: Programmatic tool calling](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling)
+- [Anthropic: Code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp)
 
 ### Harnesses, SDKs and evaluation
 
 - [Birgitta Böckeler: Harness engineering](https://martinfowler.com/articles/harness-engineering.html)
 - [OpenAI Agents SDK documentation](https://openai.github.io/openai-agents-python/)
 - [Anthropic: Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+- [OpenAI Agents SDK: tools, with agents as tools](https://openai.github.io/openai-agents-python/tools/)
+- [Claude Code: subagents](https://code.claude.com/docs/en/sub-agents)
 
 ### Protocols and several agents
 
@@ -196,6 +201,8 @@ An individual research agent over the synthetic documents of the port authority 
 - [Agent2Agent (A2A) protocol](https://a2a-protocol.org/)
 - [Anthropic: How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)
 - [Cognition: Don't build multi-agents](https://cognition.ai/blog/dont-build-multi-agents)
+- [Model Context Protocol: client best practices](https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices)
+- [Universal Tool Calling Protocol (UTCP)](https://www.utcp.io/)
 
 ### Security and governance
 
@@ -204,9 +211,10 @@ An individual research agent over the synthetic documents of the port authority 
 - [Simon Willison: The dual LLM pattern](https://simonwillison.net/2023/Apr/25/dual-llm-pattern/)
 - [Debenedetti et al.: Defeating prompt injections by design (CaMeL)](https://arxiv.org/abs/2503.18813)
 - [SDAIA: national data and AI regulations, including the PDPL](https://sdaia.gov.sa/)
+- [smolagents: Secure code execution](https://huggingface.co/docs/smolagents/tutorials/secure_code_execution)
 
 ---
 
 SDAIA Academy · AI Engineering Track · Agentic Systems Engineering: Loops, Context and Harnesses
 
-Course version 2027.7.3 · engine 1.1.3 · built 2026-12-27 · commit 84547e4
+Course version 2027.8.0 · engine 1.1.3 · built 2026-12-27 · commit 77a1d33

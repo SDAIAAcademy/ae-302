@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.7.3"
+version: "2027.8.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -1362,7 +1362,7 @@ The tools and the prompt are the same as in your own loop. Only the loop changes
 
 *One step further*
 
-- **What you get.** No loop to operate; built-in tools such as search or code execution in the provider's sandbox.
+- **What you get.** No loop to operate; built-in tools such as search, or running code on the provider's machines.
 - **What you give up.** Where the data goes, which tools run, what is logged, and whether the same agent runs on another model.
 
 > **Recap.** Saudi Arabia's national data classification has four levels, from highest: Top Secret, Secret, Restricted, Public.
@@ -1632,7 +1632,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 *Today*
 
 - **Session 1 · State graphs with checkpoints**: Explicit steps, saved state, and a person at a defined risk threshold
-- **Session 2 · Several agents and agent-to-agent delegation**: When a second agent pays, and what is lost at the handover
+- **Session 2 · Several agents, code, and ways to add a capability**: What a handover loses, and one capability given to an agent in five ways
 - **Session 3 · Securing agents**: Private data, untrusted content, an exit path: remove one leg
 - **Session 4 · Production**: An API with a key and a budget, traces, and a smoke evaluation that gates a release
 
@@ -1743,15 +1743,15 @@ Rebuild the booking-change flow as a state graph that pauses for the duty harbou
 - [ ] Crash, restart, resume without repeating work (6 min)
 - [ ] ✱ Stretch: Would an approver notice a bad change?
 
-### Session 2: Several agents and agent-to-agent delegation
+### Session 2: Several agents, code, and ways to add a capability
 
-#### [day4#s2] Several agents and agent-to-agent delegation
+#### [day4#s2] Several agents, code, and ways to add a capability
 
 *Session 2*
 
-- Split a task between a researcher and a drafter
-- Compare quality and cost of two agents against one
-- Decide when delegation pays
+- Delegate to a second agent and check what the handover loses
+- Let one script call the tools, and say what must contain it
+- Choose between five ways to add a capability by tokens, latency and upkeep
 
 Course map: Day 4 of 4, session 2 of 4
 
@@ -1761,12 +1761,10 @@ Course map: Day 4 of 4, session 2 of 4
 
 **question** → **researcher** read tools, notes with sources → **drafter** no tools, writes the reply
 
-- **Possible gains.** Each sees less; different permissions; research in parallel.
-- **Certain costs.** More calls; the handover drops what the notes did not say.
+- **Possible gains.** Each sees less; different permissions; parallel research.
+- **Certain costs.** More calls; a handover that can drop facts.
 
-Each agent is the loop of Day 1 with its own prompt and tools. The pair is two loops with a handover between them.
-
-Lab 4.2 on the stand-in: the pair passed 2 of 6 tasks, the single booking assistant 6 of 6.
+Scripted run: the pair passed 2 of 6 tasks, the single booking assistant 6 of 6.
 
 #### [day4#handover-loses] The drafter knows only what the notes say
 
@@ -1793,30 +1791,94 @@ Free notes carry only what the researcher thought mattered.
  "missing": []}
 ```
 
-- The drafter also gets the question, so it can see what the notes left out.
-- Code checks that every required fact is present before the drafter runs.
-- A fact the researcher could not find goes in `missing`, and the reply says so.
+Code checks that every required fact is there before the drafter runs. What was not found goes in `missing`, and the reply says so.
 
 #### [day4#when-delegation-pays] Split when the jobs differ in context, permissions or time
 
 *The decision*
 
 - The research reads far more than the reply needs.
-- The jobs need different permissions: the drafter must never see the booking list.
+- The drafter must never see the booking list.
 - Research runs in parallel over several sources.
-- **Not** when the task is short and the notes would carry everything anyway.
+- **Not** for a short task: each split adds a model call and a handover that can lose a fact.
 
-Each split adds at least one model call and a handover that can lose a fact, so it needs a reason you can name.
-
-#### [day4#delegation-as-task] Between services, delegate a task with a status, not only a function call
+#### [day4#delegation-as-task] Between services, delegate a task with a status
 
 *Delegating a task*
 
 **submitted** → **working** → **completed** or failed
 
-- The caller can wait, check later or be told, so long research does not block it.
-- The drafter writes only when the status is completed; otherwise the reply says what failed.
-- Agent-to-agent protocols such as A2A add an agent card that says what each agent can do and where to reach it.
+The caller can wait, check later or be told. A2A defines such states between services.
+
+#### [day4#subagent-as-a-call] Six quotes need twelve tool results. Must the main agent read them all?
+
+*Inside one program*
+
+- A subagent is an agent that another agent calls like a tool. It has its own prompt, tools and conversation.
+
+Only its answer comes back. Main conversation in the scripted run: **243** tokens, against **1,333** without it.
+
+It knows only what the request says, so the request is a handover too.
+
+#### [day4#code-calls-tools] The model can write one script that makes all the calls
+
+*Code that calls tools*
+
+Which L2 vessel has the deepest draft, and how deep?
+
+```python
+# file: a script a model could send
+drafts = {}
+for name in ["L2 Wave", "L2 Gulf", "L2 Ferry", "L2 Breeze", "L2 Tide"]:
+    drafts[name] = get_vessel(name)["draft_m"]
+deepest = max(drafts, key=drafts.get)
+print(deepest, drafts[deepest])
+```
+
+All the model sees: `L2 Tide 12.5`
+
+> **The model writes it, not you.** Run it where a wrong or hostile one can do little. A separate process with no keys is only a start: it can still read and change files, and use the network.
+
+#### [day4#five-ways-one-task] One capability, five ways to give it to an agent
+
+*Quoting berth hire*
+
+The task: 3 days of berth hire for L2 Tide, then for six L1 vessels with a total. Same two functions and same instructions each time.
+
+| Way | What you add |
+| --- | --- |
+| **Tool** | two functions the model calls |
+| **Skill** | instructions, loaded when needed |
+| **MCP server** | a server that offers the functions to any agent |
+| **Subagent** | a second agent that holds them |
+| **Code** | a place to run a script that calls them |
+
+#### [day4#five-ways-measured] What does each way cost for one vessel, and for six?
+
+*Calls, tokens, upkeep*
+
+| Way | Model calls | Tokens, one vessel | Tokens, six | Also to maintain |
+| --- | --- | --- | --- | --- |
+| Tool | 3 | 1,906 | 3,797 | nothing more |
+| Skill | 4 | 3,095 | 5,005 | a text file |
+| MCP server | 3 | 2,059 | 4,052 | a running server |
+| Subagent | 5 | 2,475 | 4,503 | a prompt, a tool list |
+| Code | 2 | 1,216 | 1,329 | an isolated place for scripts |
+
+**Scripted moves:** this shows the cost when each way goes right, not how often a model gets it right.
+
+Calls are counted. Tokens are estimated at characters ÷ 3.5: input and output, added over all calls, without prompt caching. Waiting was not measured: it is mostly calls × your model's seconds per call.
+
+#### [day4#choose-the-way] Start with a tool; add another way for a reason you can name
+
+*The choice*
+
+- **Skill**: long instructions, rarely needed.
+- **MCP server**: several agents need the same tools.
+- **Subagent**: a job that reads a lot, or needs other permissions.
+- **Code**: many calls or large results, and an isolated place to run scripts.
+
+> **Try the simpler fix first.** One tool that takes a list of vessels needs 1,033 tokens for the six, fewer than the script.
 
 #### [day4#checkpoint-2] Pair or single?
 
@@ -1829,18 +1891,19 @@ Each split adds at least one model call and a handover that can lose a fact, so 
 - C. Keep one agent for these tasks; split only where the context, permissions or timing differ
 - D. Keep the pair and use a cheaper model for the drafter
 
-#### [day4#lab-4-2] Two agents or one?
+#### [day4#lab-4-2] Two agents, then five ways to quote
 
 Lab 4.2 · 25 min
 
-Split research and drafting between two agents and compare quality and cost with one agent on the same tasks. Runs without a key on a scripted model.
+Compare a researcher and a drafter with one agent, write a second agent that the main agent calls, then quote berth hire in five ways and compare model calls, tokens, waiting time and upkeep. Runs without a key on scripted moves.
 
 [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb)
 
-- [ ] The researcher: read tools, notes out (6 min)
-- [ ] The drafter: notes in, reply out, no tools (5 min)
-- [ ] Pair against single: quality and tokens on six tasks (9 min)
-- [ ] When does a second agent pay? (5 min)
+- [ ] The researcher, and a drafter that sees only its notes (5 min)
+- [ ] Pair against single: quality and tokens on six tasks (4 min)
+- [ ] A second agent the main agent can call (5 min)
+- [ ] One script for six vessels, then the five ways side by side (7 min)
+- [ ] Choose a way for three requests (4 min)
 - [ ] ✱ Stretch: Delegation as a task with a status
 
 ### Session 3: Securing agents
@@ -2053,7 +2116,7 @@ Serve the booking assistant behind an API with tracing, and gate it with a smoke
 *Day 4 recap*
 
 - **Graphs**: checkpoints, an interrupt at a written threshold, a restart that repeats nothing.
-- **Several agents** only for a reason you can name.
+- **Several agents**, or any way beyond a plain tool, only for a reason you can name.
 
 - **Containment**: remove one leg; judge it against the PDPL.
 - **Production**: keys, budgets, spans, a smoke gate in CI.

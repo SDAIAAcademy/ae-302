@@ -2,27 +2,27 @@
   "v": 1,
   "engine": "1.1.3",
   "build": {
-    "at": "2026-12-27T16:36:58Z",
-    "version": "2027.7.3",
-    "commit": "84547e4"
+    "at": "2026-12-27T17:12:28Z",
+    "version": "2027.8.0",
+    "commit": "77a1d33"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
-    "slides": 174,
-    "words": 12293,
-    "notes": 154,
+    "slides": 179,
+    "words": 12686,
+    "notes": 159,
     "notes_ratio": 0.89,
     "activities": 16,
     "styles": 5,
     "slide_minutes": null,
     "components": {
-      "cards": 86,
+      "cards": 87,
       "pills": 0,
-      "callouts": 49,
-      "tables": 30,
-      "code": 16,
+      "callouts": 51,
+      "tables": 32,
+      "code": 17,
       "tokens": 0,
       "flows": 5,
       "stats": 13,
@@ -42,7 +42,7 @@
       "columns": 82,
       "images": 0,
       "drawings": 16,
-      "fragments": 383
+      "fragments": 414
     },
     "minutes": 800
   },
@@ -673,19 +673,19 @@
       "kind": "day",
       "label": "Day 4",
       "title": "Graph and Production",
-      "slides": 35,
-      "words": 2660,
-      "notes": 30,
-      "notes_ratio": 0.86,
+      "slides": 40,
+      "words": 3053,
+      "notes": 35,
+      "notes_ratio": 0.88,
       "activities": 4,
       "styles": 0,
       "slide_minutes": null,
       "components": {
-        "cards": 16,
+        "cards": 17,
         "pills": 0,
-        "callouts": 11,
-        "tables": 3,
-        "code": 3,
+        "callouts": 13,
+        "tables": 5,
+        "code": 4,
         "tokens": 0,
         "flows": 3,
         "stats": 0,
@@ -705,7 +705,7 @@
         "columns": 18,
         "images": 0,
         "drawings": 4,
-        "fragments": 69
+        "fragments": 100
       },
       "minutes": 200,
       "sessions": [
@@ -753,20 +753,20 @@
         {
           "n": 2,
           "label": "Session 2",
-          "title": "Several agents and agent-to-agent delegation",
-          "slides": 8,
-          "words": 573,
-          "notes": 7,
-          "notes_ratio": 0.88,
+          "title": "Several agents, code, and ways to add a capability",
+          "slides": 13,
+          "words": 952,
+          "notes": 12,
+          "notes_ratio": 0.92,
           "activities": 1,
           "styles": 0,
           "slide_minutes": null,
           "components": {
-            "cards": 3,
+            "cards": 4,
             "pills": 0,
-            "callouts": 1,
-            "tables": 0,
-            "code": 1,
+            "callouts": 3,
+            "tables": 2,
+            "code": 2,
             "tokens": 0,
             "flows": 2,
             "stats": 0,
@@ -786,7 +786,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 16
+            "fragments": 47
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -837,7 +837,7 @@
           "label": "Session 4",
           "title": "Production",
           "slides": 10,
-          "words": 795,
+          "words": 803,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -1073,6 +1073,9 @@
         "day4#handover-contract",
         "day4#when-delegation-pays",
         "day4#delegation-as-task",
+        "day4#subagent-as-a-call",
+        "day4#five-ways-one-task",
+        "day4#choose-the-way",
         "day4#checkpoint-2"
       ],
       "activities": [
@@ -1091,7 +1094,8 @@
       ],
       "questions": [
         "q-approval-threshold-01",
-        "q-handover-01"
+        "q-handover-01",
+        "q-choose-way-01"
       ],
       "covered": true
     },
@@ -1100,6 +1104,7 @@
       "text": "Contain the agent against a seeded prompt injection and report its success over repeated runs with the provided evaluation script, given 20 tasks and a circular carrying planted instructions",
       "level": "Performance",
       "slides": [
+        "day4#code-calls-tools",
         "day4#three-legs",
         "day4#planted-instruction",
         "day4#remove-one-leg",
@@ -1180,6 +1185,7 @@
         "day1#cost-of-an-agent-run",
         "day1#ways-to-shorten-a-run",
         "day1#checkpoint-3",
+        "day4#five-ways-measured",
         "day5#rubric"
       ],
       "activities": [
@@ -1190,12 +1196,14 @@
       "sessions": [
         "day1/1",
         "day1/2",
-        "day1/3"
+        "day1/3",
+        "day4/2"
       ],
       "labs": [
         "1.1",
         "1.2",
-        "1.3"
+        "1.3",
+        "4.2"
       ],
       "questions": [
         "q-tool-routing-01",
@@ -1203,7 +1211,8 @@
         "q-retried-write-01",
         "q-error-budget-01",
         "q-step-success-01",
-        "q-run-cost-01"
+        "q-run-cost-01",
+        "q-five-ways-cost-01"
       ],
       "covered": true
     },
