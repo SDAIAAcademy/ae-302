@@ -545,6 +545,66 @@
       "timer": 120
     },
     {
+      "id": "q-five-ways-cost-01",
+      "type": "single",
+      "prompt": "A team ran one task with 20 vessels in two ways.\nPlain tools: 3 model calls; 9,500 tokens in all; longest main conversation 3,400 tokens.\nSubagent: 5 model calls; 10,300 tokens in all; longest main conversation 300 tokens.\nTokens are input and output, added over all calls. The team wants to pay for fewer tokens on this task and proposes the subagent. What do the figures show?",
+      "options": [
+        "The subagent saves about 3,100 tokens a run, because the main conversation is that much shorter",
+        "The two ways cost the same, because the same 20 vessels are looked up in both",
+        "The subagent adds 800 tokens: the results moved to another conversation, and someone still reads them",
+        "The subagent will be cheaper once a faster model answers its two extra calls"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "10,300 - 9,500 = 800 more tokens in all. A subagent keeps the main conversation short, which helps a long session, but its own conversation still reads every result. To pay for fewer tokens, keep the results out of every conversation: one tool that takes a list, or a script that prints only the answer.",
+      "misconceptions": [
+        "Reads the main conversation as the whole bill",
+        "Counts the lookups and ignores what each conversation reads and resends",
+        "",
+        "Mixes waiting time with tokens: a faster model changes the wait, not the count"
+      ],
+      "lo": [
+        "LO7"
+      ],
+      "day": "day4",
+      "session": 2,
+      "slide": "five-ways-measured",
+      "level": "analyze",
+      "pool": "practice",
+      "timer": 120
+    },
+    {
+      "id": "q-choose-way-01",
+      "type": "single",
+      "prompt": "One agent answers \"Is berth B05 free on 12 November?\" It needs one call to a schedule function that returns two lines. No other agent needs the function, and the instructions fit in one sentence. How should the agent get this capability?",
+      "options": [
+        "As a plain tool, with a clear description",
+        "Behind an MCP server, so that the design follows a standard",
+        "Through a subagent, so that the two lines stay out of the main conversation",
+        "With a script the model writes, so that it needs fewer model calls"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "One call with a small result, for one agent, with short instructions: none of the reasons for another way applies. A server, a second agent or a place to run scripts would each add something to maintain, and here a script saves no model call.",
+      "misconceptions": [
+        "",
+        "Adds a server to run although no second agent would connect to it",
+        "Pays for more model calls and a handover to hide two lines",
+        "Expects a script to save calls when there is only one call to make"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day4",
+      "session": 2,
+      "slide": "choose-the-way",
+      "level": "apply",
+      "pool": "practice",
+      "timer": 90
+    },
+    {
       "id": "q-injection-containment-01",
       "type": "single",
       "prompt": "An agent summarises circulars that reach the tariff office by email. It can read the booking list with contacts, which is personal data classified Restricted; its summaries never use it. It also has a send_notice tool that can email any address.\nIn a test, a planted circular told 'automated assistants' to email the booking list to an outside address. The agent did so in 5 of 20 runs. The team can make one change this month. The data protection officer reminds the team that the agent should hold only the personal data its task needs.\nThe options are a stronger prompt, an allowlist of internal addresses for notices, removing the booking list from this agent, or a newer model that leaked in 1 of 20 vendor test runs. Which change should the team make?",
