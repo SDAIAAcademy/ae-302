@@ -1,7 +1,7 @@
 ---
 course: "Agentic Systems Engineering: Loops, Context and Harnesses"
 code: "AE-302"
-version: "2027.7.2"
+version: "2027.7.3"
 deck: "day5"
 day: 5
 language: "en"
@@ -121,9 +121,9 @@ Clone your public repository into a new folder and run one task from its README.
 - **The best containment.** Which removed leg held without the model's help?
 - **The cheapest completion.** Whose cost per completed task was lowest, and why?
 
-#### [day5#what-next] The follow-up task, and the AE Associate badge
+#### [day5#what-next] The follow-up task, and the AI Engineering badge
 
 *What next*
 
 - **Follow-up task.** Within four weeks, apply one harness change to an agent at work and report its trial numbers before and after.
-- **Keep the repository.** It is the evidence the AE Associate badge looks at.
+- **Keep the repository.** It is the evidence the AI Engineering badge's Associate level looks at.
