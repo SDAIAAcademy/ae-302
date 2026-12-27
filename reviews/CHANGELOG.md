@@ -1,5 +1,11 @@
 # Changes
 
+## 2027.7.3 (2026-12-27)
+
+No slide, lab, data or question changed.
+
+- The course page names the badge, then its level: "AI Engineering badge · Associate level".
+
 ## 2027.7.2 (2026-12-24)
 
 No outcome, slide id, lab, data or question changed.

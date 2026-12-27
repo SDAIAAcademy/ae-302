@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-302",
   "code": "AE-302",
-  "version": "2027.7.2",
+  "version": "2027.7.3",
   "lang": "en",
   "title": "Agentic Systems Engineering: Loops, Context and Harnesses",
   "tagline": "Build an agent as a model in a loop calling typed tools, with most of the engineering in the harness",
@@ -778,7 +778,8 @@
   "description": "Participants build an agent as a model in a loop calling typed tools, with most of the engineering in the harness. For a fictional port authority they design a tool set and its error handling, measure how steps compound, write the loop from scratch, budget the context, add a memory across sessions, a context file, a skill and a Model Context Protocol (MCP) server, compare an agent SDK with their own harness, plan and re-plan, gate bookings in a checkpointed state graph, and ship a traced and contained agent behind an API.",
   "level": 300,
   "badge": {
-    "name": "AE Associate"
+    "name": "AI Engineering",
+    "level": "Associate"
   },
   "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task",
   "hours": {
