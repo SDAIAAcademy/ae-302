@@ -30,7 +30,7 @@ on Google Colab. Nothing downloads a model. See [labs/README.md](labs/README.md)
 | Day 1 | Tools and the Agent Loop | Designing a tool set; Tool errors and recovery; Steps compound: success and cost of a run; The agent loop from scratch | [`slides/day1.html`](slides/day1.html) |
 | Day 2 | Context Engineering | Context as a budget; Memory across sessions; Skills and context files; Model Context Protocol | [`slides/day2.html`](slides/day2.html) |
 | Day 3 | Harness and Loop | Anatomy of a harness; Agent SDKs and hosted agents; Loop engineering; Planning and re-planning | [`slides/day3.html`](slides/day3.html) |
-| Day 4 | Graph and Production | State graphs with checkpoints; Several agents and agent-to-agent delegation; Securing agents; Production | [`slides/day4.html`](slides/day4.html) |
+| Day 4 | Graph and Production | State graphs with checkpoints; Several agents, code, and ways to add a capability; Securing agents; Production | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Capstone: a research agent and its defence |  | [`slides/day5.html`](slides/day5.html) |
 <!-- /academy:units -->
 
@@ -54,7 +54,7 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 | 3.3 | Day 3 · Session 3 | Verification inside the loop | [`D3_3_loop_engineering.ipynb`](labs/D3_3_loop_engineering.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb) |
 | 3.4 | Day 3 · Session 4 | Plan, validate, execute, re-plan | [`D3_4_planning.ipynb`](labs/D3_4_planning.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_planning.ipynb) |
 | 4.1 | Day 4 · Session 1 | A booking graph with an approval gate | [`D4_1_booking_graph.ipynb`](labs/D4_1_booking_graph.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb) |
-| 4.2 | Day 4 · Session 2 | Two agents or one? | [`D4_2_multi_agent.ipynb`](labs/D4_2_multi_agent.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb) |
+| 4.2 | Day 4 · Session 2 | Two agents, then five ways to quote | [`D4_2_multi_agent.ipynb`](labs/D4_2_multi_agent.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb) |
 | 4.3 | Day 4 · Session 3 | A planted instruction, one leg removed | [`D4_3_security.ipynb`](labs/D4_3_security.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb) |
 | 4.4 | Day 4 · Session 4 | Behind an API, traced, gated in CI | [`D4_4_ship_it.ipynb`](labs/D4_4_ship_it.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_4_ship_it.ipynb) |
 <!-- /academy:labs -->
@@ -115,12 +115,17 @@ Each line is a capability; the examples are interchangeable.
 - [Kim et al.: An LLM Compiler for Parallel Function Calling](https://arxiv.org/abs/2312.04511)
 - [Packer et al.: MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560)
 - [IETF HTTPAPI working group: The Idempotency-Key HTTP Header Field (Internet-Draft)](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
+- [Agent Skills specification](https://agentskills.io/specification)
+- [Anthropic: Programmatic tool calling](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling)
+- [Anthropic: Code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp)
 
 ### Harnesses, SDKs and evaluation
 
 - [Birgitta Böckeler: Harness engineering](https://martinfowler.com/articles/harness-engineering.html)
 - [OpenAI Agents SDK documentation](https://openai.github.io/openai-agents-python/)
 - [Anthropic: Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+- [OpenAI Agents SDK: tools, with agents as tools](https://openai.github.io/openai-agents-python/tools/)
+- [Claude Code: subagents](https://code.claude.com/docs/en/sub-agents)
 
 ### Protocols and several agents
 
@@ -129,6 +134,8 @@ Each line is a capability; the examples are interchangeable.
 - [Agent2Agent (A2A) protocol](https://a2a-protocol.org/)
 - [Anthropic: How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)
 - [Cognition: Don't build multi-agents](https://cognition.ai/blog/dont-build-multi-agents)
+- [Model Context Protocol: client best practices](https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices)
+- [Universal Tool Calling Protocol (UTCP)](https://www.utcp.io/)
 
 ### Security and governance
 
@@ -137,4 +144,5 @@ Each line is a capability; the examples are interchangeable.
 - [Simon Willison: The dual LLM pattern](https://simonwillison.net/2023/Apr/25/dual-llm-pattern/)
 - [Debenedetti et al.: Defeating prompt injections by design (CaMeL)](https://arxiv.org/abs/2503.18813)
 - [SDAIA: national data and AI regulations, including the PDPL](https://sdaia.gov.sa/)
+- [smolagents: Secure code execution](https://huggingface.co/docs/smolagents/tutorials/secure_code_execution)
 <!-- /academy:sources -->

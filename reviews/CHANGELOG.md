@@ -1,5 +1,15 @@
 # Changes
 
+## 2027.8.0 (2026-12-27)
+
+No slide id, existing question, answer key or data file changed. Hours and session lengths are the same.
+
+- Added (Day 4, Session 2): `subagent-as-a-call`, `code-calls-tools`, `five-ways-one-task`, `five-ways-measured` and `choose-the-way`. One capability, a berth hire quote, is given to an agent as a tool, a skill, an MCP server, a subagent and code, and compared by model calls, tokens and upkeep. The model's moves are scripted: the figures show what each way costs when it goes right.
+- Changed (Lab 4.2, still 25 minutes): the drafter and the comparison of pair and single agent are given; new parts write a subagent and a script, compare the five ways, and choose one for three requests. New files: `labs/fiveways.py` and `labs/servers/quote_mcp.py`. The figures of the pair and the single agent are the same.
+- Shortened to make room: `researcher-and-drafter`, `handover-contract`, `when-delegation-pays` and `delegation-as-task`.
+- Changed: the title, summary and outcomes of the session, which now also serves LO7; one card of `hosted-agents` on Day 3, in plainer words.
+- Added: practice questions `q-five-ways-cost-01` and `q-choose-way-01`, the term subagent, and eight sources.
+
 ## 2027.7.3 (2026-12-27)
 
 No outcome, slide id, lab, data or question changed.
