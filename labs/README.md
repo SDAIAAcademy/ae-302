@@ -63,7 +63,7 @@ The last column names what the live path (`AGENT_LIVE=1`) uses; on the default s
 | 3 | Verification inside the loop | [`D3_3_loop_engineering.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_3_loop_engineering.ipynb) | Chat Completions |
 | 3 | Plan, validate, execute, re-plan | [`D3_4_planning.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D3_4_planning.ipynb) | none (stretch: structured outputs) |
 | 4 | A booking graph with an approval gate | [`D4_1_booking_graph.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_1_booking_graph.ipynb) | LangGraph + SQLite checkpoints |
-| 4 | Two agents or one? | [`D4_2_multi_agent.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb) | Chat Completions |
+| 4 | Two agents, then five ways to quote | [`D4_2_multi_agent.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_2_multi_agent.ipynb) | Chat Completions |
 | 4 | A planted instruction and one leg removed | [`D4_3_security.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_3_security.ipynb) | Chat Completions + hooks |
 | 4 | Behind an API, traced, gated in CI | [`D4_4_ship_it.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-302/blob/main/labs/D4_4_ship_it.ipynb) | FastAPI + OpenTelemetry |
 
@@ -98,6 +98,7 @@ Planted problems, for the trainer: TC-02 is superseded by TC-07 (52,000 GT for 3
 | Script | What it is | Run |
 |---|---|---|
 | `servers/port_mcp.py` | The circular store as an MCP server (Lab 2.4 reference); `mcp_test_client.py` holds its tests | `uv run servers/port_mcp.py` (stdio) or `--http 8765` |
+| `servers/quote_mcp.py` | Two tariff tools, `get_vessel` and `compute_dues`, as an MCP server (Lab 4.2 starts it for you) | `uv run servers/quote_mcp.py` (stdio) |
 | `ci/smoke_eval.py` | Five smoke tasks and a pass-rate gate for CI; `--regression` seeds a regression that must fail | `uv run ci/smoke_eval.py --min-rate 0.8` |
 | `test_write_gate.py` | Attacks on the write gate of `assistant.py`: old, quoted, partial and wrong confirmations, two writes, a restart, an edited saved run; and on the sign-in of `port.py`: another agent's code in the message | `uv run pytest -q test_write_gate.py` |
 | `ci/smoke-eval.yml` | A GitHub Actions workflow to copy into the capstone repository | |
@@ -117,6 +118,8 @@ Planted problems, for the trainer: TC-02 is superseded by TC-07 (52,000 GT for 3
 | `LEDGER` | calls, tokens, cached tokens and cost so far |
 
 `standin.py` holds the scripted stand-ins: a word-overlap tool chooser (Lab 1.1), the booking assistant of Lab 3.3, a fixed planner per task (Lab 3.4), and `ScriptedModel`, which answers every `chat` call unless `AGENT_LIVE=1` (Labs 1.4 to 4.4, and the Agents SDK of Lab 3.2 through `async_client()`). The scripted model follows a rule only when the rule is in its prompt, obeys instructions it reads in tool results, repeats a call whose error says only "failed", and keeps short notes of the fields a question names: each on purpose, so that every lab's mechanism shows. They are scripts, not models: their numbers describe the script, and each notebook prints which one ran.
+
+`fiveways.py` holds Lab 4.2's comparison: one capability, a berth hire quote, given to an agent as a tool, a skill, an MCP server, a subagent and code. The model's moves are fixed, so the numbers show the cost when each way goes right, not how often a model gets it right. Requests, replies and running times are measured, tokens are characters / 3.5 on every machine, and the seconds of a model call are your assumption. It runs your script in a separate process with no keys, which is not a sandbox.
 
 `porttasks.grade(task, final, tool_calls, port)` grades a run by code: strings in the answer, write calls, the database after the run.
 
