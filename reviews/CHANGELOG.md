@@ -9,6 +9,7 @@ No slide id, existing question, answer key or data file changed. Hours and sessi
 - Shortened to make room: `researcher-and-drafter`, `handover-contract`, `when-delegation-pays` and `delegation-as-task`.
 - Changed: the title, summary and outcomes of the session, which now also serves LO7; one card of `hosted-agents` on Day 3, in plainer words.
 - Added: practice questions `q-five-ways-cost-01` and `q-choose-way-01`, the term subagent, and eight sources.
+- Stated on the slide and in Lab 4.2: which figures are counted, estimated or assumed, and that the script's process can read and change files, so it is not a sandbox.
 
 ## 2027.7.3 (2026-12-27)
 

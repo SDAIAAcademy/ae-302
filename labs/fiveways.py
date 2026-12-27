@@ -4,8 +4,9 @@ The capability is "quote berth hire". Every way has the same two port functions 
 written instructions (the body of the tariff-quote skill); only the place where they live changes.
 
 What is real and what is not:
-- MEASURED: the size of every request and reply, the number of model calls, and the time the tools, the MCP server and
-  the script's process take on this machine.
+- MEASURED: the size in characters of every request and reply, the number of model calls, and the time the tools, the
+  MCP server and the script's process take on this machine.
+- ESTIMATED: tokens, from those sizes.
 - FIXED: the model's moves (`FixedMoves`). They show what each way costs when it goes right, not how often a model
   gets it right. Each way asks for all vessels in one turn.
 - ASSUMED: the seconds one model call takes. You set them (`seconds_per_call`).
@@ -162,10 +163,11 @@ def script_for(task: Task, body: str) -> str:
 
 
 def run_script(code: str) -> str:
-    """Run a script in a separate process that gets no keys, a copy of the port data and 20 seconds.
+    """Run a script in a separate process with no keys in its environment, a copy of the port data and 20 seconds.
 
-    This is NOT a sandbox: the process can still read files and use the network. Run only scripts you have read. A script
-    that a model wrote needs real isolation first (Session 3 names the reasons).
+    This is NOT a sandbox: the process can still read and change files (a .env file with a key included) and use the
+    network. Run only scripts you have read. A script that a model wrote needs real isolation first (Session 3 names the
+    reasons).
     """
     folder = K.lab_dir("D4_2/code")
     before = (f"import sys, json; sys.path.insert(0, {str(K.LABS)!r}); import port; p = port.Port({str(folder)!r})\n"
@@ -257,5 +259,5 @@ UPKEEP = [
     {"way": "skill", "to_maintain": "the same, and one text file", "keeps_running": "nothing", "second_agent": "copies the folder and has the tools"},
     {"way": "MCP server", "to_maintain": "the functions, behind one server file", "keeps_running": "the server", "second_agent": "connects"},
     {"way": "subagent", "to_maintain": "the functions, one more prompt and tool list", "keeps_running": "nothing", "second_agent": "calls it, in the same program"},
-    {"way": "code", "to_maintain": "the functions, and the place where scripts run", "keeps_running": "an isolated place for scripts", "second_agent": "needs its own isolated place"},
+    {"way": "code", "to_maintain": "the functions, and the place where scripts run", "keeps_running": "an isolated place for scripts", "second_agent": "copies the functions, and needs such a place"},
 ]

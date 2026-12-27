@@ -171,8 +171,10 @@ print(F.run_script(EXAMPLE))
 # `compute_dues(gross_tonnage, days, dangerous_goods)`; collect each `berth_hire_sar` in a list, and
 # `print(json.dumps(...))` that list.
 #
-# `F.run_script` starts a separate process with no keys in its settings, a copy of the port data and a time limit. That
-# is **not** a sandbox: the process can still read your files and use the network. Run only scripts you have read.
+# `F.run_script` starts a separate process with no keys in its environment variables, a copy of the port data and a time
+# limit of 20 seconds. That is **not** a sandbox, an isolated place where a wrong or hostile script can do no harm
+# outside it: this process can still read and change your files, a `.env` file with a key included, and use the network.
+# Run only scripts you have read.
 
 # %%
 # BEGIN SOLUTION
@@ -189,14 +191,16 @@ print(printed)
 K.check(printed == "[14100, 15600, 18300, 8550, 9900, 11700]", "six hires, in the order of the vessels")
 
 # %% [markdown]
-# Now both questions, one vessel and six, in all five ways. The model calls and tokens
-# should match the slide (the code row moves a little with the length of your script); the times are your machine's. Then change `SECONDS_PER_CALL` and run it again.
+# Now both questions, one vessel and six, in all five ways. The model calls and tokens should match the slide (the code
+# row moves a little with the length of your script); the times are your machine's.
 #
-# - `model_calls`, `tokens_1`, `tokens_6`: counted on the real requests and replies. Tokens are input and output added
-#   over all calls, at characters / 3.5; prompt caching is not counted.
+# - `model_calls`: counted.
+# - `tokens_1`, `tokens_6`: input and output added over all calls, estimated from the real requests and replies at
+#   characters / 3.5; prompt caching is not counted.
 # - `main_context_6`: the longest conversation the main agent sent.
 # - `tool_ms_6`: measured on this machine: tools, server and script process, not the model.
-# - `model_wait_s`: **not measured.** Calls × `SECONDS_PER_CALL`, your assumption. Change it.
+# - `model_wait_s`: **not measured.** Calls × `SECONDS_PER_CALL`, your assumption. If you have time, change it and
+#   run the cell again.
 
 # %%
 SECONDS_PER_CALL = 2.0  # an assumption: replace it with what your model takes
